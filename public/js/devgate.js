@@ -1,10 +1,19 @@
-// Пароль на тестовый сайт (/dev/). Обычный скрипт в <head> до остальных: пока пароль не введён, страница скрыта.
-// В коде только SHA-256 пароля; после верного ввода браузер запоминает доступ (localStorage, ключ dev:gate).
+// Пароль на тестовый сайт (/dev/) и на админку (/admin/, и на main, и на dev).
+// Обычный скрипт в <head> до остальных: пока пароль не введён, страница скрыта.
+// В коде только SHA-256 пароля; после верного ввода браузер запоминает доступ
+// (localStorage: dev:gate для /dev/, admin:gate / dev:admin:gate для админки, у админки свой вход).
 // Это защита от случайных посетителей, а не настоящая: GitHub Pages не умеет закрывать адреса на сервере.
-// На основном сайте ничего не делает.
+// Данные админки всё равно отдаются только по ключу ADMIN_TOKEN Worker.
+// На остальных страницах основного сайта ничего не делает.
 (function () {
-  if (!/^\/dev(\/|$)/.test(location.pathname)) return;
-  var KEY = 'dev:gate';
+  var path = location.pathname;
+  var isDev = /^\/dev(\/|$)/.test(path);
+  var isAdmin = /^(\/dev)?\/admin(\/|$)/.test(path);
+  if (!isDev && !isAdmin) return;
+  var KEY = isAdmin ? (isDev ? 'dev:admin:gate' : 'admin:gate') : 'dev:gate';
+  var LABEL = isAdmin ? 'ADMIN' : 'DEV';
+  var TEXT = isAdmin ? 'Админка. Введи пароль<br><small style="color:inherit;opacity:.6">Admin. Enter the password</small>'
+    : 'Тестовая версия. Введи пароль<br><small style="color:inherit;opacity:.6">Test build. Enter the password</small>';
   var HASH = 'cf144f30e8202f4faa336e79b0a6cb01707243e44556aeff303df6aadcf9729c';
   try { if (localStorage.getItem(KEY) === HASH) return; } catch (e) {}
 
@@ -30,8 +39,8 @@
   function show() {
     var el = document.createElement('div');
     el.className = 'dev-gate';
-    el.innerHTML = '<form autocomplete="off"><b>RANDOM<i>LOCK</i> · DEV</b>' +
-      '<span>Тестовая версия. Введи пароль<br><small style="color:inherit;opacity:.6">Test build. Enter the password</small></span>' +
+    el.innerHTML = '<form autocomplete="off"><b>RANDOM<i>LOCK</i> · ' + LABEL + '</b>' +
+      '<span>' + TEXT + '</span>' +
       '<input type="password" name="p" aria-label="Пароль" autofocus required>' +
       '<button>Войти</button><small role="status"></small></form>';
     document.body.appendChild(el);

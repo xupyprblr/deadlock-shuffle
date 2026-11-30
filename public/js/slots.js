@@ -23,7 +23,7 @@ const GUARANTEE = { 2: 2, 3: 2, 4: 3, 5: 3, 6: 4 };
 // Пасхалка автомата: с шансом EGG_CHANCE при любых настройках на всех барабанах лого канала, а выдаётся сборка из пула
 // (случайная), на табло — её текст. Пул правится в админке (/admin/ → «Пасхалка автомата»), хранится в счётчике (GET /egg).
 // Если счётчик недоступен — встроенный пул ниже. В лутбоксе пасхалки нет. В dev и на localhost с ?egg — всегда.
-const EGG_CHANCE = (IS_DEV || location.hostname === 'localhost') && /[?&]egg(&|=|$)/.test(location.search) ? 1 : 0.02;
+const EGG_CHANCE = (IS_DEV || location.hostname === 'localhost') && /[?&]egg(&|=|$)/.test(location.search) ? 1 : 0.013;
 let eggPool = [
   { id: 249095, ru: 'БАЛТИКА 7', en: 'BALTICA 7' },
   { id: 410706, ru: 'САНЯ БИБЧИК', en: 'MELEE BEBOP' },

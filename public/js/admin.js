@@ -61,7 +61,7 @@ async function saveEgg() {
 function eggSection() {
   return `<section class="ad-sec" id="egg">
     <h2>Пасхалка автомата</h2>
-    <p class="muted ad-egg-note">Редко (2% круток в автомате, при любых настройках) на всех барабанах выпадает лого, а игроку достаётся одна из этих сборок —
+    <p class="muted ad-egg-note">Редко (1,3% круток в автомате, при любых настройках) на всех барабанах выпадает лого, а игроку достаётся одна из этих сборок —
       случайная. Текст показывается на табло вместо «ГЕРОЙ %». Пул свой для ${st.env === 'main' ? '<b>сайта</b>' : '<b>dev</b>'} (переключатель вверху).</p>
     <div class="ad-egg">
       <div class="ad-egg-row ad-egg-h"><span>ID сборки</span><span>Текст RU</span><span>Текст EN</span><span></span></div>

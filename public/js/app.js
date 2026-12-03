@@ -3,6 +3,7 @@ import { initAnalytics, track } from './analytics.js';
 import { NS, IS_DEV, markDev } from './env.js';
 import { addEntry, entryFrom } from './journal.js';
 import { browserLang } from './lang.js';
+import { renderGiveaway } from './giveaway.js';
 import { loadTips, tipCard, abilityCard } from './tips.js';
 import { buildSnapshot, fetchRawLite, fetchHeroAbilities, normalizeAbility, latestPatch, applyEnglishNames, isNewHero, attachTune, SCHEMA, API, PATCHES } from './normalize.js';
 import { roll, rng, newSeed, DEFAULTS, heroPool, rollItem, orderBuild, PHASES, phaseOf, phaseTiers, curveTiers, curveUpgrade, buildCost, encodeResult, decodeResult, packSlots, unpackSlots, CATS, rollSkillOrder, skillsFor, ultIndexOf, rollHeroFor, scoreBuild, meterPos, MAX_ACTIVE } from './random.js';
@@ -469,6 +470,7 @@ function toast(msg) {
 function shell() {
   app.innerHTML = `
     <header class="top" id="top"></header>
+    <aside class="gv" id="gv" hidden></aside>
     <nav class="views" id="views"></nav>
     <main>
       <div class="stage" id="stage"></div>
@@ -1214,6 +1216,7 @@ function renderAbout() {
 
 function renderAll() {
   renderTop();
+  renderGiveaway(document.getElementById('gv'), state.lang);
   renderViews();
   renderStage(); renderSkills(); renderTeam();
   renderOpts();

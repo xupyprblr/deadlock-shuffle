@@ -6,6 +6,7 @@ import { encodeBuildCode } from './buildcode.js';
 import { initAnalytics, track, STATS_URL } from './analytics.js';
 import { NS, IS_DEV, markDev } from './env.js';
 import { getLang, setLang } from './lang.js';
+import { renderGiveaway } from './giveaway.js';
 import { play, loop as sndLoop, loopSpeed, setSound } from './slots-sound.js';
 
 const LANG = getLang();
@@ -1207,6 +1208,7 @@ function localizeStatic() {
   initAnalytics('slots');
   loadEggPool();
   localizeStatic();
+  renderGiveaway(document.getElementById('gv'), LANG);
   try {
     D = await fetch(`data/${LANG}.json`).then((r) => r.json());
   } catch {

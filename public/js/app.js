@@ -57,6 +57,7 @@ const I18N = {
       'Ссылка «Ссылка» сохраняет конкретный результат: друг увидит ровно ту же сборку.',
     ],
     socialT: 'Каналы podvalni akrobat', donate: 'Поддержать',
+    gvTag: 'Розыгрыш в Telegram', gvT: 'Подвальный розыгрыш', gvSub: '3 фирменные оверсайз-футболки. Победителей выберем на новогоднем стриме 31.12', gvBtn: 'Участвовать', gvHide: 'Скрыть баннер',
     labLink: 'Лаборатория', myLink: 'Мои рандомы', labSub: 'сборки игроков, рандом билд и сравнение',
     legal: 'Фанатский проект. Deadlock и все игровые материалы принадлежат Valve Corporation. Сайт не связан с Valve.',
     copyHead: 'RANDOMLOCK', copySkills: 'Прокачка', empty: 'Под эти правила не подошёл ни один герой — сброшу фильтр.',
@@ -107,6 +108,7 @@ const I18N = {
       'The Link button saves this exact result, so a friend sees the same build.',
     ],
     socialT: 'podvalni akrobat channels', donate: 'Support',
+    gvTag: 'Telegram giveaway', gvT: 'Basement giveaway', gvSub: '3 branded oversized tees. Winners drawn live on the New Year stream, Dec 31', gvBtn: 'Join', gvHide: 'Hide banner',
     labLink: 'Lab', myLink: 'My randoms', labSub: 'player builds, random build and compare (in Russian)',
     legal: 'Fan project. Deadlock and all game assets belong to Valve Corporation. Not affiliated with Valve.',
     copyHead: 'RANDOMLOCK', copySkills: 'Ability order', empty: 'No hero matches these rules, resetting the filter.',
@@ -469,6 +471,7 @@ function toast(msg) {
 function shell() {
   app.innerHTML = `
     <header class="top" id="top"></header>
+    <aside class="gv" id="gv" hidden></aside>
     <nav class="views" id="views"></nav>
     <main>
       <div class="stage" id="stage"></div>
@@ -1202,6 +1205,26 @@ function renderOpts() {
     </div>`;
 }
 
+// Баннер розыгрыша в Telegram: показываем до конца 31.12.2026 (МСК), зритель может скрыть
+const GIVEAWAY = { url: 'https://t.me/podvalni_akrobat/1475', until: Date.parse('2027-01-01T00:00:00+03:00'), key: 'ds:gv-2026' };
+function renderGiveaway() {
+  const el = document.getElementById('gv');
+  if (!el) return;
+  const on = Date.now() < GIVEAWAY.until && !store.get(GIVEAWAY.key, false);
+  el.hidden = !on;
+  el.innerHTML = on ? `
+    <a class="gv-link" href="${GIVEAWAY.url}" target="_blank" rel="noopener" data-track="giveaway" data-track-v="tg">
+      <img class="gv-img" src="img/giveaway/tees.webp" alt="" width="400" height="359" loading="lazy" decoding="async">
+      <span class="gv-txt">
+        <span class="gv-tag">${ICON.chat}${t('gvTag')}</span>
+        <b class="gv-t">${t('gvT')}</b>
+        <span class="gv-sub">${t('gvSub')}</span>
+      </span>
+      <span class="gv-btn">${t('gvBtn')} →</span>
+    </a>
+    <button class="gv-x" data-act="gv-hide" aria-label="${t('gvHide')}" title="${t('gvHide')}">✕</button>` : '';
+}
+
 function renderAbout() {
   document.getElementById('about').innerHTML = `
     <div class="about">
@@ -1214,6 +1237,7 @@ function renderAbout() {
 
 function renderAll() {
   renderTop();
+  renderGiveaway();
   renderViews();
   renderStage(); renderSkills(); renderTeam();
   renderOpts();
@@ -1248,6 +1272,7 @@ app.addEventListener('click', (e) => {
       hideTip(); rerollSlot(+b.dataset.i); track('reroll_slot', { slot: +b.dataset.i + 1, hero: state.res && state.res.hero.name }); break;
     case 'game': toGame(); break;
     case 'how': openHow(false); track('howto_open'); break;
+    case 'gv-hide': store.set(GIVEAWAY.key, true); renderGiveaway(); track('giveaway_hide'); break;
     case 'link': if (inTeam()) { copy(teamUrl(), t('teamLinkCopied')); track('team_link', { from: 'stage' }); break; }
       copy(shareUrl(), t('linkCopied')); track('share_link', { hero: state.res && state.res.hero.name }); break;
     case 'lang': if (v !== state.lang) { switchLang(v); track('setting', { name: 'lang', value: v }); } break;

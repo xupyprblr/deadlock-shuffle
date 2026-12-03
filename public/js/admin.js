@@ -216,6 +216,8 @@ function paint() {
         <div><h3>Переходы</h3>${bars([
           ...labeled(m.list('social', 'target'), SOCIAL),
           { label: '«Поддержать»', n: m.tot('donate') },
+          { label: 'Баннер розыгрыша → пост в TG', n: m.tot('giveaway') },
+          { label: 'Баннер розыгрыша скрыли крестиком', n: m.tot('giveaway_hide') },
           { label: 'Вкладка «Казино билдов»', n: m.tot('slots_open') },
           { label: 'Лаборатория', n: m.tot('lab_open') },
         ])}</div>

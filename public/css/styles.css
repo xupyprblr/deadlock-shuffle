@@ -899,3 +899,45 @@ footer { padding-block: 26px 44px; color: var(--muted); font-size: 13px; border-
 /* в «Порядке прокачки» умение подсвечивается при наведении */
 .skills .ab[data-ab] { cursor: help; }
 .skills .ab[data-ab]:hover span, .skills .ab[data-ab]:focus-visible span { color: var(--yellow); }
+
+/* --- Баннер розыгрыша в Telegram («Подвальный розыгрыш», до 31.12.2026). Цвета свои, одинаковые в обеих темах --- */
+.gv { position: relative; margin-top: 18px; --gv-acid: #b6ec1c; --gv-cream: #f7e9d5; --gv-ink: #070707; }
+.gv[hidden] { display: none; }
+.gv-link {
+  display: grid; grid-template-columns: 156px minmax(0, 1fr) auto; grid-template-areas: "img txt btn"; align-items: center; gap: 6px 20px;
+  padding: 8px 56px 8px 8px; text-decoration: none; color: var(--gv-cream);
+  background: var(--grain), radial-gradient(120% 160% at 18% 0%, #8e0d14 0%, #5c070c 48%, #2c0306 100%);
+  border: 3px solid var(--gv-ink); box-shadow: 5px 5px 0 var(--gv-ink);
+  transition: transform .2s cubic-bezier(.2,.8,.3,1.3), box-shadow .2s;
+}
+.gv-link:hover { transform: translate(-2px, -2px); box-shadow: 7px 7px 0 var(--gv-ink); }
+.gv-link:active { transform: translate(3px, 3px); box-shadow: 2px 2px 0 var(--gv-ink); }
+.gv-img { grid-area: img; width: 156px; height: 108px; object-fit: cover; object-position: 50% 30%; filter: drop-shadow(3px 3px 0 rgba(7, 7, 7, .6)); }
+.gv-txt { grid-area: txt; display: grid; gap: 4px; justify-items: start; min-width: 0; }
+.gv-tag { display: inline-flex; align-items: center; gap: 6px; font: 900 11px/1 var(--f-tag); text-transform: uppercase; letter-spacing: .06em; opacity: .8; }
+.gv-tag .ico { width: 14px; height: 14px; }
+.gv-t {
+  display: inline-block; font: 900 clamp(21px, 2.6vw, 30px)/1.02 var(--f-tag); text-transform: uppercase; letter-spacing: .01em;
+  color: var(--gv-acid); text-shadow: 3px 3px 0 var(--gv-ink); transform: rotate(-1.5deg); transform-origin: left center;
+}
+.gv-sub { font-size: 14px; line-height: 1.35; color: rgba(247, 233, 213, .86); }
+.gv-btn {
+  grid-area: btn; justify-self: end; white-space: nowrap; background: var(--gv-acid); color: var(--gv-ink);
+  font: 900 15px/1 var(--f-tag); text-transform: uppercase; padding: 11px 16px 10px; transform: rotate(-2deg); box-shadow: 3px 3px 0 var(--gv-ink);
+  transition: background .15s;
+}
+.gv-link:hover .gv-btn { background: var(--yellow); }
+.gv-link:focus-visible { outline: 2px solid var(--yellow); outline-offset: 4px; }
+.gv-x {
+  position: absolute; top: 6px; right: 6px; width: 32px; height: 32px; display: grid; place-items: center;
+  background: none; border: 0; color: var(--gv-cream); opacity: .65; font-size: 15px; cursor: pointer;
+}
+.gv-x:hover { opacity: 1; }
+@media (max-width: 640px) {
+  .gv-link { grid-template-columns: 92px minmax(0, 1fr); grid-template-areas: "img txt" "img btn"; gap: 8px 14px; padding: 8px 40px 10px 8px; }
+  .gv-img { width: 92px; height: 100%; min-height: 104px; }
+  .gv-sub { font-size: 13px; }
+  .gv-btn { justify-self: start; font-size: 13px; padding: 8px 12px 7px; }
+  .gv-x { top: 2px; right: 2px; }
+}
+@media (prefers-reduced-motion: reduce) { .gv-link, .gv-link:hover, .gv-link:active { transition: none; transform: none; } }

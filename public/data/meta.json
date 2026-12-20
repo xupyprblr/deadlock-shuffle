@@ -1,15 +1,15 @@
 {
-  "updatedAt": "2026-12-12T09:23:09.070Z",
+  "updatedAt": "2026-12-20T04:57:52.258Z",
   "langs": {
     "ru": {
-      "hash": "73b508e6a0e4",
+      "hash": "ca8a43ef2e21",
       "clientVersion": 6913,
-      "fetchedAt": "2026-12-12T09:23:14.613Z"
+      "fetchedAt": "2026-12-20T04:58:31.842Z"
     },
     "en": {
-      "hash": "a87a6e9a7d88",
+      "hash": "da7ca8b1bc08",
       "clientVersion": 6913,
-      "fetchedAt": "2026-12-12T09:23:09.388Z"
+      "fetchedAt": "2026-12-20T04:57:52.870Z"
     }
   },
   "clientVersion": 6913,

@@ -1,9 +1,8 @@
 // Лаборатория: 67 новогодних предметов The Broker. Доска как в игре: уровни по времени, три категории.
-// Данные — data/broker.json (собирает scripts/broker.mjs). Карточка предмета — общая с главной (tips.js).
+// Данные — data/broker.json (собирает scripts/broker.mjs). Карточка предмета — в оформлении игровой подсказки.
 import { initAnalytics, track } from './analytics.js';
 import { markDev } from './env.js';
 import { getLang, setLang } from './lang.js';
-import { tipCard } from './tips.js';
 
 const LANG = getLang();
 const EN = LANG === 'en';
@@ -23,27 +22,88 @@ const NEWS = 'https://store.steampowered.com/news/app/1422450/view/6751405077650
 
 let D = null;
 const byId = new Map();
-const cardFor = (id) => {
-  const it = byId.get(id);
-  return tipCard({
-    ...it, name: it.en, sub: EN ? '' : it.ru, notes: it.flags.map((f) => FLAGS[f]).filter(Boolean),
-    price: L(`Бесплатно · уровень ${it.tier}`, `Free · tier ${it.tier}`),
-  }, { icons: D.icons, items: D.tips[LANG] }, LANG, src, String);
-};
+const COST = [0, 800, 1600, 3200, 6400];
+const nameOf = (it) => (EN ? it.en : it.ru);
+// переносы в длинных словах, чтобы они влезали в узкую плитку
+const SHY = [['Рождествен', 'Рождест|вен'], ['Наэлектризованный', 'Наэлек|тризо|ванный'], ['Перемирие', 'Пере|мирие'], ['Отправителю', 'Отпра|вителю'], ['Подглядывать', 'Подгля|дывать'], ['Непослушных', 'Непос|лушных'], ['Новогодний', 'Ново|годний'], ['Полуночных', 'Полу|ночных'], ['Нынешнего', 'Нынеш|него'], ['Пряничный', 'Прянич|ный'], ['Заморозки', 'Замо|розки'], ['Мастерская', 'Мастер|ская'], ['Сюрпризом', 'Сюр|призом'], ['Крампуса', 'Крам|пуса'], ['Бубенчик', 'Бубен|чик'], ['Щелкунчик', 'Щелкун|чик'], ['Согревалка', 'Согре|валка'], ['Krampusnacht', 'Krampus|nacht'], ['Gingerbread', 'Ginger|bread']];
+const shy = (n) => SHY.reduce((t, [w, h]) => t.replace(new RegExp(w, 'i'), (m) => { let k = 0; return [...h].map((c) => (c === '|' ? '\u00ad' : m[k++])).join(''); }), n);
+
+// ---------- карточка как в игре ----------
+// белые иконки игра красит под смысл, цветные (…_color) показываем как есть
+const TINT = { fire_rate: 'o', melee: 'o', move_speed: 'g', heal: 'g', health: 'g', health_regen: 'g', armor_alt: 'g', icon_soul: 'm', spirit: 'p' };
+const iconName = (p) => p.split('/').pop().replace(/\.\w+$/, '');
+function icon(p) {
+  if (!p) return '';
+  const n = iconName(p);
+  if (/_color$/.test(n) || !p.endsWith('.svg')) return `<img class="gi" src="${esc(src(p))}" alt="">`;
+  const u = `url('${esc(src(p))}')`;
+  return `<i class="gi gm ${TINT[n] || ''}" style="-webkit-mask-image:${u};mask-image:${u}" aria-hidden="true"></i>`;
+}
+// **…** — выделение, ~~…~~ — серый курсив, [[Ключ|слова]] — термин с иконкой
+const rich = (s) => esc(s)
+  .replace(/\[\[(\w+)\|(.+?)\]\]/g, (_, k, w) => {
+    const i = w.lastIndexOf(' ') < 0 ? w.length : w.indexOf(' '); // иконка не отрывается от первого слова
+    return `<b class="gt${/^Bonus(Weapon|Spirit)Damage$/.test(k) ? ' ' + k : ''}"><span class="nb">${icon(D.terms[k])}${w.slice(0, i)}</span>${w.slice(i)}</b>`;
+  })
+  .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
+  .replace(/~~([\s\S]+?)~~/g, '<em>$1</em>')
+  .replace(/\n\n/g, '</p><p>').replace(/\n/g, '<br>');
+// «+25%» → знак и единица серые, число яркое
+function val(v) {
+  const m = /^([+-]?)([\d.,]+)([\s\S]*)$/.exec(v);
+  return m ? `<span class="g-v"><u>${m[1].replace('-', '−')}</u>${m[2]}<u>${esc(m[3])}</u></span>` : `<span class="g-v">${esc(v)}</span>`;
+}
+const LABEL = { heal: 'g', health_regen: 'g', damage_bullet_color: 'o', damage_magic_color: 'p' };
+function cardFor(id) {
+  const it = byId.get(id), tip = D.tips[LANG][id];
+  const ic = (k) => (k >= 0 ? D.icons[k] : '');
+  const cond = (c) => (typeof c === 'string' ? ` <small>${esc(c)}</small>` : '');
+  const big = ([k, v, l, c]) => `<div class="g-big"><div>${icon(ic(k))}${val(v)}</div><span class="${LABEL[iconName(ic(k))] || ''}">${esc(l)}${cond(c)}</span></div>`;
+  const small = ([, v, l, c]) => `<span class="g-sm">${val(v)} ${esc(l)}${cond(c)}</span>`;
+  const secs = tip.sections.map((s) => {
+    const n = s.big.length;
+    const cols = n === 4 ? 2 : Math.min(n, 3);
+    const vals = `${n ? `<div class="g-bigs n${cols}">${s.big.map(big).join('')}</div>` : ''}${s.small.length ? `<div class="g-smalls">${s.small.map(small).join('')}</div>` : ''}`;
+    return `<div class="g-h ${s.type}"><span>${s.type === 'active' ? L('Активное', 'Active') : L('Пассивное', 'Passive')}</span>${s.cd ? `<span class="g-cd">${icon(ic(s.cd[0]))}${val(s.cd[1])}</span>` : ''}</div>
+      ${s.text ? `<div class="g-text"><p>${rich(s.text)}</p></div>` : ''}
+      ${vals ? `<div class="g-vals${n === 1 && s.small.length && s.small.length < 4 ? ' side' : ''}">${vals}</div>` : ''}`;
+  }).join('');
+  return `<div class="gcard ${esc(it.cat)}">
+    <div class="g-head"><div class="g-title">${esc(nameOf(it))}</div>
+      <div class="g-cost"><b>${icon('icons/icons/hud/icons/icon_soul.svg')}${COST[it.tier]}</b>${EN ? '' : `<span>${esc(it.en)}</span>`}</div></div>
+    <div class="g-body">
+      <div class="g-pen"><img src="../icons/images/shop/corrupted_items/corrupted_negative_arrow1.webp" alt="" width="20" height="18"><span>${L('Случайный минус', 'Random penalty')}</span><strong>${L('Случайное значение!', 'Randomized!')}</strong></div>
+      ${tip.innate.length ? `<div class="g-innate">${tip.innate.map(([, v, l]) => `<div>${val(v)} ${esc(l)}</div>`).join('')}</div>` : ''}
+      ${secs}
+      ${it.flags.length ? `<div class="g-notes">${it.flags.map((f) => `<div>${esc(FLAGS[f] || '')}</div>`).join('')}</div>` : ''}
+    </div>
+  </div>`;
+}
+
+// Случайный минус: что может выпасть на каждом уровне
+function penalties() {
+  const num = (v, u) => (v ? `−${String(Math.abs(v)).replace('.', EN ? '.' : ',')}${u}` : '');
+  return `<section class="bk-pen">
+    <h2>${L('Случайный минус', 'Random penalty')}</h2>
+    <p>${L('Каждый подарок снижает одну характеристику. Какую именно, решает случай, а размер зависит от уровня предмета.', 'Every gift lowers one stat. Which one is random, and the size depends on the item’s tier.')}</p>
+    <div class="bk-pen-t"><table><thead><tr><th></th>${TIERS.map(([t]) => `<th>${L('Ур.', 'Tier')} ${t}</th>`).join('')}</tr></thead>
+    <tbody>${D.penalties.map((p) => { const [u, l] = p[LANG]; return `<tr><th>${esc(l)}</th>${p.v.map((v) => `<td>${num(v, esc(u))}</td>`).join('')}</tr>`; }).join('')}</tbody></table></div>
+  </section>`;
+}
 
 function render() {
   // текст для поиска: оба названия и описание
-  const text = (it) => [it.en, it.ru, ...D.tips[LANG][it.id].sections.map((s) => s.text)].join(' ').replace(/\*\*/g, '').toLowerCase();
+  const text = (it) => [it.en, it.ru, ...D.tips[LANG][it.id].sections.map((s) => s.text)].join(' ').replace(/\[\[\w+\||\]\]|\*\*|~~/g, '').toLowerCase();
   const tile = (it) => `<button type="button" class="bk-item${it.active ? ' act' : ''}" data-id="${it.id}" data-q="${esc(text(it))}">
       <span class="bk-pic"><img src="${esc(src(it.icon))}" alt="" width="64" height="64"${it.tier > 2 ? ' loading="lazy"' : ''}></span>
-      <span class="bk-name">${esc(it.en).replace('Krampusnacht', 'Krampus&shy;nacht').replace('Gingerbread', 'Ginger&shy;bread')}</span></button>`;
+      <span class="bk-name">${esc(shy(nameOf(it)))}</span></button>`;
   root.innerHTML = `
     <div class="bk-top">
       <div>
         <h1 class="lab-title">${L('Новогодние <mark>предметы</mark>', 'Holiday <mark>items</mark>')}</h1>
         <p class="bk-lead">${L(
-    `The Broker бесплатно раздаёт подарки: на 7-й, 14-й, 21-й и 28-й минуте он предлагает три предмета, забрать можно один. Они лежат в четырёх отдельных слотах. <a href="${NEWS}" target="_blank" rel="noopener">Новость Valve</a>`,
-    `The Broker hands out free gifts: at 7, 14, 21 and 28 minutes he offers three items and you pick one. They go into four separate slots. <a href="${NEWS}" target="_blank" rel="noopener">Valve’s post</a>`)}</p>
+    `The Broker бесплатно раздаёт подарки: на 7-й, 14-й, 21-й и 28-й минуте он предлагает три предмета, забрать можно один. Они лежат в четырёх отдельных слотах, и у каждого есть случайный минус. <a href="${NEWS}" target="_blank" rel="noopener">Новость Valve</a>`,
+    `The Broker hands out free gifts: at 7, 14, 21 and 28 minutes he offers three items and you pick one. They go into four separate slots, and each has a random penalty. <a href="${NEWS}" target="_blank" rel="noopener">Valve’s post</a>`)}</p>
       </div>
       <input type="search" id="bk-q" class="bk-search" autocomplete="off" placeholder="${L('Название или эффект', 'Name or effect')}" aria-label="${L('Поиск предмета', 'Search items')}">
     </div>
@@ -51,11 +111,12 @@ function render() {
       <div class="bk-cats" aria-hidden="true">${CATS.map(([c, n]) => `<div class="bk-cat ${c}">${n}</div>`).join('')}</div>
       ${TIERS.map(([t, time]) => `<section class="bk-tier" data-tier="${t}">
         <h2>${L('Уровень', 'Tier')} ${t} <span>${time}</span></h2>
-        <div class="bk-cols">${CATS.map(([c, n]) => `<div class="bk-col ${c}"><h3>${n}</h3><div class="bk-grid">${D.items.filter((i) => i.tier === t && i.cat === c).map(tile).join('')}</div></div>`).join('')}</div>
+        <div class="bk-cols">${CATS.map(([c, n]) => `<div class="bk-col ${c}"><h3>${n}</h3><div class="bk-grid">${D.items.filter((i) => i.tier === t && i.cat === c).sort((x, y) => nameOf(x).localeCompare(nameOf(y), LANG)).map(tile).join('')}</div></div>`).join('')}</div>
       </section>`).join('')}
       <p class="bk-none" hidden>${L('Ничего не нашлось. Попробуй другое слово.', 'Nothing found. Try another word.')}</p>
     </div>
-    <p class="lab-legend">${L('Круглая картинка: предмет активный, его надо нажимать. Квадратная: работает сам.', 'Round picture: active item, you have to press it. Square: works on its own.')}</p>`;
+    <p class="lab-legend">${L('Круглая картинка: предмет активный, его надо нажимать. Квадратная: работает сам.', 'Round picture: active item, you have to press it. Square: works on its own.')}</p>
+    ${penalties()}`;
 }
 
 // ---------- поиск ----------
@@ -92,7 +153,7 @@ function openSheet(b) {
   closeSheet();
   opener = b;
   const el = document.createElement('div');
-  el.className = 'tip-sheet'; el.id = 'tip-sheet'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', byId.get(+b.dataset.id).en);
+  el.className = 'tip-sheet'; el.id = 'tip-sheet'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', nameOf(byId.get(+b.dataset.id)));
   el.innerHTML = `<div class="tip-sheet-in">${cardFor(+b.dataset.id)}<div class="tip-sheet-btns"><button type="button" class="btn" data-close>${L('Закрыть', 'Close')}</button></div></div>`;
   el.addEventListener('click', (e) => { if (e.target === el || e.target.closest('[data-close]')) closeSheet(); });
   document.body.appendChild(el);

@@ -31,7 +31,33 @@ const vdata = await readFile(path.join(GAME, 'game/citadel/pak01_dir/scripts/abi
 const ru = JSON.parse(await readFile(path.join(root, 'scripts/broker.ru.json'), 'utf8'));
 // у этих свойств в файлах игры нет подписи
 const NO_LABEL = { KnockUpDuration: ['Knock-Up Duration', 's'], TriggerRadius: ['Trigger Radius', 'm'] };
-const POST_RU = { s: ' с.', m: ' м', 'm/s': ' м/с', ' min': ' мин' };
+// иконка термина в тексте (icons/properties/*.svg) и русские слова, по которым он узнаётся
+const PROP = 'https://assets-bucket.deadlock-api.com/assets-api-res/icons/icons/properties/';
+const TERMS = [
+  ['BonusWeaponDamage', /^доп\. урон от оружия$/, 'damage_bullet_color'],
+  ['WeaponDamage', /^урон\S* от оружия$/, 'damage_bullet_color'],
+  ['BulletDamage', /^урон\S* от пуль$/, 'damage_bullet_color'],
+  ['SpiritDamage', /^спиритическ\S+ урон\S*$/, 'damage_magic_color'],
+  ['MeleeDamage', /^урон\S* в ближнем бою$/, 'melee'],
+  ['FireRate', /^скорострельност\S+$/, 'fire_rate'],
+  ['MoveSpeed', /^скорост\S+ передвижения$/, 'move_speed'],
+  ['BulletResist', /^сопротивляемост\S+ пулям$/, 'armor_bullet_color'],
+  ['SpiritResist', /^сопротивляемост\S+ спиритизму$/, 'armor_spirit_color'],
+  ['SlowResistance', /^сопротивляемост\S+ замедлению$/, 'condition_slow'],
+  ['Slow', /^(замедл\S+)$/, 'condition_slow'],
+  ['Stun', /^оглуш\S+$/, 'condition_stun'],
+  ['Immobilize', /^обездвиж\S+$/, 'condition_immobilize'],
+  ['Spirit', /^спиритическ\S+ мощ\S+$/, 'spirit'],
+  ['CombatBarrier', /^барьер$/, 'armor_alt'],
+  ['Regen', /^восстановление здоровья$/, 'health_regen'],
+  ['Heal', /^(лечит\S*|лечени\S*)$/, 'heal'],
+  ['Heals', /^$/, 'heal'],
+  ['Healing', /^$/, 'heal'],
+  ['MaxHealth', /^макс\. здоровь\S+$/, 'health'],
+  ['Health', /^полного здоровья$/, 'health'],
+  ['AbilityCooldown', /^растёт перезарядка$/, 'cooldown'],
+];
+const POST_RU = { s: ' сек.', m: ' м', 'm/s': ' м/с', ' min': ' мин' };
 
 const raw = {};
 for (const [lang, l] of [['en', 'english'], ['ru', 'russian']]) {
@@ -52,12 +78,14 @@ function fill(it, lang) {
     else if (tok[`${t}_prefix`] === '-') p.prefix = '-';
   }
   const value = (k) => { if (!props[k]) throw new Error(`${slug}: нет свойства ${k}`); return String(props[k].value).replace('.', lang === 'ru' ? ',' : '.'); };
+  // термины с иконкой, как в игре: [[Ключ|слова]] (в русском тексте — по словам внутри **…**)
+  const term = (k) => `[[${k}|${tok['inlineattribute_' + k.toLowerCase()] || k}]]`;
   const texts = lang === 'ru'
-    ? ru.items[short(slug)].slice(1).map((s) => s.replace(/\n/g, '<br>').replace(/\{(\w+)\}/g, (_, k) => value(k)))
+    ? ru.items[short(slug)].slice(1).map((s) => s.replace(/\n/g, '<br>').replace(/\{(\w+)\}/g, (_, k) => value(k))
+      .replace(/\*\*(.+?)\*\*/g, (m, w) => { const t = TERMS.find(([, re]) => re.test(w)); return t ? `[[${t[0]}|${w}]]` : m; }))
     : [`${slug}_desc`, ...(EXTRA[slug] ? [`${slug}_${EXTRA[slug]}_desc`] : [])].map((k) => tok[k]
-      // термин внутри выделенного куска отдельно не выделяем
-      .replace(/<span class="highlight">[\s\S]*?<\/span>/g, (h) => h.replace(/\{g:citadel_inline_attribute:'(\w+)'\}/g, (_, k2) => tok['inlineattribute_' + k2.toLowerCase()] || k2))
-      .replace(/\{g:citadel_inline_attribute:'(\w+)'\}/g, (_, k2) => `**${tok['inlineattribute_' + k2.toLowerCase()] || k2}**`)
+      .replace(/<span class="diminish">([\s\S]*?)<\/span>/g, '~~$1~~')
+      .replace(/\{g:citadel_inline_attribute:'(\w+)'\}/g, (_, k2) => term(k2))
       .replace(/\{s:ability_status\}/g, '')
       .replace(/\{s:(\w+)\}/g, (_, k2) => value(k2)));
   const secs = it.tooltip_sections.filter((s) => s.section_type !== 'innate').flatMap((s) => s.section_attributes);
@@ -102,5 +130,14 @@ for (const it of raw.en) {
   items.push({ id: n.id >>> 0, slug: n.slug, cat: n.cat, tier: n.tier, active: n.active, icon: await mirror(n.icon), flags, en: it.name, ru: raw.ru.find((r) => r.id === it.id).name });
 }
 items.sort((a, b) => a.tier - b.tier || a.cat.localeCompare(b.cat) || a.en.localeCompare(b.en));
-await writeFile(path.join(root, 'public/data/broker.json'), JSON.stringify({ v: 1, clientVersion: +CLIENT, icons, items, tips }));
+const terms = {};
+for (const [k, , f] of TERMS) terms[k] = await mirror(`${PROP}${f}.svg`);
+await mirror('https://assets-bucket.deadlock-api.com/assets-api-res/images/shop/corrupted_items/corrupted_negative_arrow1.webp');
+for (const l of ['en', 'ru']) for (const m of JSON.stringify(tips[l]).matchAll(/\[\[(\w+)\|/g)) if (!terms[m[1]]) throw new Error(`нет иконки термина ${m[1]}`);
+// Случайный минус: The Broker даёт каждому предмету один из этих, величина зависит от уровня
+const penalties = (await getJson(`${API}/generic-data?client_version=${CLIENT}`)).corrupted_penalties.flatMap((p) => p.effects.filter((e) => e.display).map((e) => {
+  const key = e.loc_token_override === 'StaminaRegenPercent' ? 'StaminaRegenPercent' : p.name, [post, label] = ru.penalties[key];
+  return { v: e.bonus_per_tier.slice(1, 5), en: [e.postfix || '', e.label], ru: [post, label] };
+}));
+await writeFile(path.join(root, 'public/data/broker.json'), JSON.stringify({ v: 2, clientVersion: +CLIENT, icons, terms, penalties, items, tips }));
 console.log(`broker.json: ${items.length} предметов, ${icons.length} иконок свойств`);

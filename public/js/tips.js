@@ -19,7 +19,6 @@ const T = {
 };
 
 // item — предмет из снимка (name, cost, tier, cat, active, icon, slug, from); data — tips-файл;
-// item.sub — второе имя под названием, item.price — текст вместо цены, item.notes — строки внизу (новогодние предметы);
 // all — все предметы снимка (для «Улучшается в» / «Собирается из»); src — путь картинки; fmt — формат чисел
 export function tipCard(item, data, lang, src, fmt, all = []) {
   const tx = T[lang] || T.en;
@@ -50,12 +49,11 @@ export function tipCard(item, data, lang, src, fmt, all = []) {
   const tree = (label, list) => (list.length ? `<div class="tc-tree"><div class="tc-tree-h">${label}</div><div class="tc-links">${list.map(link).join('')}</div></div>` : '');
   return `<div class="tipcard ${esc(item.cat)}">
     <div class="tc-head">
-      <div class="tc-title">${esc(item.name)}</div>${item.sub ? `<div class="tc-sub">${esc(item.sub)}</div>` : ''}
-      <div class="tc-meta">${item.price ? `<span class="tc-cost">${esc(item.price)}</span>` : `<span class="tc-cost"><i class="tc-soul" aria-hidden="true"></i>${esc(fmt(item.cost))}</span>`}${item.active ? `<span class="tc-act">${tx.actTag}</span>` : ''}</div>
+      <div class="tc-title">${esc(item.name)}</div>
+      <div class="tc-meta"><span class="tc-cost"><i class="tc-soul" aria-hidden="true"></i>${esc(fmt(item.cost))}</span>${item.active ? `<span class="tc-act">${tx.actTag}</span>` : ''}</div>
     </div>
     <div class="tc-body">${body}</div>
     ${tree(tx.from, comps)}${tree(tx.upTo, ups)}
-    ${item.notes && item.notes.length ? `<ul class="tc-notes">${item.notes.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}
   </div>`;
 }
 

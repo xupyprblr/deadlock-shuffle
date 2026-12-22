@@ -7,6 +7,7 @@ import { initAnalytics, track, STATS_URL } from './analytics.js';
 import { NS, IS_DEV, markDev } from './env.js';
 import { getLang, setLang } from './lang.js';
 import { renderGiveaway } from './giveaway.js';
+import { mountAccount, sendTake, eventPool, poolBar } from './account.js';
 import { play, loop as sndLoop, loopSpeed, setSound } from './slots-sound.js';
 
 const LANG = getLang();
@@ -81,7 +82,8 @@ function loadOpts() {
     if (v.mode === 'slot' || v.mode === 'box') opts.mode = v.mode;
   } catch {}
 }
-function saveOpts() { try { localStorage.setItem(OPT_KEY, JSON.stringify(opts)); } catch {} }
+let ownHeroes = null; // в крутке для ивента пул героев временный: сохраняем тот, что игрок выбирал сам
+function saveOpts() { try { localStorage.setItem(OPT_KEY, JSON.stringify(ownHeroes ? { ...opts, heroes: ownHeroes } : opts)); } catch {} }
 
 // ---------- запросы к API ----------
 const since = () => Math.floor(Date.now() / 1000 / HOUR) * HOUR - RND.days * DAY; // до часа — общий кэш у всех зрителей
@@ -1004,6 +1006,17 @@ async function copyLater(p, msg) {
   await copy(text, msg); return true;
 }
 
+// Вошёл через Steam — записываем сборку на сервере (только dev): по этой записи засчитываются матчи.
+// Затар для зачёта — первые 12 предметов обязательных разделов (как в leanOf: «Необязательно» не считаем, если есть что-то ещё).
+function logTake(g) {
+  const cats = (g.build.details && g.build.details.mod_categories) || [];
+  const ids = (list) => [...new Set(list.flatMap((c) => (c.mods || []).map((m) => m.ability_id >>> 0)))].filter((id) => itemById[id]).slice(0, 12);
+  const core = ids(cats.filter((c) => !c.optional));
+  const { ch } = abilityPrio(g.build);
+  const idx = new Map((heroById[g.hero.id].abilities || []).map((a, i) => [a.id >>> 0, i]));
+  sendTake({ hero: g.hero.id, items: core.length >= 6 ? core : ids(cats), skills: ch.map((c) => idx.get(c.ability_id >>> 0)), source: 'casino', mode: mode(), invest: g.lean && g.lean.cat, build: g.row.id }, LANG, toast);
+}
+
 // «Скопировать в игру»: where — кнопка (take — группа «Забрать», card — карточка / окно сборки, howto — из инструкции).
 // Только здесь берём свежую версию сборки прямо из игры (force_refetch): база API отстаёт, а в игру должна уйти последняя.
 // На крутках этого запроса нет — он самый тяжёлый для API (лимит ~20 в минуту с IP).
@@ -1019,7 +1032,7 @@ function toGame(g, where) {
     return gameCode(g);
   })();
   copyLater(code, L(`Код для ${g.hero.name} скопирован. В игре: Поиск сборок → Создать сборку → Вставить сборку`, `Code for ${g.hero.name} copied. In game: Build Browser → Create new Build → Paste Build`))
-    .then(() => { if (changed) renderOut(); }); // в окне сборки — та же версия, что ушла в игру
+    .then((ok) => { if (changed) renderOut(); if (ok) logTake(g); }); // в окне сборки — та же версия, что ушла в игру
   track('to_game', { from: 'slots', via: 'code', where, mode: mode(), build: g.row.id, hero: g.hero.name, rarity: g.egg ? 'egg' : RARITY[g.rar].k });
 }
 
@@ -1134,6 +1147,7 @@ document.addEventListener('click', (e) => {
     copy(d.copyId, L(`ID ${d.copyId} скопирован`, `ID ${d.copyId} copied`));
     // ID сборки тоже «забрали в игру»: в игре сборку можно найти по ID
     const g = S().list.find((x) => String(x.row.id) === d.copyId);
+    if (g) logTake(g);
     track('to_game', { from: 'slots', via: 'id', mode: mode(), build: d.copyId, hero: g && g.hero.name, rarity: g ? (g.egg ? 'egg' : RARITY[g.rar].k) : '' });
     return;
   }
@@ -1209,6 +1223,7 @@ function localizeStatic() {
   loadEggPool();
   localizeStatic();
   renderGiveaway(document.getElementById('gv'), LANG);
+  mountAccount(document.querySelector('.top-side'), LANG, toast);
   try {
     D = await fetch(`data/${LANG}.json`).then((r) => r.json());
   } catch {
@@ -1219,6 +1234,11 @@ function localizeStatic() {
   itemById = Object.fromEntries(D.items.map((i) => [i.id >>> 0, i]));
   for (const h of D.heroes) for (const a of h.abilities || []) if (a.id) abilityById[a.id >>> 0] = a;
   loadOpts(); setSound(opts.sound);
+  const pool = eventPool((id) => heroById[id]);
+  if (pool) {
+    ownHeroes = opts.heroes; opts.heroes = pool;
+    document.getElementById('views').before(poolBar(LANG, pool.map((id) => heroById[id].name)));
+  }
   let shared = [];
   try { shared = decodeParty(new URL(location.href).searchParams.get('party')); } catch {}
   if (shared.length) loadShared(shared); else shell();

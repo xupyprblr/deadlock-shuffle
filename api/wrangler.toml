@@ -1,0 +1,19 @@
+# Cloudflare Worker RANDOMLOCK API: вход через Steam, сборки, матчи, ивенты. Развёртывание — api/README.md.
+name = "randomlock-api"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "randomlock-api"
+database_id = "ВПИСАТЬ-ПОСЛЕ-d1-create"
+
+# не больше 60 запросов в минуту с одного адреса (адрес нигде не хранится)
+[[ratelimits]]
+name = "LIMIT"
+namespace_id = "1002"
+simple = { limit = 60, period = 60 }
+
+# проверка матчей тех, кто недавно забирал сборки
+[triggers]
+crons = ["*/10 * * * *"]

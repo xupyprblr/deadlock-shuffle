@@ -20,7 +20,7 @@
 - скрытая лаборатория `/lab/builds.html` (сборки игроков, `noindex`, в коммерческий релиз не входит).
 
 **Фаза 2 (цель dev):** вход через Steam, статистика игрока по сыгранным рандом-сборкам, таблица лидеров.
-Сервер (VPS, Node + Postgres/SQLite, `api.randomlock.com`) ещё не куплен.
+Сервер — Cloudflare Worker + D1 (`api/`), код в dev, развёртывание — `api/README.md`. Таблицы лидеров пока нет.
 
 ## 2. Ветки и окружения: главное правило
 
@@ -36,7 +36,7 @@
   После merge проверь `grep -n logTaken public/js/app.js`: в dev должны остаться функция и оба вызова.
 - Общие места (`random.js`, `scoreBuild`, `normalize.js`, `sync.mjs`, формат `data/*.json`) лучше менять в `main`
   (по согласованию), потом подтягивать в `dev`.
-- Перед каждым push: `node scripts/test.mjs` (+ `scripts/test-match.mjs`, `scripts/test-arcade.mjs`, если трогал эти части).
+- Перед каждым push: `node scripts/test.mjs` (+ `scripts/test-match.mjs`, `scripts/test-arcade.mjs`, `scripts/test-api.mjs`, если трогал эти части).
   **Тесты не ослаблять.** После push проверь, что CI (GitHub Actions) прошёл и /dev/ обновился.
 
 ## 3. Совместная работа с облачным Claude (claude.ai, проект «deadlock shuffle»)
@@ -77,6 +77,9 @@
 | `js/normalize.js` | нормализация данных API, запреты, `itemScores`, `tuneHero`/`attachTune`, `heroMix`, `skillTune` |
 | `js/buildcode.js` | код сборки для игры (байт-в-байт как эталон, не трогать без тестов) |
 | `js/journal.js`, `js/match.js`, `my.html`, `js/my.js` | журнал круток и сопоставление матчей (фаза 2) |
+| `api/` | сервер: вход через Steam, сборки, матчи, статистика, ивенты (`api/README.md`). Локально с сайтом: `node api/dev.mjs` |
+| `js/account.js`, `js/mystats.js` | вход в шапке, запись забранных сборок, статистика игрока (только dev) |
+| `event/`, `js/event.js`, `js/events/` | ивент: страница, движок и конфиг, общие с `api/` (только dev, `?demo` — без сервера) |
 | `slots.html`, `js/slots.js`, `css/slots.css` | режим «Крутить билд» |
 | `arcade/` (`engine`, `fight`, `ai`, `anims`, `rigs`, `render`, `sound`, `input`, `hub`, `data`) | аркады |
 | `js/tips.js` | карточки предметов как в игре |

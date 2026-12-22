@@ -1,0 +1,19 @@
+// Готовый арт ивента «Под Проклятым Яблоком»: ключ → путь от корня сайта (public/). null — арта ещё нет, страница рисует заглушку.
+// Сгенерировал и нарезал картинку — впиши путь сюда, больше ничего менять не нужно. Задание — docs/art/UNDER_THE_APPLE_ART.md.
+export const DIR = 'img/events/under-the-apple/'; // пути ниже: DIR + 'имя.webp'
+export const ART = {
+  hero: null, // ключевой арт, шапка, 1920×640
+  'hero-mobile': null, // то же для телефона, 900×900
+  map: null, // карта спуска, 1200×2400
+  'place-1': null, 'place-2': null, 'place-3': null, 'place-4': null, 'place-5': null, 'place-6': null, // места этапов, 1200×675
+  'comic-prologue-1': null, 'comic-prologue-2': null, // кадры новеллы, 1200×900
+  'comic-stage-1': null, 'comic-stage-2': null, 'comic-stage-3': null, 'comic-stage-4': null, 'comic-stage-5': null,
+  'comic-final': null, 'comic-epilogue-king': null, 'comic-epilogue-mother': null,
+  earnest: null, 'earnest-proud': null, 'earnest-scared': null, 'earnest-whisper': null, 'earnest-pleased': null, 'earnest-grumpy': null, // урна, 512×512, прозрачный фон
+  'side-king': null, 'side-mother': null, // силуэты сторон, 600×800
+  'crest-king': null, 'crest-mother': null, // эмблемы сторон, 256×256
+  spring: null, // иконка «Роднички», 128×128
+  'family-underworld': null, 'family-scholars': null, 'family-returned': null, 'family-creatures': null, // эмблемы семейств, 256×256
+  'reward-title-runner': null, 'reward-frame-brass': null, 'reward-badge-spring': null, 'reward-plate-sewer': null,
+  'reward-frame-spring': null, 'reward-egg-earnest': null, 'reward-title-mclusky': null, // награды трека, 256×256
+};

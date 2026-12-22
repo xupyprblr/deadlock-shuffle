@@ -190,6 +190,7 @@ const state = {
 function shell() {
   root.innerHTML = `
     <h1 class="lab-title">${L('Лаборатория <mark>сборок</mark>', 'Build <mark>lab</mark>')}</h1>
+    <a class="lab-promo" href="broker.html" data-track="lab_open" data-track-v="broker"><img src="../icons/images/items/seasonal/christmas/gingerbread_man.webp" alt="" width="44" height="44"><span><b>${L('Новогодние предметы', 'Holiday items')}</b>${L('Все 67 подарков от The Broker', 'All 67 gifts from The Broker')}</span></a>
     <div class="seg-order lab-tabs" role="tablist">
       <button data-tab="hero" aria-pressed="${state.tab === 'hero'}">${L('По герою', 'By hero')}</button>
       <button data-tab="ids" aria-pressed="${state.tab === 'ids'}">${L('По ID', 'By ID')}</button>

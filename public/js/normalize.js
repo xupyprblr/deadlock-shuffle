@@ -131,9 +131,16 @@ export function normalizeItem(i) {
   };
 }
 
+// Сезонные предметы (новогодний The Broker, декабрь 2026): в API помечены как обычные товары (shopable, тиры 1–4),
+// но купить их нельзя — раздаёт The Broker. Отличаются только папкой картинки: images/items/seasonal/…
+export function isSeasonalItem(i) {
+  return [i.shop_image_webp, i.shop_image, i.image_webp, i.image].some((u) => /\/items\/seasonal\//.test(u || ''));
+}
+
 export function isShopItem(i) {
   return (
     i.type === 'upgrade' &&
+    !isSeasonalItem(i) && // иначе рандомайзер выдавал бы то, чего нет в магазине
     i.shopable &&
     !i.disabled &&
     SHOP_CATS.includes(i.item_slot_type) &&

@@ -6,7 +6,7 @@ compatibility_date = "2026-11-01"
 [[d1_databases]]
 binding = "DB"
 database_name = "randomlock-api"
-database_id = "ВПИСАТЬ-ПОСЛЕ-d1-create"
+database_id = "b0ca9f96-40f8-481a-ade6-026660de5930"
 
 # не больше 60 запросов в минуту с одного адреса (адрес нигде не хранится)
 [[ratelimits]]

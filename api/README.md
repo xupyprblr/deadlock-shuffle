@@ -30,9 +30,8 @@ https://randomlock-api.randomlock.workers.dev — аккаунт Cloudflare Ал
 
 - Таблицы базы созданы из `schema.sql`. Меняешь схему — выполни новые команды сам: D1 → `randomlock-api` → Console,
   или `npx wrangler d1 execute randomlock-api --remote --file schema.sql`.
-- Сводка `GET /admin/event/:id` закрыта, пока нет ключа: Settings → Variables and secrets → секрет `ADMIN_TOKEN`.
-  Поставь **тот же ключ, что у счётчика** (`stats/.admin-token`): блок «Ивент» в `/admin/` ходит на оба сервера с одним ключом. Можно и из папки `api/`:
-  или `npx wrangler secret put ADMIN_TOKEN`.
+- Сводка `GET /admin/event/:id` открывается ключом админки от счётчика. Своего секрета у сервера нет: он спрашивает `randomlock-stats`
+  через привязку `STATS` (`wrangler.toml`). Сменил ключ у счётчика — здесь ничего делать не надо.
 - Адрес сервера вписан в `API_URL` (`public/js/account.js`) и в CSP `connect-src` страниц `index.html`, `slots.html`, `my.html`, `event/index.html`, `admin/index.html`.
 
 Ключ Steam Web API не нужен.
@@ -55,7 +54,7 @@ https://randomlock-api.randomlock.workers.dev — аккаунт Cloudflare Ал
 | `POST /sync` | «Проверить матчи», не чаще раза в 5 минут |
 | `GET /event/:id` | прогресс, последние матчи, счёт сторон |
 | `POST /event/:id/choose` · `claim` · `feedback` | выбрать спутника · забрать награду · отзыв |
-| `GET /admin/event/:id` | сводка для админки (`summary.js`): воронка, этапы, источники сборок, герои, отзывы; `Authorization: Bearer <ADMIN_TOKEN>` |
+| `GET /admin/event/:id` | сводка для админки (`summary.js`): воронка, этапы, источники сборок, герои, отзывы; `Authorization: Bearer <ключ админки>` |
 
 ## Что хранится
 

@@ -11,8 +11,7 @@
 //   POST /sync                       «Проверить матчи»
 //   GET  /event/:id                  прогресс ивента (без входа — только общие числа)
 //   POST /event/:id/choose|claim|feedback
-//   GET  /admin/event/:id            сводка для Алекса (ключ ADMIN_TOKEN)
-import { authorized } from '../stats/worker.js';
+//   GET  /admin/event/:id            сводка для Алекса (ключ админки, как у счётчика)
 import { toSteam64, FULL, RANDOM_MIN } from '../public/js/match.js';
 import { EVENTS, CURRENT_EVENT } from '../public/js/events/index.js';
 import { choose, claim, bonusPoints, stagePoints, isOpen, stageOf, EventError } from '../public/js/events/engine.js';
@@ -220,8 +219,16 @@ async function eventAction(req, env, now, ev, act) {
   return json(req, { ok: true });
 }
 
+// Ключ админки один и хранится только у счётчика: спрашиваем его через service binding, своего секрета у этого Worker нет.
+// Пускаем только на явные 200: нет привязки, ошибка счётчика или неверный ключ — закрыто.
+async function isAdmin(req, env) {
+  const key = req.headers.get('Authorization');
+  if (!key || !env.STATS) return false;
+  try { return (await env.STATS.fetch('https://stats/stats?env=dev&days=1', { headers: { Authorization: key } })).status === 200; } catch { return false; }
+}
+
 async function adminEvent(req, env, now, ev) {
-  need(authorized(req, env), 401, 'auth');
+  need(await isAdmin(req, env), 401, 'auth');
   const day = `(taken_at + ${MSK}) / 86400000`;
   const q = (sql, ...args) => { const st = env.DB.prepare(sql); return args.length ? st.bind(...args) : st; };
   const [rows, feedback, people, signups, last, active, took, played, sources, matches, heroes] = (await env.DB.batch([

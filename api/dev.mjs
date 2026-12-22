@@ -14,7 +14,8 @@ const ROOT = fileURLToPath(new URL('..', import.meta.url)), SITE = join(ROOT, 'p
 const HOST = 'http://localhost:5173', FAKE = HOST + '/fake-steam';
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.ico': 'image/x-icon', '.mp3': 'audio/mpeg', '.webmanifest': 'application/manifest+json' };
 mkdirSync(join(ROOT, '.wrangler'), { recursive: true });
-const env = { DB: memDB(join(ROOT, '.wrangler/api-dev.sqlite')), ADMIN_TOKEN: 'dev', STEAM_OPENID: FAKE, DATA_URL: HOST + '/data/en.json' };
+const STATS = { fetch: async (url, { headers }) => new Response('', { status: headers.Authorization === 'Bearer dev' ? 200 : 401 }) }; // вместо счётчика
+const env = { DB: memDB(join(ROOT, '.wrangler/api-dev.sqlite')), STATS, STEAM_OPENID: FAKE, DATA_URL: HOST + '/data/en.json' };
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 function fakeSteam(url, method) {

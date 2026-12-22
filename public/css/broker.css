@@ -1,0 +1,60 @@
+/* Новогодние предметы The Broker: доска в духе игрового магазина. Доска тёмная в обеих темах, как в игре. */
+.bk-top { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px 32px; align-items: end; }
+.bk-lead { margin: 10px 0 0; max-width: 68ch; font-size: 16px; line-height: 1.5; }
+.bk-search { width: 260px; max-width: 100%; padding: 10px 12px; background: var(--bg-2); color: var(--fg); border: 2px solid var(--line); font: 500 16px var(--f-body); }
+.bk-search:focus { border-color: var(--teal); outline: none; }
+
+.bk-board { --w: #b9662a; --s: #67529c; --v: #587a2c; background: #38322b; color: #f7e9d5; padding: 0 0 14px; box-shadow: 0 0 0 2px #57503f; }
+.bk-cats, .bk-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.bk-cats { position: sticky; top: 0; z-index: 3; }
+.bk-cat { padding: 9px 14px 8px; font: 800 24px/1.1 var(--f-display); color: #fff3df; text-shadow: 0 2px 0 rgba(0, 0, 0, .35); }
+.bk-cat.weapon, .bk-col.weapon h3 { background: var(--w); }
+.bk-cat.spirit, .bk-col.spirit h3 { background: var(--s); }
+.bk-cat.vitality, .bk-col.vitality h3 { background: var(--v); }
+.bk-tier { position: relative; }
+.bk-tier h2 { margin: 0; padding: 14px 14px 0; font: 800 20px/1.1 var(--f-display); color: #f7e9d5; }
+.bk-tier h2 span { margin-left: 6px; color: #ffe14d; font: 700 16px/1 var(--f-tag); font-variant-numeric: tabular-nums; }
+.bk-col { padding: 10px 10px 6px 14px; }
+.bk-col.weapon { --t: #e9cf98; --p: #f7ecc4; --i: #3a2208; }
+.bk-col.spirit { --t: #d3c3ee; --p: #f3ecfb; --i: #2a1a4a; }
+.bk-col.vitality { --t: #cfe09b; --p: #eaf5d6; --i: #22310c; }
+[data-tier="2"] .weapon { --t: #cf9f5b; --p: #efb887; }
+[data-tier="2"] .spirit { --t: #a996d3; --p: #8d79bf; }
+[data-tier="2"] .vitality { --t: #a4bb73; --p: #7fae80; }
+[data-tier="3"] .weapon { --t: #8a5a34; --p: #5d3a28; --i: #ffeccd; }
+[data-tier="3"] .spirit { --t: #67508f; --p: #46305f; --i: #f3eaff; }
+[data-tier="3"] .vitality { --t: #5d7a3c; --p: #37502f; --i: #f1fbd9; }
+[data-tier="4"] .weapon { --t: #59341d; --p: #2f1c12; --i: #ffdfae; }
+[data-tier="4"] .spirit { --t: #402c66; --p: #20143a; --i: #e6d6ff; }
+[data-tier="4"] .vitality { --t: #38501f; --p: #1a2a12; --i: #ddf2b4; }
+.bk-col h3 { display: none; }
+.bk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(66px, 1fr)); gap: 6px; }
+
+.bk-item { display: grid; grid-template-rows: auto 1fr; padding: 0; border: 0; min-width: 0; background: var(--t); color: var(--i); cursor: pointer; border-radius: 3px; overflow: hidden; box-shadow: 0 2px 4px rgba(0, 0, 0, .4); }
+.bk-item[hidden] { display: none; }
+.bk-pic { display: grid; place-items: center; background: var(--p); height: 62px; }
+.bk-pic img { width: 56px; height: 56px; object-fit: contain; }
+/* активный предмет — круглая картинка, как в игре */
+.bk-item.act .bk-pic { background: radial-gradient(circle at 50% 50%, var(--p) 0 30px, transparent 31px); }
+.bk-item.act .bk-pic img { width: 50px; height: 50px; border-radius: 50%; }
+.bk-name { display: grid; place-items: center; padding: 4px 3px 5px; min-height: 34px; font: 600 11.5px/1.1 var(--f-body); text-align: center; overflow-wrap: break-word; hyphens: manual; }
+.bk-item:hover, .bk-item:focus-visible { outline: 2px solid #ffe14d; outline-offset: 1px; }
+.bk-none { margin: 0; padding: 26px 14px 14px; }
+.bk-tier.empty { display: none; }
+
+.tc-sub { margin-top: 3px; font: 500 15px/1.2 var(--f-body); color: #fff1da; }
+.tc-notes { margin: 0; padding: 9px 18px 11px; list-style: none; background: rgba(0, 0, 0, .3); color: #ffe7a8; font-size: 14px; }
+
+@media (max-width: 760px) {
+  .bk-top { grid-template-columns: minmax(0, 1fr); }
+  .bk-search { width: 100%; }
+  .bk-board { margin-inline: -8px; }
+  .bk-cats { display: none; }
+  .bk-cols { grid-template-columns: minmax(0, 1fr); gap: 8px; padding-top: 10px; }
+  .bk-grid { grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); }
+  .bk-name { font-size: 12px; }
+  .bk-tier h2 { padding-inline: 10px; }
+  .bk-col { padding: 0 8px 4px; }
+  .bk-col.empty { display: none; }
+  .bk-col h3 { display: block; margin: 0 0 7px; padding: 5px 9px 4px; font: 800 16px/1.1 var(--f-display); color: #fff3df; }
+}

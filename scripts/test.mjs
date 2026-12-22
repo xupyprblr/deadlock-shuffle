@@ -248,3 +248,19 @@ for (const lang of ['ru', 'en']) {
 
 console.log(`OK: ${n} роллов. Пример: ${ex.hero.name} / ${ex.build.map((i) => i.name).join(', ')}`);
 await import("./test-match.mjs");
+
+// Новогодние предметы The Broker: купить их нельзя, в рандомайзер они попадать не должны; страница lab/broker.html
+{
+  const { isShopItem } = await import('../public/js/normalize.js');
+  const item = { type: 'upgrade', shopable: true, item_slot_type: 'spirit', item_tier: 1, cost: 800, shop_image_webp: 'https://x/images/items/spirit/a.webp' };
+  assert.ok(isShopItem(item), 'обычный предмет — товар');
+  assert.ok(!isShopItem({ ...item, shop_image_webp: 'https://x/images/items/seasonal/christmas/a.webp' }), 'сезонный предмет — не товар');
+  const broker = JSON.parse(await readFile(new URL('../public/data/broker.json', import.meta.url), 'utf8'));
+  assert.equal(broker.items.length, 67, 'новогодних предметов 67');
+  for (const i of broker.items) {
+    assert.ok(!bySlug[i.slug], `${i.en} попал в рандомайзер`);
+    assert.ok(i.en && i.ru && ['ru', 'en'].every((l) => broker.tips[l][i.id].sections.some((s) => s.text)), `${i.slug}: нет названия или описания`);
+    await readFile(new URL('../public/' + i.icon, import.meta.url));
+  }
+  console.log('OK: новогодние предметы — 67, в рандомайзер не попадают');
+}

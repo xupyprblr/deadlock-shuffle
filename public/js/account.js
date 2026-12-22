@@ -3,6 +3,7 @@
 import { IS_DEV, NS } from './env.js';
 import { EVENTS, CURRENT_EVENT } from './events/index.js';
 import { viewOf } from './events/engine.js';
+import { track } from './analytics.js';
 
 const LOCAL = typeof location !== 'undefined' && location.hostname === 'localhost';
 export const apiOn = IS_DEV || LOCAL;
@@ -41,6 +42,18 @@ export async function api(method, path, body) {
   return data;
 }
 
+// Воронка ивента в счётчике: каждое имя уходит один раз с браузера, поэтому числа в админке — это люди, а не клики.
+// Разрезов нет: события без белого списка stats/worker.js считаются только итогом. Подписи — js/admin-event.js.
+const MARKS = NS + 'ds:marks';
+export function markOnce(name) {
+  if (!apiOn) return;
+  let seen = [];
+  try { seen = JSON.parse(localStorage.getItem(MARKS)) || []; } catch {}
+  if (seen.includes(name)) return;
+  try { localStorage.setItem(MARKS, JSON.stringify([...seen, name])); } catch {}
+  track(name);
+}
+
 // ---------- вход ----------
 const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
 
@@ -64,9 +77,9 @@ export function finishSignIn(lang) {
   if (!finishing) finishing = (async () => {
     const m = returned;
     if (!m) return '';
-    if (m[1]) return tx(lang)[m[2] === 'cancel' ? 'cancel' : 'verify'];
+    if (m[1]) { markOnce('signin_fail'); return tx(lang)[m[2] === 'cancel' ? 'cancel' : 'verify']; }
     let v = ''; try { v = sessionStorage.getItem(VERIFIER) || ''; sessionStorage.removeItem(VERIFIER); } catch {}
-    try { setToken((await api('POST', '/auth/session', { code: m[2], v })).token); mePromise = null; return ''; } catch (e) { return tx(lang)[e.code === 'offline' ? 'offline' : 'verify']; }
+    try { setToken((await api('POST', '/auth/session', { code: m[2], v })).token); mePromise = null; markOnce('signin_ok'); return ''; } catch (e) { markOnce('signin_fail'); return tx(lang)[e.code === 'offline' ? 'offline' : 'verify']; }
   })();
   return finishing;
 }
@@ -135,7 +148,7 @@ function bindClicks(lang, say) {
     const b = e.target.closest && e.target.closest('[data-acc]');
     if (!b) return;
     if (b.dataset.acc === 'logout') signOut();
-    else { b.disabled = true; signIn().catch(() => { b.disabled = false; bound.say(tx(bound.lang).offline); }); }
+    else { b.disabled = true; markOnce('signin_click'); signIn().catch(() => { b.disabled = false; bound.say(tx(bound.lang).offline); }); }
   });
 }
 

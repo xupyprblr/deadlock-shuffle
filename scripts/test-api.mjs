@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises';
 import worker, { safeBack, cleanTake } from '../api/worker.js';
 import { memDB } from '../api/memdb.mjs';
 import { parsePartial } from '../api/deadlock.js';
+import { stageSummary, claims, median } from '../api/summary.js';
 import { verifySteam, steamLoginUrl, STEAM_OPENID } from '../api/steam.js';
 import { toSteam64, playerEvents, pickPlayer } from '../public/js/match.js';
 import { EVENTS, CURRENT_EVENT } from '../public/js/events/index.js';
@@ -263,8 +264,19 @@ assert.equal((await call('GET', '/admin' + path)).status, 401);
 assert.equal((await call('GET', '/admin' + path, { token })).status, 401, 'ключ игрока админку не открывает');
 r = (await call('GET', '/admin' + path, { token: 'secret' })).data;
 assert.deepEqual(r.feedback.map((f) => [f.stage, f.rating, f.text]), [[1, 5, 'Лучше']]);
-assert.deepEqual(r.choices, { 1: { 'mo-krill': 1 }, 2: { lash: 1 } });
-assert.equal(r.players[0].done, 2);
+assert.equal(r.players[0].done, 2); assert.ok(!('account_id' in r.players[0]), 'SteamID в сводку не отдаём');
+assert.deepEqual(r.funnel.map((f) => f.n), [1, 1, 1, 1, 1, 0, 0]);
+assert.deepEqual(r.stages.map((s) => [s.chosen, s.took, s.done, s.wins, s.full]).slice(0, 3), [[1, 1, 1, 1, 1], [1, 1, 1, 0, 0], [0, 0, 0, 0, 0]]);
+assert.equal(r.stages[1].options.lash, 1); assert.deepEqual(r.sides, {});
+assert.equal(r.sources.reduce((a, x) => a + x.takes, 0), r.heroes.reduce((a, x) => a + x.takes, 0));
+assert.deepEqual([r.returned.n, r.signups.length], [1, 1]);
+assert.equal(r.matches.find((x) => x.source === 'random').counted, 2);
+{ // этап начат давно, сборку после выбора не брали
+  const p = [{ account_id: 1, state: { stages: { 1: { option: 'vyper', chosenAt: 0 } }, claimed: [] } }, { account_id: 2, state: { stages: { 1: { option: 'vyper', chosenAt: 0, doneAt: 4 * 3600e3, stars: 1 } }, claimed: ['title-runner'] } }];
+  const s = stageSummary(ev, p, new Map([[1, -5]]), 3 * DAY)[0];
+  assert.deepEqual([s.chosen, s.took, s.done, s.stuck, s.hours, s.options.vyper], [2, 1, 1, 1, 4, 2]);
+  assert.equal(claims(ev, p)[0].n, 1); assert.equal(median([3, 1, 2, 10]), 2.5);
+}
 
 // второй игрок не видит чужого; удаление стирает только свои данные
 const two = (await call('POST', '/auth/session', { body: await login(ACC + 1) })).data.token;

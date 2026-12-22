@@ -18,6 +18,7 @@ import { EVENTS, CURRENT_EVENT } from '../public/js/events/index.js';
 import { choose, claim, bonusPoints, stagePoints, isOpen, stageOf, EventError } from '../public/js/events/engine.js';
 import { steamLoginUrl, verifySteam, STEAM_OPENID } from './steam.js';
 import { steamProfile } from './deadlock.js';
+import { stageSummary, funnel, claims, sides } from './summary.js';
 import { loadProgress, updateProgress, syncPlayer, syncDue, nets, MANUAL_GAP } from './sync.js';
 
 export const ORIGINS = ['https://randomlock.com', 'http://localhost:5173'];
@@ -219,16 +220,33 @@ async function eventAction(req, env, now, ev, act) {
   return json(req, { ok: true });
 }
 
-async function adminEvent(req, env, ev) {
+async function adminEvent(req, env, now, ev) {
   need(authorized(req, env), 401, 'auth');
-  const [players, feedback, users] = (await env.DB.batch([
-    env.DB.prepare('SELECT p.account_id, u.nick, p.done, p.points, p.side, p.state, p.created_at, p.updated_at FROM progress p LEFT JOIN users u ON u.account_id = p.account_id WHERE p.event_id = ? ORDER BY p.done DESC, p.points DESC LIMIT 500').bind(ev.id),
-    env.DB.prepare('SELECT f.stage, f.rating, f.text, f.created_at, u.nick FROM feedback f LEFT JOIN users u ON u.account_id = f.account_id WHERE f.event_id = ? ORDER BY f.created_at DESC LIMIT 500').bind(ev.id),
-    env.DB.prepare('SELECT COUNT(*) AS n FROM users'),
+  const day = `(taken_at + ${MSK}) / 86400000`;
+  const q = (sql, ...args) => { const st = env.DB.prepare(sql); return args.length ? st.bind(...args) : st; };
+  const [rows, feedback, people, signups, last, active, took, played, sources, matches, heroes] = (await env.DB.batch([
+    q('SELECT p.account_id, u.nick, p.done, p.points, p.side, p.state, p.created_at, p.updated_at FROM progress p LEFT JOIN users u ON u.account_id = p.account_id WHERE p.event_id = ? ORDER BY p.done DESC, p.points DESC LIMIT 500', ev.id),
+    q('SELECT f.stage, f.rating, f.text, f.created_at, u.nick FROM feedback f LEFT JOIN users u ON u.account_id = f.account_id WHERE f.event_id = ? ORDER BY f.created_at DESC LIMIT 500', ev.id),
+    q('SELECT COUNT(*) AS n, COALESCE(SUM(seen_at >= ?), 0) AS day FROM users', now - 86400e3),
+    q(`SELECT date((created_at + ${MSK}) / 1000, 'unixepoch') AS day, COUNT(*) AS n FROM users WHERE created_at >= ? GROUP BY 1 ORDER BY 1`, now - 30 * 86400e3),
+    q('SELECT account_id, MAX(taken_at) AS at FROM takes GROUP BY account_id'),
+    // дней со сборкой на человека: больше одного — вернулся
+    q(`SELECT COUNT(*) AS n, COALESCE(SUM(days > 1), 0) AS back FROM (SELECT COUNT(DISTINCT ${day}) AS days FROM takes GROUP BY account_id)`),
+    q('SELECT COUNT(*) AS n FROM progress p WHERE p.event_id = ? AND EXISTS (SELECT 1 FROM takes t WHERE t.account_id = p.account_id AND t.taken_at >= p.created_at)', ev.id),
+    q('SELECT COUNT(*) AS n FROM progress p WHERE p.event_id = ? AND EXISTS (SELECT 1 FROM matches m WHERE m.account_id = p.account_id AND m.counted = 1 AND m.started_at >= p.created_at)', ev.id),
+    q('SELECT source, COALESCE(mode, \'\') AS mode, COUNT(*) AS takes, COUNT(DISTINCT account_id) AS players FROM takes GROUP BY 1, 2 ORDER BY takes DESC'),
+    q('SELECT t.source, COUNT(*) AS matches, SUM(m.counted) AS counted, SUM(m.counted AND m.win) AS wins, SUM(m.full) AS full, SUM(m.state = \'wait\') AS wait, SUM(m.state = \'lost\') AS lost FROM matches m JOIN takes t ON t.id = m.take_id GROUP BY t.source'),
+    q('SELECT t.hero_id, COUNT(*) AS takes, COUNT(DISTINCT t.account_id) AS players FROM takes t GROUP BY t.hero_id ORDER BY takes DESC LIMIT 15'),
   ])).map((r) => r.results);
-  const choices = {}; // этап → вариант → сколько выбрали
-  for (const p of players) for (const [id, s] of Object.entries(JSON.parse(p.state).stages)) { const c = (choices[id] = choices[id] || {}); c[s.option] = (c[s.option] || 0) + 1; }
-  return json(req, { event: ev.id, users: users[0].n, choices, feedback, players: players.map(({ state, ...p }) => p) });
+  const list = rows.map((p) => ({ ...p, state: JSON.parse(p.state) }));
+  return json(req, {
+    event: ev.id, users: people[0].n, activeDay: people[0].day, signups,
+    funnel: funnel(ev, list, { users: people[0].n, took: took[0].n, played: played[0].n }),
+    stages: stageSummary(ev, list, new Map(last.map((x) => [x.account_id, x.at])), now),
+    sides: sides(ev, list), claims: claims(ev, list), returned: active[0],
+    sources, matches, heroes, feedback,
+    players: list.map(({ state, account_id, ...p }) => p),
+  });
 }
 
 // ---------- маршруты ----------
@@ -249,7 +267,7 @@ async function route(req, env, now) {
   }
   const m = pathname.match(/^(\/admin)?\/event\/([a-z0-9-]{1,60})(?:\/(choose|claim|feedback))?$/);
   const ev = m && Object.hasOwn(EVENTS, m[2]) ? EVENTS[m[2]] : null;
-  if (ev && m[1] && !m[3] && req.method === 'GET') return adminEvent(req, env, ev);
+  if (ev && m[1] && !m[3] && req.method === 'GET') return adminEvent(req, env, now, ev);
   if (ev && !m[1] && !m[3] && req.method === 'GET') return eventInfo(req, env, now, ev);
   if (ev && !m[1] && m[3] && req.method === 'POST') return eventAction(req, env, now, ev, m[3]);
   throw new HttpError(404, 'path');

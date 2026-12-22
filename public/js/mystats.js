@@ -1,6 +1,7 @@
 // «Мои рандомы», верхний блок: статистика игрока с сервера (вход через Steam). Без входа — предложение войти.
 // Старая проверка в браузере (my.js, ручной SteamID) остаётся ниже: после входа она свёрнута.
 import { getLang } from './lang.js';
+import { initAnalytics } from './analytics.js';
 import { apiOn, api, me, signedIn, signOut, signInButton, mountAccount, finishSignIn } from './account.js';
 
 const LANG = getLang(), EN = LANG === 'en';
@@ -81,6 +82,7 @@ box.addEventListener('click', async (e) => {
 
 (async function boot() {
   if (!apiOn) return;
+  initAnalytics('my');
   const say = (text) => { note = text; const el = box.querySelector('.my-status'); if (el) el.textContent = text; };
   const err = await finishSignIn(LANG);
   mountAccount(document.querySelector('.top-side'), LANG, say);

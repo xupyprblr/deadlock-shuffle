@@ -4,6 +4,7 @@ import { NS, IS_DEV, markDev } from './env.js';
 import { addEntry, entryFrom } from './journal.js';
 import { browserLang } from './lang.js';
 import { renderGiveaway } from './giveaway.js';
+import { mountAccount, sendTake, eventPool, poolBar } from './account.js';
 import { loadTips, tipCard, abilityCard } from './tips.js';
 import { buildSnapshot, fetchRawLite, fetchHeroAbilities, normalizeAbility, latestPatch, applyEnglishNames, isNewHero, attachTune, SCHEMA, API, PATCHES } from './normalize.js';
 import { roll, rng, newSeed, DEFAULTS, heroPool, rollItem, orderBuild, PHASES, phaseOf, phaseTiers, curveTiers, curveUpgrade, buildCost, encodeResult, decodeResult, packSlots, unpackSlots, CATS, rollSkillOrder, skillsFor, ultIndexOf, rollHeroFor, scoreBuild, meterPos, MAX_ACTIVE } from './random.js';
@@ -349,7 +350,7 @@ function shareUrl() {
   try {
     const u = new URL(location.href);
     u.searchParams.set('b', linkCode(state.res));
-    u.searchParams.delete('team'); u.searchParams.delete('squad');
+    u.searchParams.delete('team'); u.searchParams.delete('squad'); u.searchParams.delete('pool');
     return u.toString();
   } catch { return linkCode(state.res); }
 }
@@ -359,7 +360,7 @@ function soloUrl(res) {
   try {
     const u = new URL(location.href);
     u.searchParams.set('b', linkCode(res));
-    u.searchParams.delete('team'); u.searchParams.delete('squad');
+    u.searchParams.delete('team'); u.searchParams.delete('squad'); u.searchParams.delete('pool');
     return u.toString();
   } catch { return ''; }
 }
@@ -371,6 +372,7 @@ function teamUrl() {
     u.searchParams.set('squad', encodeTeam(state.team));
     u.searchParams.delete('team');
     u.searchParams.delete('b');
+    u.searchParams.delete('pool');
     return u.toString();
   } catch { return ''; }
 }
@@ -410,6 +412,8 @@ function logTaken(r = state.res, order = state.opts.order, mode = state.opts.mod
       score: sc ? { verdict: sc.verdict, chance: Math.round(sc.chance * 10) / 10 } : null,
     }));
   } catch {}
+  // вошёл через Steam — записываем и на сервере (только dev): по этой записи засчитываются матчи
+  sendTake({ hero: r.hero.id, items: r.build.map((i) => i.id >>> 0), skills: r.skills, source: state.view === 'team' ? 'team' : 'random', mode: order, invest: mode }, state.lang, toast);
 }
 function openHow(copied) {
   closeHow();
@@ -503,6 +507,7 @@ function renderTop() {
     </div>
     </div>`;
   if (window.DS_THEME) window.DS_THEME.sync();
+  mountAccount(document.querySelector('#top .top-side'), state.lang, toast);
 }
 
 function renderStage(dealItems = true) {
@@ -1225,7 +1230,8 @@ function renderAll() {
 }
 
 function saveOpts() {
-  store.set('ds:opts', state.opts);
+  // в крутке для ивента пул героев временный: сохраняем тот, что игрок выбирал сам
+  store.set('ds:opts', state.ownExclude ? { ...state.opts, exclude: state.ownExclude } : state.opts);
 }
 
 // ---------- события ----------
@@ -1355,6 +1361,12 @@ async function boot() {
     return;
   }
   shell();
+  const pool = eventPool((id) => state.data.heroes.some((h) => h.id === id));
+  if (pool) {
+    state.ownExclude = state.opts.exclude;
+    state.opts.exclude = state.data.heroes.map((h) => h.id).filter((id) => !pool.includes(id));
+    document.getElementById('views').before(poolBar(state.lang, pool.map((id) => state.data.heroes.find((h) => h.id === id).name)));
+  }
   let fromUrl = null, teamFromUrl = null;
   try { const q = new URL(location.href).searchParams; fromUrl = q.get('b'); teamFromUrl = q.get('team'); } catch {}
   let squad = null;

@@ -55,3 +55,24 @@
 :root[data-theme="light"] .my-res.win { color: #3f8a25; }
 :root[data-theme="light"] .my-it { background: var(--tile-bg); }
 :root[data-theme="light"] .my-it b { color: rgba(247, 233, 213, .7); }
+
+/* Статистика с сервера (js/mystats.js) */
+#me { margin-top: 26px; }
+#me:empty { display: none; }
+.me-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+.me-tile { display: grid; gap: 2px; align-content: start; padding: 12px 14px; border: 2px solid var(--line); background: var(--bg-2); }
+.me-tile b { font: 900 34px/1 var(--f-tag); }
+.me-tile span { font-size: 15px; line-height: 1.25; }
+.me-tile small { color: var(--muted); font-size: 13px; }
+#me .btn[disabled] { opacity: .55; cursor: default; box-shadow: none; }
+.me-scroll { overflow-x: auto; }
+.me-table { border-collapse: collapse; width: 100%; font-size: 15px; }
+.me-table th { text-align: left; color: var(--muted); font-weight: 500; font-size: 13px; }
+.me-table th, .me-table td { padding: 6px 14px 6px 0; border-bottom: 1px solid var(--line); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.me-hero { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; }
+.me-recent { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.me-recent li { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; padding-bottom: 8px; border-bottom: 1px solid var(--line); font-size: 15px; }
+.me-data { color: var(--muted); font-size: 13px; }
+.me-login { justify-content: flex-start; }
+.me-old { margin-top: 30px; }
+.me-old > summary { cursor: pointer; color: var(--muted); }

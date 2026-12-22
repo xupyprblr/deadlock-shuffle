@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src 'self' https://randomlock-stats.randomlock.workers.dev https://randomlock-api.randomlock.workers.dev; img-src 'self' data: https://avatars.steamstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Под Проклятым Яблоком — RANDOMLOCK</title>
+  <!-- Тестовый ивент «Дары Покровителей». Только dev: на основном сайте js/event.js сразу уводит на главную. План — docs/EVENTS_PLAN.md -->
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#100e0e">
+  <script src="../js/devgate.js"></script>
+  <script src="../js/theme.js"></script>
+  <link rel="icon" href="../favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="32x32" href="../favicon/icon-32.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:wght@800&family=Jost:wght@400;500;600&family=Rubik:wght@700;900&display=swap">
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="stylesheet" href="../css/account.css">
+  <link rel="stylesheet" href="../css/event.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <a class="brand" href="../"><b>Random<em>lock</em></b><span class="tag" id="ev-tag">ивент</span></a>
+      <div class="top-side"><div class="top-meta" id="ev-meta"></div></div>
+    </header>
+    <main id="event"><div class="loading">Загружаю ивент…</div></main>
+  </div>
+  <script type="module" src="../js/event.js"></script>
+</body>
+</html>

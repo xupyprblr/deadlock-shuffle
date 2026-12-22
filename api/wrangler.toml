@@ -3,6 +3,8 @@
 name = "randomlock-api"
 main = "worker.js"
 compatibility_date = "2026-11-01"
+workers_dev = true
+preview_urls = false # отдельные адреса для каждой версии не нужны: база у всех одна
 
 [[d1_databases]]
 binding = "DB"

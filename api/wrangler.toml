@@ -1,4 +1,5 @@
 # Cloudflare Worker RANDOMLOCK API: вход через Steam, сборки, матчи, ивенты. Развёртывание — api/README.md.
+# Рабочая ветка и сборка из GitHub настроены в Cloudflare: Settings → Builds.
 name = "randomlock-api"
 main = "worker.js"
 compatibility_date = "2026-11-01"

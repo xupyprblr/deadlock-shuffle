@@ -14,26 +14,27 @@ Cloudflare Worker + база D1 (бесплатный тариф). Отдель�
 | `dev.mjs`, `memdb.mjs` | сайт и сервер локально одной командой |
 
 Правила ивента общие с сайтом: `public/js/events/engine.js` (движок) и `public/js/events/under-the-apple.js` (конфиг).
-Сопоставление сборки с матчем — `public/js/match.js`. После правок в них Worker надо выкатить заново.
+Сопоставление сборки с матчем — `public/js/match.js`. Правки в них тоже выкатывают Worker.
 
 ## Локально
 
 `node api/dev.mjs` → http://localhost:5173 (Node 22.13+). Вместо Steam своя страница: вводишь любой SteamID.
 Матчи настоящие, из Deadlock API. База в `.wrangler/api-dev.sqlite`, удалить файл — начать с нуля. Тест: `node scripts/test-api.mjs`.
 
-## Развёртывание (один раз)
+## Где развёрнуто
 
-Тот же аккаунт Cloudflare, где `randomlock-stats`. Команды из папки `api/`:
+https://randomlock-api.randomlock.workers.dev — аккаунт Cloudflare Алекса (тот же, что у `randomlock-stats`), база D1 `randomlock-api`.
+Сборка идёт из GitHub (Cloudflare → Workers → `randomlock-api` → Settings → Builds): пуш в рабочую ветку сам выкатывает Worker.
+Папка сборки `/api`, команда `npx wrangler deploy`; следит за `api/*`, `public/js/*`, `stats/worker.js`. Сборки остальных веток выключены.
+Вручную: `npx wrangler deploy` из папки `api/`.
 
-1. `npx wrangler login`
-2. `npx wrangler d1 create randomlock-api` — вписать `database_id` в `wrangler.toml`.
-3. `npx wrangler d1 execute randomlock-api --remote --file schema.sql`
-4. `npx wrangler deploy` — адрес должен выйти `https://randomlock-api.randomlock.workers.dev`. Если другой, поправить `API_URL`
-   в `public/js/account.js` и CSP `connect-src` в `index.html`, `slots.html`, `my.html`, `event/index.html`.
-5. `npx wrangler secret put ADMIN_TOKEN` — длинная случайная строка, в git не класть. Без неё закрыта только сводка.
-6. Проверить: войти на https://randomlock.com/dev/event/, забрать сборку, увидеть «Сборка записана». Закоммитить `wrangler.toml`: id базы не секрет.
+- Таблицы базы созданы из `schema.sql`. Меняешь схему — выполни новые команды сам: D1 → `randomlock-api` → Console,
+  или `npx wrangler d1 execute randomlock-api --remote --file schema.sql`.
+- Сводка `GET /admin/event/:id` закрыта, пока нет ключа: Settings → Variables and secrets → секрет `ADMIN_TOKEN`
+  (длинная случайная строка, в git не класть) или `npx wrangler secret put ADMIN_TOKEN`.
+- Адрес сервера вписан в `API_URL` (`public/js/account.js`) и в CSP `connect-src` страниц `index.html`, `slots.html`, `my.html`, `event/index.html`.
 
-Ключ Steam Web API не нужен. Обновить после правок: `npx wrangler deploy`.
+Ключ Steam Web API не нужен.
 
 **Проверить на первом живом матче:** сторона финала. В конфиге Скрытый Король — `team: 0`, Праматерь — `team: 1`.
 

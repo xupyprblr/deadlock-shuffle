@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises';
 import worker, { safeBack, cleanTake } from '../api/worker.js';
 import { memDB } from '../api/memdb.mjs';
 import { parsePartial } from '../api/deadlock.js';
+import statsWorker from '../stats/worker.js';
 import { stageSummary, claims, median } from '../api/summary.js';
 import { verifySteam, steamLoginUrl, STEAM_OPENID } from '../api/steam.js';
 import { toSteam64, playerEvents, pickPlayer } from '../public/js/match.js';
@@ -126,7 +127,8 @@ const HTTP = async (url, o) => {
   if (url.includes('/players/steam?')) return Response.json([{ personaname: 'Бегун <b>', avatarmedium: 'https://avatars.steamstatic.com/ab_medium.jpg' }]);
   assert.fail('неожиданный запрос ' + url);
 };
-const env = { DB: memDB(), ADMIN_TOKEN: 'secret', HTTP };
+const statsEnv = { DB: { prepare: () => ({ bind() { return this; } }), batch: async () => [{ results: [] }, { results: [] }] }, ADMIN_TOKEN: 'secret' }; // настоящий счётчик, база пустая
+const env = { DB: memDB(), HTTP, STATS: { fetch: (url, init) => statsWorker.fetch(new Request(url, init), statsEnv) } };
 const call = async (method, path, { token, body, origin = SITE } = {}) => {
   const r = await worker.fetch(new Request(API + path, { method, headers: { Origin: origin, ...(token ? { Authorization: 'Bearer ' + token } : {}) }, body: body && JSON.stringify(body), redirect: 'manual' }), env);
   return { status: r.status, headers: r.headers, loc: r.headers.get('Location'), data: (r.headers.get('Content-Type') || '').includes('json') ? await r.json() : null };
@@ -262,6 +264,12 @@ assert.equal((await call('POST', path + '/feedback', { token, body: { stage: 1, 
 await call('POST', path + '/feedback', { token, body: { stage: 1, rating: 5, text: 'Лучше' } });
 assert.equal((await call('GET', '/admin' + path)).status, 401);
 assert.equal((await call('GET', '/admin' + path, { token })).status, 401, 'ключ игрока админку не открывает');
+assert.equal((await call('GET', '/admin' + path, { token: 'secre' })).status, 401);
+{ // счётчик недоступен или не привязан — закрыто
+  const keep = env.STATS;
+  for (const s of [undefined, { fetch: async () => { throw new Error('down'); } }, { fetch: async () => new Response('', { status: 500 }) }]) { env.STATS = s; assert.equal((await call('GET', '/admin' + path, { token: 'secret' })).status, 401); }
+  env.STATS = keep;
+}
 r = (await call('GET', '/admin' + path, { token: 'secret' })).data;
 assert.deepEqual(r.feedback.map((f) => [f.stage, f.rating, f.text]), [[1, 5, 'Лучше']]);
 assert.equal(r.players[0].done, 2); assert.ok(!('account_id' in r.players[0]), 'SteamID в сводку не отдаём');

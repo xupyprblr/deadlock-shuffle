@@ -18,7 +18,7 @@ export async function loadEvent(token) {
   try {
     if (!st.heroes.size) st.heroes = new Map((await fetch('../data/ru.json').then((r) => r.json())).heroes.map((h) => [h.id, h.name]));
     const r = await fetch(`${API_URL}/admin/event/${ev.id}`, { headers: { Authorization: 'Bearer ' + token }, cache: 'no-store' });
-    if (r.status === 401) { st.data = null; st.err = 'Сервер ивента не принял ключ. Добавь в Cloudflare (randomlock-api → Settings → Variables and secrets) секрет ADMIN_TOKEN с тем же ключом, что у счётчика.'; }
+    if (r.status === 401) { st.data = null; st.err = 'Сервер ивента не принял ключ: он проверяет его у счётчика (привязка STATS в api/wrangler.toml).'; }
     else if (!r.ok) st.err = `Сервер ивента ответил ошибкой ${r.status}.`;
     else st.data = await r.json();
   } catch { st.err = 'Нет связи с сервером ивента.'; }

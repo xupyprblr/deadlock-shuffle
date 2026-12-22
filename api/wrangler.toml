@@ -17,6 +17,11 @@ name = "LIMIT"
 namespace_id = "1002"
 simple = { limit = 60, period = 60 }
 
+# счётчик stats/: у него ключ админки, им же открывается сводка ивента
+[[services]]
+binding = "STATS"
+service = "randomlock-stats"
+
 # проверка матчей тех, кто недавно забирал сборки
 [triggers]
 crons = ["*/10 * * * *"]

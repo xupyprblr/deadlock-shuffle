@@ -3,8 +3,8 @@
 // ?demo — посмотреть ивент без сервера и Steam: матчи засчитываются кнопками, прогресс живёт в браузере (только dev и localhost).
 import { NS, markDev } from './env.js';
 import { getLang, setLang } from './lang.js';
-import { initAnalytics, track } from './analytics.js';
-import { apiOn, api, signInButton, mountAccount, finishSignIn } from './account.js';
+import { initAnalytics } from './analytics.js';
+import { apiOn, api, signInButton, mountAccount, finishSignIn, markOnce } from './account.js';
 import { EVENTS, CURRENT_EVENT } from './events/index.js';
 import { ART } from './events/under-the-apple.art.js';
 import * as E from './events/engine.js';
@@ -167,7 +167,7 @@ function playBlock(s, prog) {
     <p class="ev-mate">${o.team !== undefined ? L('Ты присягнул: ', 'Sworn to: ') : L('Спутник: ', 'Companion: ')}<b>${esc(optTitle(o))}</b> <button class="ev-link" data-ev="change">${L('Сменить', 'Change')}</button></p>
     <ol class="ev-steps">
       <li><b>${L('Возьми сборку на сайте', 'Take a build on the site')}</b><span>${L('Крути, пока не понравится, и нажми «Скопировать в игру».', 'Spin until you like it and press “Copy to game”.')}</span>
-        <div class="ev-btns"><a class="btn btn-game" href="../${pool}"><span>${L('Рандом', 'Randomizer')}</span></a><a class="btn" href="../slots.html${pool}"><span>${L('Казино билдов', 'Build Casino')}</span></a></div>
+        <div class="ev-btns"><a class="btn btn-game" data-mark="event_to_random" href="../${pool}"><span>${L('Рандом', 'Randomizer')}</span></a><a class="btn" data-mark="event_to_casino" href="../slots.html${pool}"><span>${L('Казино билдов', 'Build Casino')}</span></a></div>
         ${takes.length ? `<small>${L('Забрал: ', 'Taken: ')}${takes.map((t) => `${esc((heroes.get(t.hero) || {}).name || t.hero)} (${when(t.at)})`).join(', ')}</small>` : ''}</li>
       <li><b>${L('Сыграй её в Deadlock', 'Play it in Deadlock')}</b><span>${s.final ? L('Нужна победа за выбранную сторону. Сторону матча выбирает игра, так что может понадобиться не один матч.', 'You need a win on the side you chose. The game picks your side, so it may take more than one match.') : L('Купи хотя бы 6 предметов из сборки. ★ за матч, ещё ★ за победу и ещё ★ за весь затар.', 'Buy at least 6 items of the build. ★ for the match, one more ★ for a win and one more ★ for the full build.')}</span></li>
       <li><b>${L('Проверь матчи', 'Check your matches')}</b><span>${L('Матч появляется через несколько часов. Сайт проверяет сам, кнопка нужна, если не терпится.', 'A match shows up in a few hours. The site checks on its own; the button is for the impatient.')}</span>
@@ -263,6 +263,7 @@ function paintStory() {
 function closeStory() {
   const el = document.getElementById('novel');
   if (!el) return;
+  if (!DEMO) markOnce(novel.i >= novel.list.length - 1 ? 'event_story_end' : 'event_story_skip'); // дочитал или бросил
   set(SEEN, Math.max(get(SEEN, 0), novel.list.length)); // закрыл — новые кадры сами больше не открываются, пока не появятся следующие
   el.remove(); document.body.classList.remove('noscroll');
   if (novel.back && novel.back.isConnected) novel.back.focus();
@@ -280,6 +281,8 @@ async function run(fn) {
 }
 
 document.addEventListener('click', (e) => {
+  const go = e.target.closest && e.target.closest('[data-mark]');
+  if (go && !DEMO) markOnce(go.dataset.mark);
   const b = e.target.closest && e.target.closest('[data-ev]');
   if (!b) return;
   const a = b.dataset.ev;
@@ -290,8 +293,8 @@ document.addEventListener('click', (e) => {
   else if (a === 'stage') { shown = +b.dataset.id; changing = false; render(); document.getElementById('ev-stage').scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }
   else if (a === 'change') { changing = true; render(); }
   else if (a === 'keep') { changing = false; render(); }
-  else if (a === 'choose') run(async () => { await act('choose', { stage: shown, option: b.dataset.k }); changing = false; track('event_choose', { stage: shown, option: b.dataset.k }); });
-  else if (a === 'claim') run(async () => { await act('claim', { reward: b.dataset.id }); track('event_claim', { reward: b.dataset.id }); });
+  else if (a === 'choose') run(async () => { await act('choose', { stage: shown, option: b.dataset.k }); changing = false; });
+  else if (a === 'claim') run(() => act('claim', { reward: b.dataset.id }));
   else if (a === 'sync') run(async () => {
     status = ''; render();
     const r = await api('POST', '/sync');
@@ -324,6 +327,7 @@ document.addEventListener('keydown', (e) => {
   if (window.DS_THEME) window.DS_THEME.sync();
   markDev();
   initAnalytics('event');
+  markOnce(DEMO ? 'event_demo' : 'event_visit');
   const err = await finishSignIn(LANG);
   mountAccount(document.querySelector('.top-side'), LANG, say);
   try { heroes = new Map((await fetch(`../data/${LANG}.json`).then((r) => r.json())).heroes.map((h) => [h.id, h])); } catch { root.innerHTML = `<p class="loading">${L('Не удалось загрузить героев. Обнови страницу.', 'Could not load the heroes. Refresh the page.')}</p>`; return; }

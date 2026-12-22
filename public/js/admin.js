@@ -2,6 +2,7 @@
 // Ключ (ADMIN_TOKEN Worker) вводится один раз и хранится в этом браузере.
 import { STATS_URL } from './analytics.js';
 import { NS, IS_DEV, markDev } from './env.js';
+import { loadEvent, eventSection } from './admin-event.js';
 
 const root = document.getElementById('admin');
 const KEY = NS + 'admin:token';
@@ -27,7 +28,7 @@ const SOCIAL = { yt: 'YouTube', tw: 'Twitch', tg: 'Telegram' };
 const MODE = { slot: 'Автомат', box: 'Лутбокс' };
 const VIA = { code: 'Кнопка «В игру»', id: 'Скопировали ID' };
 const VERDICT = [['meta', 'Мета-затар'], ['solid', 'Рабочая сборка'], ['risky', 'Рискованно'], ['challenge', 'Челлендж'], ['troll', 'Чистый троллинг']];
-const PAGE = { roulette: 'Рандом (главная)', slots: 'Казино билдов', lab: 'Лаборатория' };
+const PAGE = { roulette: 'Рандом (главная)', slots: 'Казино билдов', lab: 'Лаборатория', event: 'Ивент', my: 'Мои рандомы' };
 const RAND_FROM = ['button', 'howto', 'team']; // «в игру» из раздела «Рандом»
 
 // ---------- данные ----------
@@ -40,6 +41,7 @@ async function load() {
     if (r.status === 401) { st.err = 'Неверный ключ.'; st.token = ''; store.set(KEY, ''); st.data = null; }
     else if (!r.ok) st.err = `Счётчик ответил ошибкой ${r.status}.`;
     else st.data = await r.json();
+    if (st.data) await loadEvent(st.token);
     if (st.data && egg.env !== st.env) {
       const e = await fetch(`${STATS_URL}/egg?env=${st.env}`, { cache: 'no-store' }).then((x) => (x.ok ? x.json() : null)).catch(() => null);
       if (e && Array.isArray(e.pool)) { egg.env = st.env; egg.pool = e.pool.map((x) => ({ ...x })); egg.msg = ''; }
@@ -223,6 +225,7 @@ function paint() {
         ])}</div>
       </div>
     </section>
+    ${eventSection({ esc, num, pct, bars, tiles, tot: m.tot })}
     ${eggSection()}
     <p class="muted ad-note">Счётчик не использует cookies и не хранит IP: для уникальных посетителей — только суточный обезличенный отпечаток, который удаляется на следующий день; остальное — итоги по дням. Данные GA4 — отдельно, в Google Analytics.</p>`;
 }

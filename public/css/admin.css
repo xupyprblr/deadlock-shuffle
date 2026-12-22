@@ -77,3 +77,9 @@
 .ad-egg input:focus { border-color: var(--teal); outline: none; }
 .ad-egg-acts { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 12px; }
 @media (max-width: 560px) { .ad-egg-row { grid-template-columns: 84px minmax(0, 1fr) minmax(0, 1fr) 32px; gap: 5px; } .ad-egg input { padding: 7px 6px; font-size: 14px; } }
+
+/* отзывы ивента */
+.ad-notes { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.ad-notes li { padding-bottom: 12px; border-bottom: 1px solid var(--line); color: var(--muted); }
+.ad-notes b, .ad-notes p { color: var(--fg); }
+.ad-notes p { margin: 4px 0 0; overflow-wrap: anywhere; }

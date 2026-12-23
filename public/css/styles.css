@@ -941,3 +941,15 @@ footer { padding-block: 26px 44px; color: var(--muted); font-size: 13px; border-
   .gv-x { top: 2px; right: 2px; }
 }
 @media (prefers-reduced-motion: reduce) { .gv-link, .gv-link:hover, .gv-link:active { transition: none; transform: none; } }
+
+/* --- Кнопка на новогодние предметы брокера (до 26.12.2026): на широком экране справа от разделов, на узком под ними --- */
+.views { position: relative; }
+.bk-link {
+  display: inline-flex; align-items: center; gap: 10px; padding: 5px 14px 5px 5px; text-decoration: none;
+  border: 2px solid var(--line); background: var(--bg-2); color: var(--fg); font-size: 13px; line-height: 1.25; transition: border-color .15s;
+}
+.bk-link:hover { border-color: var(--green); }
+.bk-link:focus-visible { outline: 2px solid var(--yellow); outline-offset: 3px; }
+.bk-link img { background: #dbe6a8; border-radius: 3px; }
+.bk-link b { display: block; font: 800 16px/1.15 var(--f-display); }
+@media (min-width: 980px) { .bk-link { position: absolute; right: 0; bottom: 0; } }

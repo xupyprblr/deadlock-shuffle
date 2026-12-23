@@ -262,5 +262,9 @@ await import("./test-match.mjs");
     assert.ok(i.en && i.ru && ['ru', 'en'].every((l) => broker.tips[l][i.id].sections.some((s) => s.text)), `${i.slug}: нет названия или описания`);
     await readFile(new URL('../public/' + i.icon, import.meta.url));
   }
+  // кнопка на главной живёт до конца 26 декабря по Москве
+  const { brokerLink } = await import('../public/js/brokerlink.js');
+  assert.ok(brokerLink('ru', Date.parse('2026-12-26T23:59:00+03:00')).includes('lab/broker.html'), 'кнопка брокера видна 26 декабря');
+  assert.equal(brokerLink('ru', Date.parse('2026-12-27T00:00:00+03:00')), '', 'кнопка брокера пропала 27 декабря');
   console.log('OK: новогодние предметы — 67, в рандомайзер не попадают');
 }

@@ -1,4 +1,5 @@
 // Комнаты Vibelock (аркада): сервер сам считает дуэль, игроки шлют только нажатия клавиш и поворот камеры.
+// Если игроки соединились напрямую, комната нужна только для знакомства: бой считает браузер ведущего (game.js).
 // Адрес: wss://…/vibelock/<код>, один код — одна комната на двоих и один Durable Object. В базу ничего не пишется.
 // Правила боя — public/js/vibelock-sim.js, тот же файл работает в браузере. Локально комнаты держит api/dev-ws.mjs.
 import { room, wireJSON, TICK } from '../public/js/vibelock-sim.js';
@@ -52,6 +53,8 @@ export class Room {
       if (!Number.isFinite(m.ts)) return;
       if (Number.isFinite(m.got)) p.got = Math.min(m.got, p.sent);
     }
+    // игроки договариваются о прямом соединении (WebRTC): сервер только передаёт, и только до боя
+    if (m.op === 'rtc') { if (!this.match.active()) this.send(1 - p.slot, { op: 'rtc', d: m.d }); return; }
     this.match.receive(p.slot, m);
     this.tune();
   }
@@ -61,7 +64,7 @@ export class Room {
     const back = this.keys.indexOf(m.session), t = back >= 0 ? back : this.keys.indexOf(null);
     if (t < 0) { this.transmit(p, { op: 'reject' }); return this.drop(p); }
     const old = this.players[t]; // тот же игрок вернулся раньше, чем закрылось старое соединение
-    if (old) { this.players[t] = null; this.transmit(old, { op: 'taken' }); this.drop(old); }
+    if (old) { this.players[t] = null; this.transmit(old, { op: 'taken' }); this.drop(old); if (!this.match.active()) this.match.status(t, false); }
     p.slot = t; this.players[t] = p; this.keys[t] = m.session;
     clearTimeout(p.hello); clearTimeout(this.timeouts[t]);
     this.send(t, { op: 'id', t });

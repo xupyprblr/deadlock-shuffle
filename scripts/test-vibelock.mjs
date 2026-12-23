@@ -33,6 +33,10 @@ const fight = (hall, a, b) => { a.say({ op: 'ready' }); b.say({ op: 'ready' }); 
   const a = enter(hall, A, 2); assert.equal(a.last('id').t, 0); assert.deepEqual(a.last('room').present, [true, false]);
   let b = enter(hall, B, 3); assert.equal(b.last('id').t, 1); assert.equal(a.last('room').type, 2); assert.equal(a.last('room').other, 3);
   const c = enter(hall, C); assert.ok(c.last('reject') && !c.open);
+  // знакомство для прямого соединения: сервер передаёт как есть и только сопернику
+  a.say({ op: 'rtc', d: { k: 'hi' } }); assert.deepEqual(b.last('rtc').d, { k: 'hi' }); assert.ok(!a.last('rtc'));
+  // вкладку перезагрузили: сопернику видно, что место на миг освободилось, и он знакомится заново
+  const n = a.log.length, b1 = b; b = enter(hall, B, 3); assert.ok(!b1.open); assert.ok(a.log.slice(n).some((m) => m.op === 'room' && !m.present[1])); assert.deepEqual(a.last('room').present, [true, true]);
   b.say({ op: 'leave' }); assert.ok(!b.open && a.open); assert.deepEqual(a.last('room').present, [true, false]);
   b = enter(hall, C, 1); assert.equal(b.last('id').t, 1); assert.equal(a.last('room').other, 1);
   a.close(); assert.ok(b.open); assert.deepEqual(b.last('room').present, [false, true]);
@@ -51,6 +55,7 @@ const fight = (hall, a, b) => { a.say({ op: 'ready' }); b.say({ op: 'ready' }); 
   // движение считает сервер, координаты от игрока не принимаются
   const z = a.last('state').g.h[0].z, move = setInterval(() => a.say({ op: 'input', yaw: 0, pitch: 0, x: 0, z: 1, z0: 999 }), 100);
   await until(() => Math.abs(a.last('state').g.h[0].z - z) > 1, 'герой пошёл'); clearInterval(move);
+  a.say({ op: 'rtc', d: 1 }); assert.ok(!b2.last('rtc'), 'в бою не передаём');
   // то же соединение открыли заново, старое ещё висит
   const a2 = enter(hall, A); assert.ok(a.last('taken') && !a.open); assert.equal(a2.last('id').t, 0); assert.ok(hall.match.active());
   a2.say({ op: 'giveup' }); assert.equal(b2.last('state').g.win, 1); assert.equal(b2.last('state').g.reason, 'giveup'); assert.equal(hall.clock, null, 'часы стоят после боя');
@@ -91,4 +96,12 @@ const env2 = await readFile(new URL('../public/js/env.js', import.meta.url), 'ut
 assert.ok(html.includes(env2.match(/'https:(\/\/randomlock-api[^']+)'/)[1].replace(/^/, 'wss:')), 'адрес сервера в CSP');
 assert.ok(!/<script(?![^>]*src=)/.test(html) && !/\son\w+=/.test(html));
 assert.ok(ROOM_CODE.test(code));
+// всё, что страница берёт из расчёта боя, она импортирует (сборки нет, опечатка всплыла бы только в бою)
+const sim = await readFile(new URL('../public/js/vibelock-sim.js', import.meta.url), 'utf8');
+const game = await readFile(new URL('../public/arcade/vibelock/game.js', import.meta.url), 'utf8');
+const imported = new Set(game.match(/import \{(.*?)\} from '..\/..\/js\/vibelock-sim.js'/)[1].split(','));
+for (const [, name] of sim.matchAll(/^function (\w+)/gm)) {
+  if (imported.has(name) || new RegExp(`function ${name}\\b|[^\\w.](const|let) ${name}\\b`).test(game)) continue;
+  assert.ok(!new RegExp(`(^|[^\\w.'"$]|\\.\\.\\.)${name}\\(`, 'm').test(game), `game.js вызывает ${name}, но не импортирует`);
+}
 console.log('OK: Vibelock — расчёт дуэли, комнаты (лобби, обрыв, возврат, сдача, реванш, флуд), маршрут');

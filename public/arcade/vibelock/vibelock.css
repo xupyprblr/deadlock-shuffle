@@ -299,3 +299,29 @@ select{max-width:100%;min-width:0;padding:.6em;color:#ffe4b2;background:#101823;
 .copyRow input{min-width:0;padding:.6em .72em;background:#0a131c;border:1px solid #586267;color:#fcefd1;font:15px monospace;border-radius:3px;user-select:text}
 .dev-ribbon{position:fixed;bottom:16px;left:-38px;z-index:8;width:140px;padding:5px 0 4px;text-align:center;background:#ffe14d;color:#070707;font:700 13px/1 Dock,Arial,sans-serif;letter-spacing:.12em;transform:rotate(45deg);pointer-events:none}
 .battle .dev-ribbon{display:none}
+/* Телефон: кнопки поверх боя. Место навыков совпадает с рисунком в game.js (TOUCH_CAST) */
+#touch{display:none;position:absolute;inset:0;z-index:4;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.touch.battle #touch{display:block}
+#touch button{position:absolute;right:calc(var(--r) + env(safe-area-inset-right));bottom:var(--b);width:var(--s,50px);height:var(--s,50px);padding:0;display:grid;place-items:center;border:2px solid #ffebc37a;border-radius:50%;background:#101b2899;color:#fff0c8;transform:none;filter:none;touch-action:none}
+#touch button.on{background:#ffbf48d9;color:#101822}#touch button.lock{border-color:#63efda;color:#63efda}
+#touch button svg{width:calc(var(--s,50px)*.5);height:calc(var(--s,50px)*.5);stroke-width:2;pointer-events:none}
+#touch .t-fire{--r:84px;--b:62px;--s:76px;border-color:#ff8456;background:#571f17a6}
+#touch .t-aim{--r:176px;--b:92px}
+#touch .t-jump{--r:18px;--b:86px;--s:56px}
+#touch .t-dash{--r:22px;--b:20px;--s:56px}
+#touch .t-duck{--r:98px;--b:6px}
+#touch .t-hit{--r:112px;--b:148px}
+#touch .t-guard{--r:48px;--b:152px}
+#touch .t-load{--r:160px;--b:30px}
+#touch .t-menu,#touch .t-up,#touch .t-shop,#touch .t-score{bottom:auto;top:8px;--s:42px;border-radius:8px}
+#touch .t-menu{--r:92px}#touch .t-up{--r:140px}#touch .t-shop{--r:188px}#touch .t-score{--r:236px}
+#touch .hot{border-color:#ffbf48;color:#ffbf48;box-shadow:0 0 12px #ffbf4899}
+#touch .cast{right:auto;border-color:transparent;background:transparent;left:calc(50% + var(--x) * var(--step,60px) - var(--s) / 2);bottom:calc(var(--castY,40px) - var(--s) / 2);--s:58px}
+#touch .cast.on{background:#ffbf4855}
+#touch .t-cast1{--x:-1.5}#touch .t-cast2{--x:-.5}#touch .t-cast3{--x:.5}#touch .t-cast4{--x:1.5}
+#stick{position:absolute;width:116px;height:116px;margin:-58px 0 0 -58px;border:2px solid #ffebc366;border-radius:50%;background:#101b2866;pointer-events:none}
+#stick i{position:absolute;left:33px;top:33px;width:46px;height:46px;border-radius:50%;background:#ffebc3b3}
+#turn{display:none;position:absolute;inset:0;place-content:center;gap:.5em;text-align:center;background:#101824f2}
+#turn b{font:700 28px Dock,Arial,sans-serif;text-transform:uppercase;color:var(--gold)}
+@media(orientation:portrait){.touch.battle #turn{display:grid}}
+.touch .shade{overflow:auto}

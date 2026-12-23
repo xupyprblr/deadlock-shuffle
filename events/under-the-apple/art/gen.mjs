@@ -15,6 +15,8 @@ const COMPANION = join(homedir(), '.claude/plugins/cache/openai-codex/codex/1.0.
 const argv = process.argv.slice(2), key = argv[0];
 const arg = (n) => { const i = argv.indexOf(n); return i > 0 ? argv[i + 1] : ''; };
 if (!key) { console.error('нужен ключ'); process.exit(1); }
+// стоп-флаг: файл STOP рядом — генерировать только ключи, перечисленные в нём (бережём лимит Codex)
+if (existsSync(join(HERE, 'STOP')) && !readFileSync(join(HERE, 'STOP'), 'utf8').split(/\s+/).includes(key)) { console.log('STOPPED ' + key); process.exit(4); }
 
 const read = (f) => (existsSync(f) ? readFileSync(f, 'utf8').trim() : '');
 let body = read(join(PROMPTS, key + '.txt'));

@@ -19,7 +19,7 @@ def size_of(key):
     if key == 'hero-mobile': return (900, 900, 180, .5)
     if key == 'map': return (1200, 2400, 220, 1)
     if key.startswith('place-'): return (1200, 675, 120, .5)
-    if key.startswith(('comic-', 'meet-', 'outro-')): return (1200, 900, 120, .5)
+    if key.startswith(('comic-', 'meet-', 'outro-')): return (1200, 900, 220, .5)  # плотные кадры: q50 даёт грязь, лимит поднят (журнал)
     if key.startswith('earnest'): return (512, 512, 25, .5)
     if key.startswith('side-'): return (600, 800, 120, .5)
     if key == 'spring': return (128, 128, 25, .5)
@@ -43,7 +43,7 @@ def contain(im, w, h):
     return c
 
 def save(im, path, limit_kb):
-    for q in (85, 80, 75, 70, 65, 60, 55, 50):
+    for q in (85, 80, 75, 72, 68, 65):
         im.save(path, 'WEBP', quality=q, method=6)
         if os.path.getsize(path) <= limit_kb * 1024: return q, os.path.getsize(path)
     return q, os.path.getsize(path)

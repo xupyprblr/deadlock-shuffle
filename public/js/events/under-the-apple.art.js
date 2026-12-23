@@ -4,7 +4,7 @@ export const DIR = 'img/events/under-the-apple/'; // пути ниже: DIR + '�
 export const ART = {
   hero: DIR + 'hero.webp', // ключевой арт, шапка, 1920×640
   'hero-mobile': DIR + 'hero-mobile.webp', // то же для телефона, 900×900
-  map: null, // карта спуска, 1200×2400
+  map: DIR + 'map.webp', // карта спуска, 1200×2400
   'place-1': DIR + 'place-1.webp', 'place-2': DIR + 'place-2.webp', 'place-3': DIR + 'place-3.webp', 'place-4': DIR + 'place-4.webp', 'place-5': DIR + 'place-5.webp', 'place-6': DIR + 'place-6.webp', // места этапов, 1200×675
   'comic-prologue-1': DIR + 'comic-prologue-1.webp', 'comic-prologue-2': DIR + 'comic-prologue-2.webp', // кадры новеллы, 1200×900
   'comic-stage-1': DIR + 'comic-stage-1.webp', 'comic-stage-2': DIR + 'comic-stage-2.webp', 'comic-stage-3': DIR + 'comic-stage-3.webp', 'comic-stage-4': DIR + 'comic-stage-4.webp', 'comic-stage-5': DIR + 'comic-stage-5.webp',
@@ -16,10 +16,10 @@ export const ART = {
   'meet-5-viscous': DIR + 'meet-5-viscous.webp', 'meet-5-kelvin': DIR + 'meet-5-kelvin.webp', 'meet-5-creatures': DIR + 'meet-5-creatures.webp',
   'outro-1': DIR + 'outro-1.webp', 'outro-2': DIR + 'outro-2.webp', 'outro-3': DIR + 'outro-3.webp', 'outro-4': DIR + 'outro-4.webp', 'outro-5': DIR + 'outro-5.webp', 'outro-6': DIR + 'outro-6.webp', // развязки этапов, 1200×900
   earnest: DIR + 'earnest.webp', 'earnest-proud': DIR + 'earnest-proud.webp', 'earnest-scared': DIR + 'earnest-scared.webp', 'earnest-whisper': DIR + 'earnest-whisper.webp', 'earnest-pleased': DIR + 'earnest-pleased.webp', 'earnest-grumpy': DIR + 'earnest-grumpy.webp', // урна, 512×512, прозрачный фон
-  'side-king': null, 'side-mother': null, // силуэты сторон, 600×800
-  'crest-king': null, 'crest-mother': null, // эмблемы сторон, 256×256
+  'side-king': DIR + 'side-king.webp', 'side-mother': DIR + 'side-mother.webp', // силуэты сторон, 600×800
+  'crest-king': DIR + 'crest-king.webp', 'crest-mother': DIR + 'crest-mother.webp', // эмблемы сторон, 256×256
   spring: null, // иконка «Роднички», 128×128
-  'family-underworld': null, 'family-scholars': null, 'family-returned': null, 'family-creatures': null, // эмблемы семейств, 256×256
-  'reward-title-runner': null, 'reward-frame-brass': null, 'reward-badge-spring': null, 'reward-plate-sewer': null,
+  'family-underworld': DIR + 'family-underworld.webp', 'family-scholars': DIR + 'family-scholars.webp', 'family-returned': DIR + 'family-returned.webp', 'family-creatures': DIR + 'family-creatures.webp', // эмблемы семейств, 256×256
+  'reward-title-runner': DIR + 'reward-title-runner.webp', 'reward-frame-brass': DIR + 'reward-frame-brass.webp', 'reward-badge-spring': null, 'reward-plate-sewer': null,
   'reward-frame-spring': null, 'reward-egg-earnest': null, 'reward-title-mclusky': null, // награды трека, 256×256
 };

@@ -27,7 +27,8 @@ for (const f of [...ev.prologue, ...Object.values(ev.epilogue)]) { both(f.text, 
 assert.deepEqual(ev.stages.map((s) => s.id), [1, 2, 3, 4, 5, 6]);
 for (const s of ev.stages) {
   for (const k of ['title', 'intro', 'urn', 'outro']) both(s[k], `этап ${s.id} ${k}`);
-  artKey(s.art); artKey(s.comic); artKey(s.mood);
+  artKey(s.art); artKey(s.comic); artKey(s.mood); artKey('outro-' + s.id);
+  if (!s.final) for (const o of s.options) artKey(`meet-${s.id}-${o.key}`);
   assert.equal(new Set(s.options.map((o) => o.key)).size, s.options.length);
   for (const o of s.options) {
     both(o.why, `${s.id}/${o.key}`);

@@ -61,6 +61,8 @@
 .ev-scene { aspect-ratio: 16 / 9; max-height: 400px; width: 100%; border: 2px solid var(--line); }
 .ev-scene img { width: 100%; height: 100%; object-fit: cover; }
 .ev-scene.comic { aspect-ratio: 4 / 3; max-height: none; border: 0; }
+.ev-play > .ev-scene, .ev-done > .ev-scene { max-width: 520px; margin-bottom: 16px; border: 2px solid var(--line); }
+.ev-done > .ev-scene { margin-bottom: 0; }
 .ev-stage > .ev-ph { aspect-ratio: 16 / 5; }
 .ev-stage > header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px; }
 .ev-stage > header .eyebrow { width: 100%; }

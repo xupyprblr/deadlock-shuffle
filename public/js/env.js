@@ -3,6 +3,10 @@
 export const IS_DEV = typeof location !== 'undefined' && /^\/dev(\/|$)/.test(location.pathname);
 export const NS = IS_DEV ? 'dev:' : '';
 
+// Сервер (api/): вход, статистика, комнаты Vibelock. С localhost — node api/dev.mjs: он отдаёт и сайт, и API с одного адреса, поэтому CSP менять не нужно.
+const LOCAL = typeof location !== 'undefined' && location.hostname === 'localhost';
+export const API_URL = LOCAL ? location.origin + '/api' : 'https://randomlock-api.randomlock.workers.dev';
+
 export function markDev() {
   if (!IS_DEV || typeof document === 'undefined') return;
   const m = document.createElement('meta'); m.name = 'robots'; m.content = 'noindex, nofollow'; document.head.appendChild(m);

@@ -5,6 +5,7 @@ import { addEntry, entryFrom } from './journal.js';
 import { browserLang } from './lang.js';
 import { renderGiveaway } from './giveaway.js';
 import { brokerLink } from './brokerlink.js';
+import { vibelockTab } from './vibelocktab.js';
 import { loadTips, tipCard, abilityCard } from './tips.js';
 import { buildSnapshot, fetchRawLite, fetchHeroAbilities, normalizeAbility, latestPatch, applyEnglishNames, isNewHero, attachTune, SCHEMA, API, PATCHES } from './normalize.js';
 import { roll, rng, newSeed, DEFAULTS, heroPool, rollItem, orderBuild, PHASES, phaseOf, phaseTiers, curveTiers, curveUpgrade, buildCost, encodeResult, decodeResult, packSlots, unpackSlots, CATS, rollSkillOrder, skillsFor, ultIndexOf, rollHeroFor, scoreBuild, meterPos, MAX_ACTIVE } from './random.js';
@@ -979,11 +980,12 @@ function renderViews() {
     document.getElementById('team').hidden = false;
     return;
   }
-  // два раздела: «Рандом» (эта страница) и «Казино билдов» (slots.html); под ними — режим раздела: Соло / Команда
+  // разделы: «Рандом» (эта страница), «Казино билдов» (slots.html) и игра Vibelock; под ними — режим раздела: Соло / Команда
   document.getElementById('views').innerHTML = `
-    <div class="views-seg views-2" role="tablist">
+    <div class="views-seg views-3" role="tablist">
       <span role="tab" aria-selected="true" aria-current="page">${ICON.dice}<span>${t('sec_rand')}</span></span>
       <a role="tab" href="slots.html" aria-selected="false" data-track="slots_open" data-track-v="tabs">${ICON.slot}<span>${t('sec_casino')}</span></a>
+      ${vibelockTab()}
     </div>
     <div class="mode-seg" role="radiogroup" aria-label="${t('viewMode')}">
       <button data-act="view" data-v="solo" aria-pressed="${v === 'solo'}">${ICON.mask}<span>${t('view_solo')}</span></button>

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src 'self' wss://randomlock-api.randomlock.workers.dev; img-src 'self' data:; media-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#121822">
+<script src="../../js/devgate.js"></script>
+<link rel="icon" href="../../favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="../../favicon/icon-32.png">
+<link rel="stylesheet" href="vibelock.css">
+<title>Vibelock — RANDOMLOCK</title>
+</head>
+<body>
+<svg style="position:absolute;width:0;height:0"><defs>
+<symbol id="bolt" viewBox="0 0 32 32"><path d="M3 5l13-3 13 3v14L16 30 3 19Z"/><path d="M17 5l-8 12h6l-1 9 9-13h-7Z" stroke="none" fill="currentColor"/></symbol>
+<symbol id="hook" viewBox="0 0 24 24"><circle cx="13" cy="4" r="2.4"/><path d="M13 6.5v5c8 2 6 10-1 10-4 0-7-3-7-7v-4l4 4M10 8h6"/></symbol>
+<symbol id="flame" viewBox="0 0 24 24"><path d="M10 2c2 6-7 8-5 15 1 4 5 5 7 5 6 0 10-6 7-13l-2 3C16 7 13 4 10 2Z"/><path d="M10 21c-3-3 1-5 2-8 2 2 5 5 2 8"/></symbol>
+<symbol id="join" viewBox="0 0 24 24"><circle cx="8" cy="8" r="3.3"/><path d="M2 20v-1a6 6 0 0 1 12 0v1M15 5a3 3 0 1 1 0 6m2 3a5 5 0 0 1 5 5v1"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path d="m6 3 14 9L6 21Z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="help" viewBox="0 0 24 24"><rect x="1" y="5" width="22" height="14" rx="2"/><path d="M5 9h.4M9 9h.4M13 9h.4M17 9h.4M5 12h.4M9 12h.4M13 12h.4M17 12h.4M8 15h8"/></symbol>
+<symbol id="volume" viewBox="0 0 24 24"><path d="M2 9h5l5-5v16l-5-5H2zm14-1c2 2 2 6 0 8m3-11c4 4 4 10 0 14"/></symbol>
+<symbol id="screen" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></symbol>
+</defs></svg>
+<canvas id="view"></canvas><canvas id="hud"></canvas>
+<main id="menu" class="face0">
+ <div id="wordmark"><h1 data-title="Вайблок">Вайблок</h1><div>ДУЭЛЬ　1 НА 1</div></div>
+ <section id="deck">
+  <div class="index6"><i></i><span id="pickLabel">Выбери героя</span><i></i></div>
+  <div id="roster" role="group" aria-labelledby="pickLabel"><button class="portrait face0" type="button" id="pick0" aria-keyshortcuts="1" aria-pressed="true"><kbd aria-hidden="true">1</kbd><span>Буксир</span></button><button class="portrait face1" type="button" id="pick1" aria-keyshortcuts="2" aria-pressed="false"><kbd aria-hidden="true">2</kbd><span>Искра</span></button><button class="portrait face2" type="button" id="pick2" aria-keyshortcuts="3" aria-pressed="false"><kbd aria-hidden="true">3</kbd><span>Вуаль</span></button><button class="portrait face3" type="button" id="pick3" aria-keyshortcuts="4" aria-pressed="false"><kbd aria-hidden="true">4</kbd><span>Звонарь</span></button></div>
+ </section>
+ <section id="dossier" aria-labelledby="headline">
+  <div class="folioRow"><i></i><strong id="folio"></strong><i></i></div>
+  <div class="identity61"><h2 aria-live="polite" id="headline"></h2>
+  <div class="vitalrow"><b id="vital"></b><div id="armament"></div></div></div>
+  <div id="powers"></div>
+  <div class="actions62">
+  <div class="duo6">
+   <button id="rival"><span id="rivalMedal"></span><span>Соперник<strong id="against"></strong></span><i>⌄</i></button>
+   <button class="main" id="bot"><svg><use href="#play"/></svg>Бой с ботом</button>
+  </div>
+  <div class="pair modes6"><button class="secondary" id="training"><svg><use href="#bolt"/></svg>Тренировка</button><button class="secondary" id="net"><svg><use href="#join"/></svg><span id="netname">По сети</span></button></div>
+  </div>
+ </section>
+</main>
+<div id="netpause" hidden><span id="netnote"></span></div>
+<div id="toolbar"><div class="tag" style="margin-right:auto"><svg><use href="#bolt"/></svg>ДОК 07 <b>V.6.2</b></div>
+<button id="exit" title="На главную RANDOMLOCK">←<span>&nbsp;Randomlock</span></button>
+<button id="how" title="Управление"><svg><use href="#help"/></svg><span>Управление</span></button>
+<button id="audio" aria-label="Звук" title="Звук"><svg><use href="#volume"/></svg></button>
+<button id="wide" aria-label="Полный экран" title="Полный экран"><svg><use href="#screen"/></svg></button></div>
+<div id="overlay" class="shade" hidden><section class="panel" id="dialog"></section></div>
+<div id="err"></div>
+<script type="module" src="game.js"></script>
+</body>
+</html>

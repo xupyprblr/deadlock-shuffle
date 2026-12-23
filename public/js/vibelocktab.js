@@ -1,0 +1,2 @@
+// Вкладка «Vibelock» рядом с «Рандом» и «Казино билдов»: мини-игра, дуэль 1 на 1 (arcade/vibelock/). Название не переводим.
+export const vibelockTab = () => `<a role="tab" href="arcade/vibelock/" aria-selected="false" data-track="vibelock_open" data-track-v="tabs"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 2v6M12 16v6M2 12h6M16 12h6"/></svg><span>Vibelock</span></a>`;

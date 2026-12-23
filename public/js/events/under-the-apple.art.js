@@ -5,16 +5,16 @@ export const ART = {
   hero: DIR + 'hero.webp', // ключевой арт, шапка, 1920×640
   'hero-mobile': DIR + 'hero-mobile.webp', // то же для телефона, 900×900
   map: null, // карта спуска, 1200×2400
-  'place-1': DIR + 'place-1.webp', 'place-2': null, 'place-3': null, 'place-4': null, 'place-5': null, 'place-6': null, // места этапов, 1200×675
+  'place-1': DIR + 'place-1.webp', 'place-2': DIR + 'place-2.webp', 'place-3': null, 'place-4': null, 'place-5': null, 'place-6': null, // места этапов, 1200×675
   'comic-prologue-1': DIR + 'comic-prologue-1.webp', 'comic-prologue-2': DIR + 'comic-prologue-2.webp', // кадры новеллы, 1200×900
-  'comic-stage-1': DIR + 'comic-stage-1.webp', 'comic-stage-2': null, 'comic-stage-3': null, 'comic-stage-4': null, 'comic-stage-5': null,
+  'comic-stage-1': DIR + 'comic-stage-1.webp', 'comic-stage-2': DIR + 'comic-stage-2.webp', 'comic-stage-3': null, 'comic-stage-4': null, 'comic-stage-5': null,
   'comic-final': null, 'comic-epilogue-king': null, 'comic-epilogue-mother': null,
   'meet-1-mo-krill': DIR + 'meet-1-mo-krill.webp', 'meet-1-vyper': DIR + 'meet-1-vyper.webp', 'meet-1-underworld': DIR + 'meet-1-underworld.webp', // встречи со спутниками, 1200×900: meet-<этап>-<ключ варианта>
-  'meet-2-bebop': null, 'meet-2-lash': null, 'meet-2-wraith': null,
+  'meet-2-bebop': DIR + 'meet-2-bebop.webp', 'meet-2-lash': DIR + 'meet-2-lash.webp', 'meet-2-wraith': DIR + 'meet-2-wraith.webp',
   'meet-3-harrow': null, 'meet-3-haze': null, 'meet-3-scholars': null,
   'meet-4-graves': null, 'meet-4-geist': null, 'meet-4-returned': null,
   'meet-5-viscous': null, 'meet-5-kelvin': null, 'meet-5-creatures': null,
-  'outro-1': DIR + 'outro-1.webp', 'outro-2': null, 'outro-3': null, 'outro-4': null, 'outro-5': null, 'outro-6': null, // развязки этапов, 1200×900
+  'outro-1': DIR + 'outro-1.webp', 'outro-2': DIR + 'outro-2.webp', 'outro-3': null, 'outro-4': null, 'outro-5': null, 'outro-6': null, // развязки этапов, 1200×900
   earnest: DIR + 'earnest.webp', 'earnest-proud': DIR + 'earnest-proud.webp', 'earnest-scared': DIR + 'earnest-scared.webp', 'earnest-whisper': DIR + 'earnest-whisper.webp', 'earnest-pleased': DIR + 'earnest-pleased.webp', 'earnest-grumpy': DIR + 'earnest-grumpy.webp', // урна, 512×512, прозрачный фон
   'side-king': null, 'side-mother': null, // силуэты сторон, 600×800
   'crest-king': null, 'crest-mother': null, // эмблемы сторон, 256×256

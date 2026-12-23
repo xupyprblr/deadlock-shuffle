@@ -1,14 +1,17 @@
 {
   "meet-1-mo-krill": {
-    "redo": "Krill нарисован обычным человеком. Править по outro-1: правка подготовлена в jobs.mjs"
+    "note": "v2: Krill исправлен по outro-1"
   },
   "meet-1-underworld": {
     "note": "Алекс: всё хорошо, не править"
   },
   "comic-stage-1": {
-    "redo": "Krill не похож на игрового. Править по outro-1 (там Mo & Krill как надо): правка подготовлена в jobs.mjs, образец raw/sel/krill-ref.png"
+    "note": "v2: Krill исправлен по outro-1"
   },
   "outro-1": {
     "note": "Алекс: эталон Mo & Krill — использовать как референс"
+  },
+  "comic-stage-2": {
+    "note": "v2: Wraith исправлена по meet-2-wraith (в игре темнокожая)"
   }
 }

@@ -53,8 +53,7 @@ Comic panel. The rats have stepped aside. Mo points at a smugglers' storeroom wa
   // ---- этап 2. Под Медвежьей ямой
   { key: 'place-2', size: '1200x675', refs: [prop('lash-ring', 'the fighting ring'), prop('street-grate', 'iron grate'), prop('soul-gem', 'soul light'), STYLE], text: `@style
 Location, no people and no urn: a stone drain under the fighting arena, view from below looking up: through an iron grate in the ceiling comes yellow light and the shadows of a crowd; at the bottom a shimmering teal soul-light puddle.` },
-  { key: 'comic-stage-2', size: '1200x900', refs: [...hero('lash', 'lash', 'Lash'), ...hero('bebop', 'bebop', 'Bebop'), ...hero('wraith', 'wraith', 'Wraith'), prop('lash-ring', 'the ring')], text: `@style
-Comic panel. A fight in the underground ring: Lash against Bebop, both faintly glowing teal; at the ropes Wraith shuffles playing cards.` },
+  { key: 'comic-stage-2', size: '1200x900', edit: 'events/under-the-apple/art/raw/comic-stage-2-v1.png', refs: ['events/under-the-apple/art/raw/meet-2-wraith-v1.png | approved drawing of Wraith: copy her look exactly', ...hero('wraith', 'wraith', 'Wraith')], text: `Edit only Wraith (the woman at the ropes shuffling cards): she must look like the approved Wraith — dark brown skin, dark hair under the black fedora with a pink band, white collar and pink bow, dark coat. Not pale, not white-haired. Keep Lash, Bebop, the ring, the crowd, framing, light and palette exactly the same.` },
   { key: 'meet-2-bebop', size: '1200x900', place: 2, refs: [...URN, ...hero('bebop', 'bebop', 'Bebop')], text: `@style
 @urn
 Close-up comic panel. Bebop sits on the edge of the ring after the fight; he has taken the urn off his hook and gently sets it down on its little legs; next to him a drop of soul-light drips, and he looks away from it.` },

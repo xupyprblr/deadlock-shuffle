@@ -3,7 +3,7 @@
 # Запуск: python -I events/under-the-apple/art/cut.py [ключ ...]
 # PICK — переопределить выбранную версию без копирования: {'place-1': 'raw/place-1-v2.png'}.
 import os, re, sys
-from PIL import Image
+from PIL import Image, ImageFilter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
@@ -45,6 +45,11 @@ def contain(im, w, h):
 def save(im, path, limit_kb):
     for q in (85, 80, 75, 72, 68, 65):
         im.save(path, 'WEBP', quality=q, method=6)
+        if os.path.getsize(path) <= limit_kb * 1024: return q, os.path.getsize(path)
+    # очень мелкая детализация (place-4): лёгкое размытие 0.4 px вместо q ниже 65 — на глаз не видно (журнал)
+    soft = im.filter(ImageFilter.GaussianBlur(0.4))
+    for q in (65, 60):
+        soft.save(path, 'WEBP', quality=q, method=6)
         if os.path.getsize(path) <= limit_kb * 1024: return q, os.path.getsize(path)
     return q, os.path.getsize(path)
 

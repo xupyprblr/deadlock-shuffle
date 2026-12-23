@@ -1,0 +1,9 @@
+@ref events/under-the-apple/art/raw/sel/place-1.png | the approved location of this stage: same set, lighting and palette
+@ref art/refs/event/urn/urn.png | exact game design of the urn (8 views): keep shape, lid, relief and legs
+@ref events/under-the-apple/art/raw/earnest-v1.png | approved drawing of the urn: draw it exactly like this
+@ref events/under-the-apple/art/raw/sel/runner.png | approved character sheet of the runner (the player): same coat, hat and faceless look
+@ref art/refs/event/heroes/mo-krill.png | exact game design of Mo & Krill (model views): keep silhouette, costume, weapon and colors
+@ref public/icons/images/heroes/digger_card.webp | official portrait of Mo & Krill: face, colors and drawing manner
+@style
+@urn
+Close-up comic panel, 2-3 figures, simple background. Mo and Krill study the runner up close: one squints with distrust, the other already reaches a clawed hand toward the urn; the urn tucks its little legs up nervously.

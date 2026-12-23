@@ -1,0 +1,6 @@
+@ref events/under-the-apple/art/raw/sel/place-1.png
+@ref events/under-the-apple/art/raw/sel/place-3.png
+@ref events/under-the-apple/art/raw/sel/place-6.png
+@ref public/icons/images/heroes/bebop_card.webp | style reference only: drawing manner, line and color
+@style
+Vertical cross-section of the city, 6 tiers of equal height from top to bottom: tunnels, the arena drain, a hospital basement, cemetery crypts, a flooded collector, stone gates under the park; one thread of teal soul-light runs through all of them. DARK, low-contrast, details only near the right edge - it is a background behind text.

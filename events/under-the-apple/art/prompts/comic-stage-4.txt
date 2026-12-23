@@ -1,0 +1,10 @@
+@ref events/under-the-apple/art/raw/sel/place-4.png | the approved location of this stage: same set, lighting and palette
+@ref art/refs/event/urn/urn.png | exact game design of the urn (8 views): keep shape, lid, relief and legs
+@ref events/under-the-apple/art/raw/earnest-v1.png | approved drawing of the urn: draw it exactly like this
+@ref events/under-the-apple/art/raw/sel/runner.png | approved character sheet of the runner (the player): same coat, hat and faceless look
+@ref art/refs/event/heroes/graves.png | exact game design of Graves (model views): keep silhouette, costume, weapon and colors
+@ref public/icons/images/heroes/necro_card.webp | official portrait of Graves: face, colors and drawing manner
+@ref art/refs/event/heroes/graves-hand.png | the lich hand that floats next to Graves
+@style
+@urn
+Comic panel. Graves stands by the open grave with the lich hand floating beside her; the runner clutches the frightened urn tightly.

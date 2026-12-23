@@ -1,0 +1,6 @@
+@ref art/refs/event/props/sewer-pipe-1.png | game model of sewer pipes: keep its design
+@ref art/refs/event/props/sewer-pipe-2.png | game model of sewer pipes: keep its design
+@ref art/refs/event/props/soul-gem.png | game model of soul light: keep its design
+@ref public/icons/images/heroes/bebop_card.webp | style reference only: drawing manner, line and color
+@style
+Location, no people and no urn: a brick smugglers' tunnel under the city. Game-style pipes along the walls, crates and barrels, makeshift lanterns, rat holes in the brickwork, a little stream of glowing teal soul-light running along the floor. Nothing important near the edges.

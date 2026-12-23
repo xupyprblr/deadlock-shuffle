@@ -1,0 +1,6 @@
+@ref events/under-the-apple/art/raw/sel/place-2.png | the approved location of this stage: same set, lighting and palette
+@ref events/under-the-apple/art/raw/sel/runner.png | approved character sheet of the runner (the player): same coat, hat and faceless look
+@ref art/refs/event/heroes/wraith.png | exact game design of Wraith (model views): keep silhouette, costume, weapon and colors
+@ref public/icons/images/heroes/wraith_card.webp | official portrait of Wraith: face, colors and drawing manner
+@style
+Close-up comic panel. Wraith at a bookmaker's table, playing cards fanned in the air, looking over the cards, offering the runner a deal.

@@ -1,0 +1,9 @@
+@ref events/under-the-apple/art/raw/sel/place-3.png | the approved location of this stage: same set, lighting and palette
+@ref art/refs/event/heroes/paige.png | exact game design of Paige (model views): keep silhouette, costume, weapon and colors
+@ref public/icons/images/heroes/bookworm_card.webp | official portrait of Paige: face, colors and drawing manner
+@ref art/refs/event/heroes/mcginnis.png | exact game design of McGinnis (model views): keep silhouette, costume, weapon and colors
+@ref public/icons/images/heroes/engineer_card.webp | official portrait of McGinnis: face, colors and drawing manner
+@ref art/refs/event/heroes/baba.png | exact game design of Baba (model views): keep silhouette, costume, weapon and colors
+@ref public/icons/images/heroes/baba_card.webp | official portrait of Baba: face, colors and drawing manner
+@style
+Comic panel. Paige, McGinnis and Baba lean over an open patient file on an operating table, arguing, lamp light from above.

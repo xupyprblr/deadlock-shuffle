@@ -1,0 +1,2 @@
+@ref art/refs/event/urn/urn.png | exact game design of the urn (8 views): keep shape, lid, relief and legs
+Edit only the pose: wide proud stance, the lid tilted rakishly like a top hat, teal light beaming upward from the neck. Keep the urn design, colors, line and drawing manner exactly the same. Transparent background.

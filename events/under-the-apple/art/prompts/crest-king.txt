@@ -1,0 +1,4 @@
+@ref art/refs/event/patrons/hidden-king.png | Hidden King design
+@ref public/icons/images/heroes/bebop_card.webp | style reference only: drawing manner, line and color
+@cutout
+Emblem: antlers and a golden hand, art-deco brass badge, flat and readable at 64 px.

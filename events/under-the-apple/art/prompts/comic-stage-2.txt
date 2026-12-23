@@ -1,0 +1,9 @@
+@ref art/refs/event/heroes/lash.png | exact game design of Lash (model views): keep silhouette, costume, weapon and colors
+@ref public/icons/images/heroes/lash_card.webp | official portrait of Lash: face, colors and drawing manner
+@ref art/refs/event/heroes/bebop.png | exact game design of Bebop (model views): keep silhouette, costume, weapon and colors
+@ref public/icons/images/heroes/bebop_card.webp | official portrait of Bebop: face, colors and drawing manner
+@ref art/refs/event/heroes/wraith.png | exact game design of Wraith (model views): keep silhouette, costume, weapon and colors
+@ref public/icons/images/heroes/wraith_card.webp | official portrait of Wraith: face, colors and drawing manner
+@ref art/refs/event/props/lash-ring.png | game model of the ring: keep its design
+@style
+Comic panel. A fight in the underground ring: Lash against Bebop, both faintly glowing teal; at the ropes Wraith shuffles playing cards.

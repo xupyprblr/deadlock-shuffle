@@ -1,0 +1,4 @@
+@ref art/refs/event/patrons/archmother.png | Archmother design
+@ref public/icons/images/heroes/bebop_card.webp | style reference only: drawing manner, line and color
+@cutout
+Emblem: a radiant crown of rays and open palms, art-deco silver-blue badge, a pair to the antlers-and-hand emblem, flat and readable at 64 px.

@@ -1,0 +1,5 @@
+@ref events/under-the-apple/art/raw/sel/place-3.png | the approved location of this stage: same set, lighting and palette
+@ref art/refs/event/heroes/harrow.png | exact game design of Nurse Harrow (model views): keep silhouette, costume, weapon and colors
+@ref public/icons/images/heroes/nurse_card.webp | official portrait of Nurse Harrow: face, colors and drawing manner
+@style
+Comic panel. Nurse Harrow in a dark ward bends over a sleeping patient; her medical bag glows from inside.

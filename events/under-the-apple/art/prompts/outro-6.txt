@@ -1,0 +1,6 @@
+@ref events/under-the-apple/art/raw/sel/place-6.png | the approved location of this stage: same set, lighting and palette
+@ref art/refs/event/urn/urn.png | exact game design of the urn (8 views): keep shape, lid, relief and legs
+@ref events/under-the-apple/art/raw/earnest-v1.png | approved drawing of the urn: draw it exactly like this
+@style
+@urn
+Comic panel. The urn sits on the altar with its little legs dangling and stamps a seal onto a report; from the crack a single bright spirit drifts upward.

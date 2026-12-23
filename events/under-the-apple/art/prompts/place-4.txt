@@ -1,0 +1,7 @@
+@ref art/refs/event/props/mausoleum.png | game model of the mausoleum: keep its design
+@ref art/refs/event/props/tombstone.png | game model of tombstone: keep its design
+@ref art/refs/event/props/church-stone.png | game model of gravestone: keep its design
+@ref art/refs/event/props/soul-gem.png | game model of soul light: keep its design
+@ref public/icons/images/heroes/bebop_card.webp | style reference only: drawing manner, line and color
+@style
+Location, no people and no urn: a night cemetery with game-style mausoleums and gravestones, fog, an open empty grave, teal soul-light springs breaking through between the stones.

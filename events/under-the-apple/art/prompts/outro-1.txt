@@ -1,0 +1,6 @@
+@ref events/under-the-apple/art/raw/sel/place-1.png | the approved location of this stage: same set, lighting and palette
+@ref art/refs/event/heroes/mo-krill.png | exact game design of Mo & Krill (model views): keep silhouette, costume, weapon and colors
+@ref public/icons/images/heroes/digger_card.webp | official portrait of Mo & Krill: face, colors and drawing manner
+@ref art/refs/event/props/soul-gem.png | game model of soul light: keep its design
+@style
+Comic panel. The rats have stepped aside. Mo points at a smugglers' storeroom washed out by soul-light: crates float in glowing teal water, and the current flows away under an iron grate.

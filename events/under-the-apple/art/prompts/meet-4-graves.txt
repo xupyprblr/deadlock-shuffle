@@ -1,0 +1,6 @@
+@ref events/under-the-apple/art/raw/sel/place-4.png | the approved location of this stage: same set, lighting and palette
+@ref art/refs/event/heroes/graves.png | exact game design of Graves (model views): keep silhouette, costume, weapon and colors
+@ref public/icons/images/heroes/necro_card.webp | official portrait of Graves: face, colors and drawing manner
+@ref art/refs/event/heroes/graves-hand.png | the lich hand
+@style
+Close-up comic panel. Graves sits on a gravestone, the lich hand whispers in her ear, the dead obediently peek out of the ground.

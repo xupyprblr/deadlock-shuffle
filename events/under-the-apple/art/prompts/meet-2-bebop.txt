@@ -1,0 +1,8 @@
+@ref events/under-the-apple/art/raw/sel/place-2.png | the approved location of this stage: same set, lighting and palette
+@ref art/refs/event/urn/urn.png | exact game design of the urn (8 views): keep shape, lid, relief and legs
+@ref events/under-the-apple/art/raw/earnest-v1.png | approved drawing of the urn: draw it exactly like this
+@ref art/refs/event/heroes/bebop.png | exact game design of Bebop (model views): keep silhouette, costume, weapon and colors
+@ref public/icons/images/heroes/bebop_card.webp | official portrait of Bebop: face, colors and drawing manner
+@style
+@urn
+Close-up comic panel. Bebop sits on the edge of the ring after the fight; he has taken the urn off his hook and gently sets it down on its little legs; next to him a drop of soul-light drips, and he looks away from it.

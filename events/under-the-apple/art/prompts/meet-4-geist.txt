@@ -1,0 +1,5 @@
+@ref events/under-the-apple/art/raw/sel/place-4.png | the approved location of this stage: same set, lighting and palette
+@ref art/refs/event/heroes/geist.png | exact game design of Lady Geist (model views): keep silhouette, costume, weapon and colors
+@ref public/icons/images/heroes/spectre_card.webp | official portrait of Lady Geist: face, colors and drawing manner
+@style
+Close-up comic panel. Lady Geist in the fog with her ghostly blade; the blade strains toward a soul-light spring and she holds it back with effort.

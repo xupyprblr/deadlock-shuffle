@@ -1,0 +1,13 @@
+@ref events/under-the-apple/art/raw/sel/place-5.png | the approved location of this stage: same set, lighting and palette
+@ref art/refs/event/urn/urn.png | exact game design of the urn (8 views): keep shape, lid, relief and legs
+@ref events/under-the-apple/art/raw/earnest-v1.png | approved drawing of the urn: draw it exactly like this
+@ref events/under-the-apple/art/raw/sel/runner.png | approved character sheet of the runner (the player): same coat, hat and faceless look
+@ref art/refs/event/heroes/ivy.png | exact game design of Ivy (model views): keep silhouette, costume, weapon and colors
+@ref public/icons/images/heroes/tengu_card.webp | official portrait of Ivy: face, colors and drawing manner
+@ref art/refs/event/heroes/silver.png | exact game design of Silver (model views): keep silhouette, costume, weapon and colors
+@ref public/icons/images/heroes/werewolf_card.webp | official portrait of Silver: face, colors and drawing manner
+@ref art/refs/event/heroes/rat-king.png | exact game design of Rat King (model views): keep silhouette, costume, weapon and colors
+@ref public/icons/images/heroes/ratking_card.webp | official portrait of Rat King: face, colors and drawing manner
+@style
+@urn
+Comic panel. Ivy, Silver and Rat King on a dry ledge above the water, three pairs of glowing eyes; the runner with the urn below them.

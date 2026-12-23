@@ -1,0 +1,4 @@
+@ref events/under-the-apple/art/raw/sel/place-3.png | the approved location of this stage: same set, lighting and palette
+@ref public/icons/images/heroes/bebop_card.webp | style reference only: drawing manner, line and color
+@style
+Comic panel, close-up of an old hospital file: a faded photograph whose face cannot be made out, a sketch of a door left ajar, teal light leaking from the crack. No readable writing.

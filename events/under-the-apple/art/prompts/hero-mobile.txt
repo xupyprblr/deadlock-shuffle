@@ -1,0 +1,7 @@
+@ref art/refs/event/urn/urn.png | exact game design of the urn (8 views): keep shape, lid, relief and legs
+@ref events/under-the-apple/art/raw/earnest-v1.png | approved drawing of the urn: draw it exactly like this
+@ref art/refs/event/props/street-grate.png | game model of the street manhole/grate: keep its design
+@ref art/refs/event/props/soul-gem.png | game model of soul light: keep its design
+@style
+@urn
+Square version of the banner: the same open manhole with a teal soul-light spring gushing up and the urn standing beside it, all in the UPPER half of the image; the LOWER half fades into dark wet street and shadow, calm and empty for text.

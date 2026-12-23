@@ -1,0 +1,5 @@
+@ref art/refs/event/patrons/hidden-king.png | game design of the Hidden King
+@ref art/refs/event/patrons/shrine-king.png | his shrine
+@ref public/icons/images/heroes/bebop_card.webp | style reference only: drawing manner, line and color
+@style
+The Hidden King from the game model, bust portrait, amber smoke; face and antlers in the upper third.

@@ -1,0 +1,4 @@
+@ref events/under-the-apple/art/raw/sel/place-5.png | the approved location of this stage: same set, lighting and palette
+@ref public/icons/images/heroes/bebop_card.webp | style reference only: drawing manner, line and color
+@style
+Comic panel. The water drains away in a whirlpool, the runes line up into a path, and deep below stone gates can be seen.

@@ -1,0 +1,5 @@
+@ref art/refs/event/props/asylum-lamp.png | game model of the asylum ceiling lamp: keep its design
+@ref art/refs/event/props/soul-gem.png | game model of soul light: keep its design
+@ref public/icons/images/heroes/bebop_card.webp | style reference only: drawing manner, line and color
+@style
+Location, no people and no urn: a hospital basement ward: tiles, iron beds behind screens, a filing cabinet, a single hanging lamp, a teal glow rising from a floor drain.

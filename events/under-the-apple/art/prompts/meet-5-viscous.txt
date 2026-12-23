@@ -1,0 +1,6 @@
+@ref events/under-the-apple/art/raw/sel/place-5.png | the approved location of this stage: same set, lighting and palette
+@ref events/under-the-apple/art/raw/sel/runner.png | approved character sheet of the runner (the player): same coat, hat and faceless look
+@ref art/refs/event/heroes/viscous.png | exact game design of Viscous (model views): keep silhouette, costume, weapon and colors
+@ref public/icons/images/heroes/viscous_card.webp | official portrait of Viscous: face, colors and drawing manner
+@style
+Close-up comic panel. Viscous rises out of the water and holds out a hand; small debris floats inside his translucent goo body.

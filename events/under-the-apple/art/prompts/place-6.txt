@@ -1,0 +1,6 @@
+@ref art/refs/event/props/park-lantern.png | game model of Central Park lantern: keep its design
+@ref art/refs/event/props/soul-gem.png | game model of soul light: keep its design
+@ref art/refs/event/patrons/shrine-king.png | stonework mood of the patron shrines
+@ref public/icons/images/heroes/bebop_card.webp | style reference only: drawing manner, line and color
+@style
+Location, no people and no urn: a cave beneath the roots of the park: round stone gates, a cracked altar before them, the strongest spring of teal soul-light bursting from the crack.

@@ -1,0 +1,8 @@
+@ref art/refs/event/props/oracle-building.png | game model of the New York Oracle newspaper building: keep its design
+@ref art/refs/event/props/oracle-sign.png | game model of the Oracle sign shape (draw it without letters): keep its design
+@ref art/refs/event/props/street-lamp.png | game model of the street lamp: keep its design
+@ref art/refs/event/props/car-1.png | game model of a 1940s car: keep its design
+@ref art/refs/event/props/soul-gem.png | game model of soul light: keep its design
+@ref public/icons/images/heroes/bebop_card.webp | style reference only: drawing manner, line and color
+@style
+Comic panel. Evening crossroads in front of the New York Oracle newspaper building: from three manholes glowing teal jets of soul-light shoot upward. Passers-by in 1950s coats recoil, a policeman holds on to his cap. Wet asphalt reflects the teal and amber light.

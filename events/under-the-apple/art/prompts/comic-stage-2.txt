@@ -1,3 +1,4 @@
-@ref art/refs/event/heroes/wraith-ingame.png | IN-GAME SCREENSHOT of Wraith from Alex: extra mechanical arms behind her shoulders hold the gun and cards; costume and colors
-@ref events/under-the-apple/art/raw/sel/meet-2-wraith.png | approved face and costume of Wraith
-Edit only Wraith's arms at the ropes: Wraith keeps her own human arms hidden at her sides / tucked against her shirt; the playing cards and her drum-magazine tommy gun are held by a PAIR OF EXTRA MECHANICAL ARMS (dark bronze jointed robotic arms with clawed fingers) that grow out from behind her shoulders, as in the in-game screenshot. She still shuffles the cards with the mechanical hands. Keep her face, skin, hat, costume, Lash, Bebop, the ring, the crowd, framing, light and palette exactly the same.
+@ref events/under-the-apple/art/raw/meet-2-wraith-v1.png | approved drawing of Wraith: copy her look exactly
+@ref art/refs/event/heroes/wraith.png | exact game design of Wraith (model views): keep silhouette, costume, weapon and colors
+@ref public/icons/images/heroes/wraith_card.webp | official portrait of Wraith: face, colors and drawing manner
+Edit only Wraith (the woman at the ropes shuffling cards): she must look like the approved Wraith — dark brown skin, dark hair under the black fedora with a pink band, white collar and pink bow, dark coat. Not pale, not white-haired. Keep Lash, Bebop, the ring, the crowd, framing, light and palette exactly the same.

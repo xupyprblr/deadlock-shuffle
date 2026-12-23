@@ -5,6 +5,7 @@
 import { encodeBuildCode } from './buildcode.js';
 import { initAnalytics, track, STATS_URL } from './analytics.js';
 import { NS, IS_DEV, markDev } from './env.js';
+import { vibelockTab } from './vibelocktab.js';
 import { getLang, setLang } from './lang.js';
 import { renderGiveaway } from './giveaway.js';
 import { play, loop as sndLoop, loopSpeed, setSound } from './slots-sound.js';
@@ -481,9 +482,10 @@ function segHtml(attr, items, val, cls = '') {
 }
 function shell() {
   document.getElementById('views').innerHTML = `
-    <div class="views-seg views-2" role="tablist">
+    <div class="views-seg views-3" role="tablist">
       <a role="tab" href="./" aria-selected="false">${ICON.dice}<span>${L('Рандом', 'Randomizer')}</span></a>
       <span role="tab" aria-selected="true" aria-current="page">${ICON.slot}<span>${L('Казино билдов', 'Build Casino')}</span></span>
+      ${vibelockTab()}
     </div>
     <div id="modes"></div>`;
   root.innerHTML = `

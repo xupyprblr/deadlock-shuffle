@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-23T18:34:53.127Z",
+  "updatedAt": "2026-12-23T18:37:08.568Z",
   "langs": {
     "ru": {
       "hash": "bb5b2cf16d9b",
@@ -7,12 +7,12 @@
       "fetchedAt": "2026-12-23T18:36:28.455Z"
     },
     "en": {
-      "hash": "736914a91c22",
-      "clientVersion": 6949,
-      "fetchedAt": "2026-12-23T18:34:53.518Z"
+      "hash": "bd12af567ac9",
+      "clientVersion": 6950,
+      "fetchedAt": "2026-12-23T18:37:08.967Z"
     }
   },
-  "clientVersion": 6949,
+  "clientVersion": 6950,
   "heroIds": [
     1,
     2,

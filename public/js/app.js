@@ -5,6 +5,7 @@ import { addEntry, entryFrom } from './journal.js';
 import { browserLang } from './lang.js';
 import { renderGiveaway } from './giveaway.js';
 import { mountAccount, sendTake, eventPool, poolBar } from './account.js';
+import { brokerLink } from './brokerlink.js';
 import { loadTips, tipCard, abilityCard } from './tips.js';
 import { buildSnapshot, fetchRawLite, fetchHeroAbilities, normalizeAbility, latestPatch, applyEnglishNames, isNewHero, attachTune, SCHEMA, API, PATCHES } from './normalize.js';
 import { roll, rng, newSeed, DEFAULTS, heroPool, rollItem, orderBuild, PHASES, phaseOf, phaseTiers, curveTiers, curveUpgrade, buildCost, encodeResult, decodeResult, packSlots, unpackSlots, CATS, rollSkillOrder, skillsFor, ultIndexOf, rollHeroFor, scoreBuild, meterPos, MAX_ACTIVE } from './random.js';
@@ -992,7 +993,8 @@ function renderViews() {
     <div class="mode-seg" role="radiogroup" aria-label="${t('viewMode')}">
       <button data-act="view" data-v="solo" aria-pressed="${v === 'solo'}">${ICON.mask}<span>${t('view_solo')}</span></button>
       <button data-act="view" data-v="team" aria-pressed="${v === 'team'}">${ICON.team}<span>${t('view_team')}</span></button>
-    </div>`;
+    </div>
+    ${brokerLink(state.lang)}`;
   document.getElementById('team').hidden = v !== 'team';
 }
 

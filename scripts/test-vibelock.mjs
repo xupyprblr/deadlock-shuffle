@@ -104,4 +104,17 @@ for (const [, name] of sim.matchAll(/^function (\w+)/gm)) {
   if (imported.has(name) || new RegExp(`function ${name}\\b|[^\\w.](const|let) ${name}\\b`).test(game)) continue;
   assert.ok(!new RegExp(`(^|[^\\w.'"$]|\\.\\.\\.)${name}\\(`, 'm').test(game), `game.js вызывает ${name}, но не импортирует`);
 }
+// ---------- статистика: счётчик разрешён в CSP, имена событий он примет, все причины «через сервер» подписаны в админке ----------
+const { STATS_URL } = await import('../public/js/analytics.js');
+const { parseHit } = await import('../stats/worker.js');
+const { vibelockSection } = await import('../public/js/admin-vibelock.js');
+assert.ok(html.includes(STATS_URL), 'адрес счётчика в CSP');
+const asked = new Set();
+const ui = { num: String, pct: String, avgNum: String, bars: () => '', tiles: () => '', columns: () => '', tot: (ev) => { asked.add(ev); return 1; }, dim: () => 1, perDay: () => [], days: 7 };
+vibelockSection(ui);
+for (const ev of asked) assert.ok(parseHit(JSON.stringify({ env: 'main', ev })), `счётчик не примет ${ev}`);
+const reasons = game.match(/^const WHY=\{\n([\s\S]*?)\n\};/m)[1].match(/^ \w+/gm).map((k) => k.trim());
+assert.ok(reasons.length > 5);
+const sent = [...[...game.matchAll(/stat\('(\w+[a-z])'\)/g)].map((m) => m[1]), ...reasons.map((k) => 'why_' + k), 'why_none'];
+for (const name of sent) assert.ok(asked.has('vl_' + name), `событие vl_${name} не показано в админке`);
 console.log('OK: Vibelock — расчёт дуэли, комнаты (лобби, обрыв, возврат, сдача, реванш, флуд), маршрут');

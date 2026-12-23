@@ -2,6 +2,7 @@
 // Ключ (ADMIN_TOKEN Worker) вводится один раз и хранится в этом браузере.
 import { STATS_URL } from './analytics.js';
 import { NS, IS_DEV, markDev } from './env.js';
+import { vibelockSection } from './admin-vibelock.js';
 import { loadEvent, eventSection } from './admin-event.js';
 
 const root = document.getElementById('admin');
@@ -28,7 +29,7 @@ const SOCIAL = { yt: 'YouTube', tw: 'Twitch', tg: 'Telegram' };
 const MODE = { slot: 'Автомат', box: 'Лутбокс' };
 const VIA = { code: 'Кнопка «В игру»', id: 'Скопировали ID' };
 const VERDICT = [['meta', 'Мета-затар'], ['solid', 'Рабочая сборка'], ['risky', 'Рискованно'], ['challenge', 'Челлендж'], ['troll', 'Чистый троллинг']];
-const PAGE = { roulette: 'Рандом (главная)', slots: 'Казино билдов', lab: 'Лаборатория', event: 'Ивент', my: 'Мои рандомы' };
+const PAGE = { roulette: 'Рандом (главная)', slots: 'Казино билдов', lab: 'Лаборатория', event: 'Ивент', my: 'Мои рандомы', vibelock: 'Vibelock' };
 const RAND_FROM = ['button', 'howto', 'team']; // «в игру» из раздела «Рандом»
 
 // ---------- данные ----------
@@ -101,7 +102,7 @@ function model(d) {
   for (let i = st.days - 1; i >= 0; i--) days.push(new Date(end - i * 86400e3).toISOString().slice(0, 10));
   const perDay = (evs) => days.map((day) => ({ day, n: d.daily.reduce((a, x) => a + (x.day === day && evs.includes(x.ev) ? x.n : 0), 0) }));
   return {
-    tot, dim, list, split, sections, days,
+    tot, dim, list, split, sections, days, perDay,
     visitorsByDay: perDay(['visitor']),
     spinsByDay: perDay(['roll', 'slots_spin', 'lab_random']),
     gameByDay: perDay(['to_game']),
@@ -221,10 +222,12 @@ function paint() {
           { label: 'Баннер розыгрыша → пост в TG', n: m.tot('giveaway') },
           { label: 'Баннер розыгрыша скрыли крестиком', n: m.tot('giveaway_hide') },
           { label: 'Вкладка «Казино билдов»', n: m.tot('slots_open') },
+          { label: 'Вкладка Vibelock', n: m.tot('vibelock_open') },
           { label: 'Лаборатория', n: m.tot('lab_open') },
         ])}</div>
       </div>
     </section>
+    ${vibelockSection({ num, pct, avgNum, bars, tiles, columns, tot: m.tot, dim: m.dim, perDay: m.perDay, days: m.days.length })}
     ${eventSection({ esc, num, pct, bars, tiles, tot: m.tot })}
     ${eggSection()}
     <p class="muted ad-note">Счётчик не использует cookies и не хранит IP: для уникальных посетителей — только суточный обезличенный отпечаток, который удаляется на следующий день; остальное — итоги по дням. Данные GA4 — отдельно, в Google Analytics.</p>`;

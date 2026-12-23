@@ -13,6 +13,13 @@ const BACKLOG = 300; // сообщений без подтверждения, ~1
 const MAX_MESSAGE = 4096;
 const BUDGET = 260, REFILL = .19; // запас сообщений и пополнение за мс
 
+// Итог попытки соединиться напрямую — в лог Worker (Cloudflare → randomlock-api → Observability): без адресов, кодов комнат и ключей игроков
+const word = (v) => (typeof v === 'string' ? v.replace(/[^a-z+]/g, '').slice(0, 24) : '');
+function logLine(d) {
+  if (!d || (d.k !== 'ok' && d.k !== 'no')) return;
+  console.log(JSON.stringify({ vibelock: d.k === 'ok' ? 'direct' : 'server', why: word(d.why), my: word(d.my), his: word(d.his), ice: word(d.ice), ms: Number.isFinite(d.ms) ? Math.round(d.ms) : 0 }));
+}
+
 export class Room {
   constructor(times = {}) {
     this.t = { rejoin: REJOIN, silent: SILENT, asleep: ASLEEP, idle: IDLE, ...times };
@@ -54,7 +61,7 @@ export class Room {
       if (Number.isFinite(m.got)) p.got = Math.min(m.got, p.sent);
     }
     // игроки договариваются о прямом соединении (WebRTC): сервер только передаёт, и только до боя
-    if (m.op === 'rtc') { if (!this.match.active()) this.send(1 - p.slot, { op: 'rtc', d: m.d }); return; }
+    if (m.op === 'rtc') { logLine(m.d); if (!this.match.active()) this.send(1 - p.slot, { op: 'rtc', d: m.d }); return; }
     this.match.receive(p.slot, m);
     this.tune();
   }

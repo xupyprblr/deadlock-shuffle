@@ -2,9 +2,14 @@ import {PI,sin,cos,hypot,abs,min,max,sqrt,clamp,mix,add,sub,mul,dot,cross,unit,u
 import {AUDIO6} from './voice.js';
 import {API_URL,NS,markDev} from '../../js/env.js';
 import {setupTouch} from './touch.js';
+import {track} from '../../js/analytics.js';
 
 // Vibelock 6.2: отрисовка, управление, звук, меню и сеть. Расчёт боя — js/vibelock-sim.js, сервер комнат — api/vibelock.js.
 markDev();
+// Статистика: только свой счётчик, без cookies. Каждое имя считается итогом за день, подписи — js/admin-vibelock.js.
+// Сетевой бой отмечает один из двух игроков, чтобы не посчитать его дважды.
+const stat=name=>track('vl_'+name);
+track('pageview',{page:'vibelock'});
 window.addEventListener('error',e=>{document.getElementById('err').textContent=e.message+' • '+e.lineno});
 
 // Instanced geometry. Basis vectors form columns in world space.
@@ -2210,7 +2215,7 @@ function lobby(info){
  const links=!both?'<div class="copyRow"><input id="roomlink" readonly aria-label="Ссылка на комнату">'+btn('copyroom','Копировать')+'</div><small>Отправь ссылку другу. Он откроет её в браузере и попадёт в эту комнату.</small>'+btn('via','Связь: '+(viaServer?'через сервер':'напрямую'))+'<small>Напрямую задержка меньше, но соперник может узнать твой IP. Через сервер IP не виден.</small>':'';
  const linking=line?.state==='try';
  $('dialog').classList.add('foyer');
- panel(info.round?'Реванш':'Сетевая дуэль','<div class="fighters">'+playerCard(me,n,here,true)+playerCard(1-me,enemy,there,both)+'</div><div class="squad">'+HEROES.map((h,k)=>'<button id="peer'+k+'" class="portrait face'+k+'" aria-pressed="'+(k===n)+'" type="button"><span>'+h.name+'</span></button>').join('')+'</div>'+links+'<small id="netstate">'+(here?'Ждём соперника. Смена героя отменит готовность.':linking?'Проверяем прямое соединение…':both?'Выбери героя и подтверди готовность. '+(direct?'Игра напрямую'+(hosted?': бой считает твой компьютер, не закрывай вкладку.':'.'):'Игра через сервер.'):'Комната открыта. Ждём друга.')+'</small><div class="pair">'+btn('out','Выйти из комнаты')+btn('accept',here?'Отменить готовность':'Готов к бою','main')+'</div>');
+ panel(info.round?'Реванш':'Сетевая дуэль','<div class="fighters">'+playerCard(me,n,here,true)+playerCard(1-me,enemy,there,both)+'</div><div class="squad">'+HEROES.map((h,k)=>'<button id="peer'+k+'" class="portrait face'+k+'" aria-pressed="'+(k===n)+'" type="button"><span>'+h.name+'</span></button>').join('')+'</div>'+links+'<small id="netstate">'+(here?'Ждём соперника. Смена героя отменит готовность.':linking?'Проверяем прямое соединение…':both?'Выбери героя и подтверди готовность. '+(direct?'Игра напрямую'+(hosted?': бой считает твой компьютер, не закрывай вкладку.':'.'):'Игра через сервер. '+whyText()):'Комната открыта. Ждём друга.')+'</small><div class="pair">'+btn('out','Выйти из комнаты')+btn('accept',here?'Отменить готовность':'Готов к бою','main')+'</div>');
  for(let k=0;k<4;k++)$('peer'+k).onclick=()=>{
   if(k===n)return;
   if(here)wireSend?.({op:'cancel'});
@@ -2261,13 +2266,19 @@ function fromNetwork(m){
   latest=null;netRound=m.round;
   if(m.resume){returning=true;if(playing)return}
   if(!HEROES[m.type]||!HEROES[m.other])return;
-  begin(m.type,true,m.other);return
+  begin(m.type,true,m.other);
+  if(playing&&!m.resume){
+   statHero();
+   if(me===0){stat(direct?'net_direct':'net_server');if(!direct)stat('why_'+(why||'none'))}
+  }
+  return
  }
  if(m.op!=='state'||!playing||!online||m.round!==netRound)return;
  let prev=game;
  game=m.g;count=m.wait;
  if(returning||prev&&prev.h[me].hp<=0&&game.h[me].hp>0){recenter();returning=false}
  if(prev&&game.tick!==prev.tick)latest={prev,at:performance.now()};
+ if(prev&&!direct&&me===0&&Math.floor(game.tick/3600)>Math.floor(prev.tick/3600))stat('server_min');
  processFx(game.fx);game.fx=[];
  if(game.win!==-1)conclude()
 }
@@ -2361,10 +2372,32 @@ function fromServer(m){
 
 // ---------- прямое соединение ----------
 const LINE_WAIT=7000,HOLD=30000;
+// Почему не вышло напрямую: показываем игроку и пишем коротким кодом в лог сервера. Адреса никуда не уходят, только виды связи:
+// host — локальный адрес, srflx — внешний, узнанный через STUN.
+let why='';
+const WHY={
+ self:'у тебя выбрано «через сервер» или твой браузер не умеет соединяться напрямую.',
+ peer:'соперник выбрал «через сервер» или его браузер не умеет соединяться напрямую.',
+ silent:'соперник не ответил. Похоже, у него открыта старая версия страницы: пусть обновит её.',
+ stun:'твоя сеть не дала узнать внешний адрес. Обычно так бывает из-за VPN или блокировки у провайдера.',
+ peerstun:'сеть соперника не дала узнать внешний адрес. Обычно так бывает из-за VPN или блокировки у провайдера.',
+ nat:'сети не пропустили друг друга. Так бывает с VPN, мобильным интернетом и строгим роутером.',
+ slow:'соединение не успело установиться за 7 секунд.'
+};
+function reason(l){
+ if(!canDirect())return 'self';
+ if(!l.got)return 'silent';
+ if(!l.got.can)return 'peer';
+ if(!l.my.has('srflx'))return 'stun';
+ if(!l.his.has('srflx'))return 'peerstun';
+ return ['failed','checking','disconnected'].includes(l.pc?.iceConnectionState)?'nat':'slow'
+}
+const whyText=()=>why?'Напрямую не вышло: '+WHY[why]:'';
 const relay=d=>signal?.post({op:'rtc',d});
 const canDirect=()=>!viaServer&&!!window.RTCPeerConnection;
 function openLine(){
- const l=line={state:'try',pc:null,ch:null,host:false,hi:false,synced:false,queue:[]};
+ const l=line={state:'try',pc:null,ch:null,host:false,hi:false,synced:false,queue:[],my:new Set(),his:new Set(),got:null,since:performance.now()};
+ why='';
  l.timer=setTimeout(()=>lineFail(l),LINE_WAIT);
  relay({k:'hi',hosting:!!hosted?.r.active(),can:canDirect()})
 }
@@ -2374,8 +2407,10 @@ function dropLine(){
 }
 function lineFail(l,tell=true){
  if(!l||l!==line||l.state!=='try')return;
- l.state='off';clearTimeout(l.timer);l.pc?.close();
- if(tell)relay({k:'no'});
+ why=reason(l);
+ l.state='off';clearTimeout(l.timer);
+ if(tell)relay({k:'no',why,my:[...l.my].join('+'),his:[...l.his].join('+'),ice:l.pc?.iceConnectionState||'',ms:Math.round(performance.now()-l.since)});
+ l.pc?.close();
  if(!lastRoom?.present[1-slot])line=null; // соперника уже нет, со следующим попробуем снова
  if(quiet){if(!hosted)backToLobby('Прямая связь не восстановилась, бой сброшен.')}
  else if(!playing&&lastRoom)lobby(lastRoom)
@@ -2386,13 +2421,13 @@ async function lineMessage(d){
  if(d.k==='no'){lineFail(l,false);return}
  if(d.k==='hi'){
   if(l.hi)return;
-  l.hi=true;
-  if(!d.can||!canDirect()){lineFail(l,false);return}
+  l.hi=true;l.got=d;
+  if(!d.can||!canDirect()){lineFail(l);return}
   const mine=!!hosted?.r.active();
   l.host=mine||!d.hosting&&slot===0;
   if(quiet&&!mine&&!d.hosting)backToLobby('Соперник перезагрузил страницу, бой сброшен. Начните заново.');
   const pc=l.pc=new RTCPeerConnection({iceServers:[{urls:['stun:stun.cloudflare.com:3478','stun:stun.l.google.com:19302']}]});
-  pc.onicecandidate=e=>{if(e.candidate&&l===line)relay({k:'ice',c:e.candidate.toJSON()})};
+  pc.onicecandidate=e=>{if(e.candidate)l.my.add(e.candidate.type);if(e.candidate&&l===line)relay({k:'ice',c:e.candidate.toJSON()})};
   pc.onconnectionstatechange=()=>{if(pc.connectionState!=='failed')return;if(l===line)lineFail(l);else directLost(pc)};
   if(l.host){
    l.ch=pc.createDataChannel('vibelock');
@@ -2408,7 +2443,9 @@ async function lineMessage(d){
   return
  }
  if(!l.pc)return;
- if(d.k==='ice'){if(l.pc.remoteDescription)await l.pc.addIceCandidate(d.c).catch(()=>{});else l.queue.push(d.c);return}
+ if(d.k==='ice'){
+  const kind=/ typ (\w+)/.exec(d.c?.candidate||'')?.[1];if(kind)l.his.add(kind);
+  if(l.pc.remoteDescription)await l.pc.addIceCandidate(d.c).catch(()=>{});else l.queue.push(d.c);return}
  if(d.k!=='sdp')return;
  await l.pc.setRemoteDescription(d.s);
  for(const c of l.queue.splice(0))await l.pc.addIceCandidate(c).catch(()=>{});
@@ -2419,6 +2456,7 @@ function goDirect(l,first){
  if(l!==line||l.state!=='try')return;
  const {pc,ch}=l,ticket=netTicket;
  line=null;clearTimeout(l.timer);clearTimeout(rejoinTimer);clearTimeout(reconnectTimer);
+ why='';relay({k:'ok',ms:Math.round(performance.now()-l.since)});
  signal?.post({op:'leave'});closeSignal();
  transport=pc;direct=true;quiet=false;
  let heard=performance.now();
@@ -2997,7 +3035,7 @@ function pauseGame(){
  if(!playing||study)return;
  paused=true;resetKeys();
  if(document.pointerLockElement)document.exitPointerLock();
- panel(online?'Матч продолжается':'Пауза',btn('cont','Продолжить','main')+btn('pauseHelp','Управление')+settings()+(online?btn('giveup','Сдаться'):(practice&&touch.on?'<div class="pair">'+btn('tReset','Сброс')+btn('tBot',idleBot?'Пустить бота':'Стоп-бот')+btn('tSpar','Блок')+'</div>':'')+btn('return','Выйти в меню','back')));
+ panel(online?'Матч продолжается':'Пауза',(online&&!direct&&why?'<small>Бой идёт через сервер. '+whyText()+'</small>':'')+btn('cont','Продолжить','main')+btn('pauseHelp','Управление')+settings()+(online?btn('giveup','Сдаться'):(practice&&touch.on?'<div class="pair">'+btn('tReset','Сброс')+btn('tBot',idleBot?'Пустить бота':'Стоп-бот')+btn('tSpar','Блок')+'</div>':'')+btn('return','Выйти в меню','back')));
  if(practice&&touch.on)for(const [id,code] of [['tReset','KeyT'],['tBot','KeyN'],['tSpar','KeyG']])$(id).onclick=()=>{resume();document.dispatchEvent(new KeyboardEvent('keydown',{code}))};
  bindSettings();$('cont').onclick=resume;$('pauseHelp').onclick=help;
  if(online)$('giveup').onclick=()=>{
@@ -3136,8 +3174,17 @@ function begin(type,multi,other=rival()){
  else if(fallback)view.style.cursor='crosshair';
  frame=requestAnimationFrame(loop)
 }
+const statHero=()=>{stat('hero_'+game.h[me].type);stat(touch.on?'touch':'desktop')};
+function solo(){begin(chosen,false);if(playing){stat(practice?'training':'bot');statHero()}}
+function statEnd(){
+ const minutes=game.tick/3600;
+ if(online){if(game.win!==me)return;stat('net_end_'+(['giveup','timeout'].includes(game.reason)?game.reason:'guard'))}
+ else stat(game.win===me?'bot_win':'bot_loss');
+ stat('len_'+(minutes<5?0:minutes<10?5:minutes<20?10:20))
+}
 function conclude(){
  if(finalScreen)return;
+ if(!practice)statEnd();
  leaveBoard();finalScreen=true;playing=false;paused=false;resetKeys();held(false);
  cancelAnimationFrame(frame);
  if(document.pointerLockElement)document.exitPointerLock();
@@ -3164,7 +3211,7 @@ function conclude(){
  $('dialog').innerHTML='<div class="finish" style="--flag:'+winnerColor+'"><div class="champion face'+victor.type+'"></div><div class="embers">'+particles+'</div><div class="laurel"><div class="crest">'+(won?'★':'◆')+'　'+why+'</div><h2>'+resultTitle+'</h2><div class="winner"><small>Победитель</small><strong>'+hero.name+'</strong><span>'+side+'</span></div></div><div class="ledger"><div class="receiptTitle"><h3>Итоги дуэли</h3><span>'+clock+'　 /　 Волн　'+Number(game.wave)+'</span></div><table><thead><tr><th>Статистика</th>'+names+'</tr></thead><tbody>'+summary+'</tbody></table><div class="itemsFinal">'+equips+'</div><div class="pair">'+btn('out','В меню')+btn('again',online?'Реванш':'Ещё бой','main')+'</div></div></div>';
  $('overlay').hidden=false;
  $('out').onclick=home;
- $('again').onclick=()=>{if(online){if(!peerGone)wireSend?.({op:'rematch'})}else begin(chosen,false)};
+ $('again').onclick=()=>{if(online){if(!peerGone)wireSend?.({op:'rematch'})}else solo()};
  finaleSound(won)
 }
 function input(){
@@ -3227,8 +3274,8 @@ function loop(now){
 $('how').onclick=help;$('net').onclick=network;
 for(let n=0;n<4;n++)$('pick'+n).onclick=()=>{choose(n);tone([144,436,663,221][n],141,.19)};
 $('rival').onclick=roster;
-$('training').onclick=()=>{touch.fullscreen();practice=true;audioOn();disconnect();begin(chosen,false)};
-$('bot').onclick=()=>{touch.fullscreen();practice=false;audioOn();disconnect();begin(chosen,false)};
+$('training').onclick=()=>{touch.fullscreen();practice=true;audioOn();disconnect();solo()};
+$('bot').onclick=()=>{touch.fullscreen();practice=false;audioOn();disconnect();solo()};
 $('audio').onclick=()=>{
  muted=!muted;$('audio').classList.toggle('silent',muted);$('audio').title=muted?'Включить звук':'Выключить звук';
  if(!muted){audioOn();chime()}else hush();keepPrefs()

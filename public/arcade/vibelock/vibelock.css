@@ -325,3 +325,18 @@ select{max-width:100%;min-width:0;padding:.6em;color:#ffe4b2;background:#101823;
 #turn b{font:700 28px Dock,Arial,sans-serif;text-transform:uppercase;color:var(--gold)}
 @media(orientation:portrait){.touch.battle #turn{display:grid}}
 .touch .shade{overflow:auto}
+
+/* низкий экран (iPhone с панелями браузера): блок уходит с карты влево от удара */
+@media(max-height:300px){#touch .t-guard{--r:166px;--b:148px}}
+@media(max-width:700px){#touch .t-menu,#touch .t-up,#touch .t-shop,#touch .t-score{--s:38px}#touch .t-menu{--r:84px}#touch .t-up{--r:126px}#touch .t-shop{--r:168px}#touch .t-score{--r:210px}}
+/* iPhone: страница прокручивается, чтобы браузер спрятал панели, игра закреплена на экране */
+html.scrolls,.scrolls body{height:auto;overflow:visible}.scrolls body{min-height:400vh}
+.scrolls canvas,.scrolls main,.scrolls .shade,.scrolls #touch{position:fixed;bottom:auto;height:var(--vh,100%)}
+.scrolls #toolbar,.scrolls #netpause{position:fixed}
+.scrolls #menu,.scrolls .shade,.scrolls .panel{overscroll-behavior:contain}
+#gate{position:fixed;inset:0;z-index:30;display:grid;place-content:center;justify-items:center;gap:.5em;padding:1em;text-align:center;background:#101824f2;color:var(--cream);touch-action:pan-y}
+#gate b{font:700 26px Dock,Arial,sans-serif;text-transform:uppercase;color:var(--gold)}
+#gate svg{width:46px;height:46px;stroke-width:2;color:var(--gold);animation:swipe 1.2s ease-in-out infinite}#gate.turn svg{display:none}
+#gate small{max-width:34em;opacity:.75;font-size:13px}#gate button{padding:.55em 1.2em}
+@keyframes swipe{from{transform:translateY(12px)}50%{transform:translateY(-8px)}to{transform:translateY(12px)}}
+@media(prefers-reduced-motion:reduce){#gate svg{animation:none}}

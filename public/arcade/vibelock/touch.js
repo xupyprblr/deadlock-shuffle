@@ -30,6 +30,40 @@ export function setupTouch(game) {
     `<button type="button" class="t-${id}${id.startsWith('cast') ? ' cast' : ''}" data-t="${id}" aria-label="${name}">${ICON[id] ? `<svg viewBox="0 0 24 24">${ICON[id]}</svg>` : ''}</button>`).join('')
     + '<div id="turn"><b>Поверни телефон</b><span>Дуэль идёт в горизонтальном экране</span></div>';
   document.getElementById('hud').after(root);
+  // iPhone не даёт сайтам полный экран. Панели браузера там прячутся только от прокрутки пальцем, поэтому страницу можно
+  // прокрутить (сама игра закреплена), а перед боем просим провести вверх. Без панелей совсем — запуск с экрана «Домой».
+  const page = document.documentElement;
+  const barred = !page.requestFullscreen && !page.webkitRequestFullscreen && matchMedia('(pointer:coarse)').matches
+    && !navigator.standalone && !matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches;
+  const gate = document.createElement('div');
+  gate.id = 'gate'; gate.hidden = true;
+  gate.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 21V4m-7 7 7-7 7 7"/></svg><b></b><span></span><button type="button" class="secondary">Играть так</button>'
+    + '<small>Совсем без панелей: «Поделиться», затем «На экран “Домой”», и запускай игру оттуда.</small>';
+  body.append(gate);
+  if (barred) page.classList.add('scrolls');
+  const portrait = () => innerHeight > innerWidth;
+  const barsShown = () => barred && (portrait() || innerHeight < Math.min(screen.width, screen.height) * .88);
+  let gateDone = null, gateFrom = 0, gateTimer = 0;
+  function drawGate() {
+    gate.classList.toggle('turn', portrait());
+    gate.querySelector('b').textContent = portrait() ? 'Поверни телефон' : 'Проведи пальцем вверх';
+    gate.querySelector('span').textContent = portrait() ? 'Дуэль идёт в горизонтальном экране' : 'Панели браузера спрячутся, и игра займёт весь экран';
+  }
+  function passGate() {
+    clearTimeout(gateTimer);
+    const done = gateDone; gateDone = null; gate.hidden = true; done?.();
+  }
+  gate.querySelector('button').onclick = passGate;
+  addEventListener('resize', () => {
+    if (!gateDone) return;
+    drawGate(); gateFrom = scrollY;
+    if (!barsShown()) { clearTimeout(gateTimer); gateTimer = setTimeout(() => { if (!barsShown()) passGate(); }, 350); }
+  });
+  // провели, а размер не изменился: значит, этот браузер панели не прячет, не держим игрока
+  gate.addEventListener('touchend', () => {
+    if (!gateDone || portrait() || Math.abs(scrollY - gateFrom) < 60) return;
+    clearTimeout(gateTimer); gateTimer = setTimeout(passGate, 900);
+  });
   const stick = root.querySelector('#stick'), knob = stick.firstChild;
   const code = (id) => { const c = BUTTONS.find((b) => b[0] === id)[2]; return c === 'guard' ? (game.swapped() ? 'KeyA' : 'KeyF') : c; };
   const key = (type, c) => document.dispatchEvent(new KeyboardEvent(type, { code: c, bubbles: true, cancelable: true }));
@@ -86,6 +120,13 @@ export function setupTouch(game) {
     },
     // подсветка: что-то можно прокачать, рядом лавка
     hint(up, shop) { root.querySelector('.t-up').classList.toggle('hot', up); root.querySelector('.t-shop').classList.toggle('hot', shop); },
+    barsShown,
+    topLeft: () => root.querySelector('.t-score').offsetLeft, // левый край верхних кнопок
+    // done — что запустить, когда панели браузера спрячутся (или сразу, если прятать нечего)
+    gate(done) {
+      if (!barsShown()) { done(); return; }
+      gateDone = done; if (scrollY > innerHeight) scrollTo(0, 0); gateFrom = scrollY; drawGate(); gate.hidden = false;
+    },
     fullscreen() {
       if (!api.on || document.fullscreenElement || !document.documentElement.requestFullscreen) return;
       document.documentElement.requestFullscreen().then(() => screen.orientation?.lock?.('landscape')).catch(() => {});

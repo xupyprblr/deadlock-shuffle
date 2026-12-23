@@ -9,6 +9,12 @@ export const ART = {
   'comic-prologue-1': null, 'comic-prologue-2': null, // кадры новеллы, 1200×900
   'comic-stage-1': null, 'comic-stage-2': null, 'comic-stage-3': null, 'comic-stage-4': null, 'comic-stage-5': null,
   'comic-final': null, 'comic-epilogue-king': null, 'comic-epilogue-mother': null,
+  'meet-1-mo-krill': null, 'meet-1-vyper': null, 'meet-1-underworld': null, // встречи со спутниками, 1200×900: meet-<этап>-<ключ варианта>
+  'meet-2-bebop': null, 'meet-2-lash': null, 'meet-2-wraith': null,
+  'meet-3-harrow': null, 'meet-3-haze': null, 'meet-3-scholars': null,
+  'meet-4-graves': null, 'meet-4-geist': null, 'meet-4-returned': null,
+  'meet-5-viscous': null, 'meet-5-kelvin': null, 'meet-5-creatures': null,
+  'outro-1': null, 'outro-2': null, 'outro-3': null, 'outro-4': null, 'outro-5': null, 'outro-6': null, // развязки этапов, 1200×900
   earnest: null, 'earnest-proud': null, 'earnest-scared': null, 'earnest-whisper': null, 'earnest-pleased': null, 'earnest-grumpy': null, // урна, 512×512, прозрачный фон
   'side-king': null, 'side-mother': null, // силуэты сторон, 600×800
   'crest-king': null, 'crest-mother': null, // эмблемы сторон, 256×256

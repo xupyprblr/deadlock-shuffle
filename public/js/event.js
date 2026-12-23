@@ -31,7 +31,9 @@ let busy = false, status = '';
 // ---------- картинки ----------
 const art = (key) => (ART[key] ? '../' + ART[key] : '');
 const DROP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c4 5.6 6.2 9 6.2 12.2A6.2 6.2 0 0 1 12 20.6a6.2 6.2 0 0 1-6.2-6.4C5.8 11 8 7.6 12 2z" fill="currentColor"/></svg>';
-const URN = '<svg viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M22 14h20l-3 7c9 4 13 11 13 18 0 9-8 15-20 15s-20-6-20-15c0-7 4-14 13-18z"/><path d="M26 14c0-4 2-7 6-7s6 3 6 7M12 32c-6-1-7 9 1 11M52 32c6-1 7 9-1 11"/><path d="M25 36h.1M39 36h.1M27 44c3 2 7 2 10 0"/></svg>';
+// урна как в игре: высокая ваза с плоской крышкой, без ручек и лица, на тонких ножках
+const URN = '<svg viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M22 9c0-3 4-5 10-5s10 2 10 5l-3 5c6 2 9 6 9 12 0 8-5 15-7 23H23c-2-8-7-15-7-23 0-6 3-10 9-12z"/><path d="M22 9h20M17 22h30M22 43h20M26 22c0 5 4 5 4 10s-4 6-4 11M38 22c0 5-4 5-4 10s4 6 4 11M25 49l-2 6 2 5h-5M39 49l2 6-2 5h5"/></svg>';
+const meetKey = (s, o) => `meet-${s.id}-${o.key}`; // кадр встречи со спутником; у сторон финала его нет
 // место или кадр: картинка либо заглушка «люк» с номером
 function scene(key, label, cls = '') {
   const src = art(key);
@@ -163,7 +165,9 @@ function playBlock(s, prog) {
   const o = E.optionOf(s, prog.option), pool = o.heroes ? '?pool=' + o.heroes.join(',') : '';
   const wait = Math.max(0, (srv.user.nextSync || 0) - Date.now());
   const takes = srv.takes || [];
+  const meet = meetKey(s, o);
   return `<div class="ev-play">
+    ${art(meet) ? scene(meet, optTitle(o), 'comic') : ''}
     <p class="ev-mate">${o.team !== undefined ? L('Ты присягнул: ', 'Sworn to: ') : L('Спутник: ', 'Companion: ')}<b>${esc(optTitle(o))}</b> <button class="ev-link" data-ev="change">${L('Сменить', 'Change')}</button></p>
     <ol class="ev-steps">
       <li><b>${L('Возьми сборку на сайте', 'Take a build on the site')}</b><span>${L('Крути, пока не понравится, и нажми «Скопировать в игру».', 'Spin until you like it and press “Copy to game”.')}</span>
@@ -198,7 +202,7 @@ function stageBlock(v) {
     <header><span class="eyebrow">${s.final ? L('Финал', 'Finale') : L(`Этап ${s.id} из ${ev.stages.length}`, `Stage ${s.id} of ${ev.stages.length}`)}</span><h2>${esc(T(s.title))}</h2>${done ? starRow(prog.stars) : ''}</header>
     <p class="ev-text">${esc(T(s.intro))}</p>
     ${urnSays(T(s.urn), s.mood)}
-    ${done ? `<div class="ev-done"><p>${o.team !== undefined ? L('Ты присягнул: ', 'Sworn to: ') : L('Спутник: ', 'Companion: ')}<b>${esc(optTitle(o))}</b> · ${esc(T(ev.currency))}: +${ev.starPoints[prog.stars]}</p><p class="ev-text">${esc(T(s.outro))}</p>${feedbackBlock(s.id)}
+    ${done ? `<div class="ev-done"><p>${o.team !== undefined ? L('Ты присягнул: ', 'Sworn to: ') : L('Спутник: ', 'Companion: ')}<b>${esc(optTitle(o))}</b> · ${esc(T(ev.currency))}: +${ev.starPoints[prog.stars]}</p>${art('outro-' + s.id) ? scene('outro-' + s.id, T(s.title), 'comic') : ''}<p class="ev-text">${esc(T(s.outro))}</p>${feedbackBlock(s.id)}
         ${v.current ? `<button class="btn btn-game" data-ev="stage" data-id="${v.current.id}"><span>${L('Дальше: ', 'Next: ')}${esc(T(v.current.title))}</span></button>` : ''}</div>`
       : prog && !changing ? playBlock(s, prog)
       : `<h3 class="ev-ask">${s.final ? L('Кому присягнёшь?', 'Whom will you swear to?') : L('Кого возьмёшь с собой?', 'Who goes with you?')}</h3>${changing ? `<p class="ev-note">${L('После смены нужна новая сборка: прошлая уже не засчитается.', 'After a change you need a new build: the previous one will no longer count.')} <button class="ev-link" data-ev="keep">${L('Оставить как есть', 'Keep it as is')}</button></p>` : ''}${options(s, prog)}`}
@@ -235,7 +239,9 @@ function frames(v) {
   for (const { stage: s, prog, status: st } of v.stages) {
     if (st === 'locked') break;
     out.push({ art: s.comic, who: T(s.title), text: T(s.intro), urn: T(s.urn) });
-    if (prog && prog.doneAt) out.push({ art: s.art, who: T(s.title), text: T(s.outro) });
+    const o = prog && E.optionOf(s, prog.option);
+    if (o && art(meetKey(s, o))) out.push({ art: meetKey(s, o), who: optTitle(o), text: T(o.why) });
+    if (prog && prog.doneAt) out.push({ art: ART['outro-' + s.id] ? 'outro-' + s.id : s.art, who: T(s.title), text: T(s.outro) });
   }
   const end = v.finished && ev.epilogue[v.side];
   if (end) out.push({ art: end.art, who: T(end.who), text: T(end.text) });

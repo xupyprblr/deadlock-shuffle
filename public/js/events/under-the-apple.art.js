@@ -11,10 +11,10 @@ export const ART = {
   'comic-final': null, 'comic-epilogue-king': null, 'comic-epilogue-mother': null,
   'meet-1-mo-krill': DIR + 'meet-1-mo-krill.webp', 'meet-1-vyper': DIR + 'meet-1-vyper.webp', 'meet-1-underworld': DIR + 'meet-1-underworld.webp', // встречи со спутниками, 1200×900: meet-<этап>-<ключ варианта>
   'meet-2-bebop': DIR + 'meet-2-bebop.webp', 'meet-2-lash': DIR + 'meet-2-lash.webp', 'meet-2-wraith': DIR + 'meet-2-wraith.webp',
-  'meet-3-harrow': null, 'meet-3-haze': null, 'meet-3-scholars': null,
+  'meet-3-harrow': DIR + 'meet-3-harrow.webp', 'meet-3-haze': DIR + 'meet-3-haze.webp', 'meet-3-scholars': DIR + 'meet-3-scholars.webp',
   'meet-4-graves': null, 'meet-4-geist': null, 'meet-4-returned': null,
   'meet-5-viscous': null, 'meet-5-kelvin': null, 'meet-5-creatures': null,
-  'outro-1': DIR + 'outro-1.webp', 'outro-2': DIR + 'outro-2.webp', 'outro-3': null, 'outro-4': null, 'outro-5': null, 'outro-6': null, // развязки этапов, 1200×900
+  'outro-1': DIR + 'outro-1.webp', 'outro-2': DIR + 'outro-2.webp', 'outro-3': DIR + 'outro-3.webp', 'outro-4': null, 'outro-5': null, 'outro-6': null, // развязки этапов, 1200×900
   earnest: DIR + 'earnest.webp', 'earnest-proud': DIR + 'earnest-proud.webp', 'earnest-scared': DIR + 'earnest-scared.webp', 'earnest-whisper': DIR + 'earnest-whisper.webp', 'earnest-pleased': DIR + 'earnest-pleased.webp', 'earnest-grumpy': DIR + 'earnest-grumpy.webp', // урна, 512×512, прозрачный фон
   'side-king': null, 'side-mother': null, // силуэты сторон, 600×800
   'crest-king': null, 'crest-mother': null, // эмблемы сторон, 256×256

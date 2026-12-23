@@ -11,6 +11,7 @@
 //   POST /sync                       «Проверить матчи»
 //   GET  /event/:id                  прогресс ивента (без входа — только общие числа)
 //   POST /event/:id/choose|claim|feedback
+//   GET  /vibelock/:code             WebSocket комнаты Vibelock (аркада)
 //   GET  /admin/event/:id            сводка для Алекса (ключ админки, как у счётчика)
 import { toSteam64, FULL, RANDOM_MIN } from '../public/js/match.js';
 import { EVENTS, CURRENT_EVENT } from '../public/js/events/index.js';
@@ -18,8 +19,10 @@ import { choose, claim, bonusPoints, stagePoints, isOpen, stageOf, EventError } 
 import { steamLoginUrl, verifySteam, STEAM_OPENID } from './steam.js';
 import { steamProfile } from './deadlock.js';
 import { stageSummary, funnel, claims, sides } from './summary.js';
+import { ROOM_CODE, VibelockRoom } from './vibelock.js';
 import { loadProgress, updateProgress, syncPlayer, syncDue, nets, MANUAL_GAP } from './sync.js';
 
+export { VibelockRoom }; // Durable Object ищут среди экспортов главного файла
 export const ORIGINS = ['https://randomlock.com', 'http://localhost:5173'];
 const LOGIN_TTL = 10 * 60e3; // сколько живёт начатый вход
 const CODE_TTL = 2 * 60e3; // сколько живёт одноразовый код после возврата из Steam
@@ -256,6 +259,14 @@ async function adminEvent(req, env, now, ev) {
   });
 }
 
+// ---------- аркада: комната Vibelock ----------
+function vibelock(req, env, code) {
+  need(ROOM_CODE.test(code), 404, 'path');
+  need((req.headers.get('Upgrade') || '').toLowerCase() === 'websocket', 426, 'upgrade');
+  need(ORIGINS.includes(req.headers.get('Origin')), 403, 'origin');
+  return env.VIBELOCK.get(env.VIBELOCK.idFromName(code)).fetch(req);
+}
+
 // ---------- маршруты ----------
 async function route(req, env, now) {
   const { pathname } = new URL(req.url);
@@ -272,6 +283,7 @@ async function route(req, env, now) {
     case 'POST /take': return take(req, env, now);
     case 'POST /sync': return sync(req, env, now);
   }
+  if (req.method === 'GET' && pathname.startsWith('/vibelock/')) return vibelock(req, env, pathname.slice(10));
   const m = pathname.match(/^(\/admin)?\/event\/([a-z0-9-]{1,60})(?:\/(choose|claim|feedback))?$/);
   const ev = m && Object.hasOwn(EVENTS, m[2]) ? EVENTS[m[2]] : null;
   if (ev && m[1] && !m[3] && req.method === 'GET') return adminEvent(req, env, now, ev);

@@ -10,8 +10,9 @@ Cloudflare Worker + база D1 (бесплатный тариф). Отдель�
 | `steam.js` | Steam OpenID 2.0: ссылка на вход и проверка ответа |
 | `deadlock.js` | Deadlock API: история матчей, покупки в матчах, ник и аватар |
 | `sync.js` | сверка матчей с забранными сборками, зачёт в ивент, Cron |
+| `vibelock.js` | комнаты Vibelock (аркада): Durable Object, один на комнату |
 | `schema.sql` | таблицы D1 |
-| `dev.mjs`, `memdb.mjs` | сайт и сервер локально одной командой |
+| `dev.mjs`, `dev-ws.mjs`, `memdb.mjs` | сайт и сервер локально одной командой |
 
 Правила ивента общие с сайтом: `public/js/events/engine.js` (движок) и `public/js/events/under-the-apple.js` (конфиг).
 Сопоставление сборки с матчем — `public/js/match.js`. Правки в них тоже выкатывают Worker.
@@ -54,6 +55,7 @@ https://randomlock-api.randomlock.workers.dev — аккаунт Cloudflare Ал
 | `POST /sync` | «Проверить матчи», не чаще раза в 5 минут |
 | `GET /event/:id` | прогресс, последние матчи, счёт сторон |
 | `POST /event/:id/choose` · `claim` · `feedback` | выбрать спутника · забрать награду · отзыв |
+| `GET /vibelock/:code` | WebSocket комнаты Vibelock, код — 10 символов `a-z0-9` |
 | `GET /admin/event/:id` | сводка для админки (`summary.js`): воронка, этапы, источники сборок, герои, отзывы; `Authorization: Bearer <ключ админки>` |
 
 ## Что хранится
@@ -67,6 +69,14 @@ https://randomlock-api.randomlock.workers.dev — аккаунт Cloudflare Ал
 Сервер считает всё, что делает вошедший игрок. Чего он не видит (зашли и не вошли, дочитали ли историю), считает общий счётчик `stats/`:
 `markOnce()` в `js/account.js` шлёт каждое имя один раз с браузера: `event_visit`, `event_demo`, `signin_click`, `signin_ok`, `signin_fail`,
 `event_story_end`, `event_story_skip`, `event_to_random`, `event_to_casino`. Всё вместе — блок «Ивент» в `/dev/admin/` (`js/admin-event.js`).
+
+## Комнаты Vibelock
+
+Страница `public/arcade/vibelock/`, расчёт боя `public/js/vibelock-sim.js` — общий для браузера и сервера (лежит в `public/js/`, чтобы правки выкатывали Worker).
+Сервер считает бой 60 раз в секунду и 20 раз в секунду шлёт состояние (в среднем 4–5 КБ); игроки шлют только управление. База не используется, комната живёт в памяти.
+Выкатка Worker перезапускает комнаты: идущий бой сбрасывается, оба игрока возвращаются в лобби. Тест: `node scripts/test-vibelock.mjs`.
+Бесплатно в сутки: 100 тыс. запросов к Durable Objects (20 входящих сообщений = 1 запрос) — примерно 4,5 часа боёв при худшем раскладе,
+и 13 000 ГБ·с — около 28 часов открытых комнат. Кончился лимит — комнаты не открываются до 03:00 МСК, вход и статистика работают.
 
 ## Лимиты
 

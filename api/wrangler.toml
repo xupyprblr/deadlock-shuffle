@@ -17,6 +17,15 @@ name = "LIMIT"
 namespace_id = "1002"
 simple = { limit = 60, period = 60 }
 
+# комнаты Vibelock (vibelock.js): один объект на комнату, живёт, пока в ней кто-то есть
+[[durable_objects.bindings]]
+name = "VIBELOCK"
+class_name = "VibelockRoom"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["VibelockRoom"]
+
 # счётчик stats/: у него ключ админки, им же открывается сводка ивента
 [[services]]
 binding = "STATS"

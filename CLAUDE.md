@@ -82,6 +82,7 @@
 | `event/`, `js/event.js`, `js/events/` | ивент: страница, движок и конфиг, общие с `api/` (только dev, `?demo` — без сервера) |
 | `slots.html`, `js/slots.js`, `css/slots.css` | режим «Крутить билд» |
 | `arcade/` (`engine`, `fight`, `ai`, `anims`, `rigs`, `render`, `sound`, `input`, `hub`, `data`) | аркады |
+| `arcade/vibelock/`, `js/vibelock-sim.js`, `api/vibelock.js` | Vibelock: дуэль 1 на 1, расчёт боя (общий с сервером), комнаты |
 | `js/tips.js` | карточки предметов как в игре |
 | `js/theme.js`, `js/lang.js`, `js/env.js`, `js/config.js` | тема, язык, `IS_DEV`/`NS`, конфиг |
 | `js/analytics.js` | GA4 + cookies (только main) |

@@ -2,9 +2,14 @@ import {PI,sin,cos,hypot,abs,min,max,sqrt,clamp,mix,add,sub,mul,dot,cross,unit,u
 import {AUDIO6} from './voice.js';
 import {API_URL,NS,markDev} from '../../js/env.js';
 import {setupTouch} from './touch.js';
+import {track} from '../../js/analytics.js';
 
 // Vibelock 6.2: отрисовка, управление, звук, меню и сеть. Расчёт боя — js/vibelock-sim.js, сервер комнат — api/vibelock.js.
 markDev();
+// Статистика: только свой счётчик, без cookies. Каждое имя считается итогом за день, подписи — js/admin-vibelock.js.
+// Сетевой бой отмечает один из двух игроков, чтобы не посчитать его дважды.
+const stat=name=>track('vl_'+name);
+track('pageview',{page:'vibelock'});
 window.addEventListener('error',e=>{document.getElementById('err').textContent=e.message+' • '+e.lineno});
 
 // Instanced geometry. Basis vectors form columns in world space.
@@ -2261,13 +2266,19 @@ function fromNetwork(m){
   latest=null;netRound=m.round;
   if(m.resume){returning=true;if(playing)return}
   if(!HEROES[m.type]||!HEROES[m.other])return;
-  begin(m.type,true,m.other);return
+  begin(m.type,true,m.other);
+  if(playing&&!m.resume){
+   statHero();
+   if(me===0){stat(direct?'net_direct':'net_server');if(!direct)stat('why_'+(why||'none'))}
+  }
+  return
  }
  if(m.op!=='state'||!playing||!online||m.round!==netRound)return;
  let prev=game;
  game=m.g;count=m.wait;
  if(returning||prev&&prev.h[me].hp<=0&&game.h[me].hp>0){recenter();returning=false}
  if(prev&&game.tick!==prev.tick)latest={prev,at:performance.now()};
+ if(prev&&!direct&&me===0&&Math.floor(game.tick/3600)>Math.floor(prev.tick/3600))stat('server_min');
  processFx(game.fx);game.fx=[];
  if(game.win!==-1)conclude()
 }
@@ -3163,8 +3174,17 @@ function begin(type,multi,other=rival()){
  else if(fallback)view.style.cursor='crosshair';
  frame=requestAnimationFrame(loop)
 }
+const statHero=()=>{stat('hero_'+game.h[me].type);stat(touch.on?'touch':'desktop')};
+function solo(){begin(chosen,false);if(playing){stat(practice?'training':'bot');statHero()}}
+function statEnd(){
+ const minutes=game.tick/3600;
+ if(online){if(game.win!==me)return;stat('net_end_'+(['giveup','timeout'].includes(game.reason)?game.reason:'guard'))}
+ else stat(game.win===me?'bot_win':'bot_loss');
+ stat('len_'+(minutes<5?0:minutes<10?5:minutes<20?10:20))
+}
 function conclude(){
  if(finalScreen)return;
+ if(!practice)statEnd();
  leaveBoard();finalScreen=true;playing=false;paused=false;resetKeys();held(false);
  cancelAnimationFrame(frame);
  if(document.pointerLockElement)document.exitPointerLock();
@@ -3191,7 +3211,7 @@ function conclude(){
  $('dialog').innerHTML='<div class="finish" style="--flag:'+winnerColor+'"><div class="champion face'+victor.type+'"></div><div class="embers">'+particles+'</div><div class="laurel"><div class="crest">'+(won?'★':'◆')+'　'+why+'</div><h2>'+resultTitle+'</h2><div class="winner"><small>Победитель</small><strong>'+hero.name+'</strong><span>'+side+'</span></div></div><div class="ledger"><div class="receiptTitle"><h3>Итоги дуэли</h3><span>'+clock+'　 /　 Волн　'+Number(game.wave)+'</span></div><table><thead><tr><th>Статистика</th>'+names+'</tr></thead><tbody>'+summary+'</tbody></table><div class="itemsFinal">'+equips+'</div><div class="pair">'+btn('out','В меню')+btn('again',online?'Реванш':'Ещё бой','main')+'</div></div></div>';
  $('overlay').hidden=false;
  $('out').onclick=home;
- $('again').onclick=()=>{if(online){if(!peerGone)wireSend?.({op:'rematch'})}else begin(chosen,false)};
+ $('again').onclick=()=>{if(online){if(!peerGone)wireSend?.({op:'rematch'})}else solo()};
  finaleSound(won)
 }
 function input(){
@@ -3254,8 +3274,8 @@ function loop(now){
 $('how').onclick=help;$('net').onclick=network;
 for(let n=0;n<4;n++)$('pick'+n).onclick=()=>{choose(n);tone([144,436,663,221][n],141,.19)};
 $('rival').onclick=roster;
-$('training').onclick=()=>{touch.fullscreen();practice=true;audioOn();disconnect();begin(chosen,false)};
-$('bot').onclick=()=>{touch.fullscreen();practice=false;audioOn();disconnect();begin(chosen,false)};
+$('training').onclick=()=>{touch.fullscreen();practice=true;audioOn();disconnect();solo()};
+$('bot').onclick=()=>{touch.fullscreen();practice=false;audioOn();disconnect();solo()};
 $('audio').onclick=()=>{
  muted=!muted;$('audio').classList.toggle('silent',muted);$('audio').title=muted?'Включить звук':'Выключить звук';
  if(!muted){audioOn();chime()}else hush();keepPrefs()

@@ -14,6 +14,7 @@ const URN = [`${R}urn/urn.png | exact game design of the urn (8 views): keep sha
 const RUNNER = [`${BASE.runner} | approved character sheet of the runner (the player): same coat, hat and faceless look`];
 const hero = (sheet, card, name) => [`${R}heroes/${sheet}.png | exact game design of ${name} (model views): keep silhouette, costume, weapon and colors`, `${P}${card}_card.webp | official portrait of ${name}: face, colors and drawing manner`];
 const prop = (n, what) => `${R}props/${n}.png | game model of ${what}: keep its design`;
+const KRILL = 'events/under-the-apple/art/raw/sel/krill-ref.png | approved drawing of Mo & Krill (outro-1): Krill is the SMALL hunched figure next to Mo — copy his look exactly';
 const STYLE = `${P}bebop_card.webp | style reference only: drawing manner, line and color`;
 
 // key, size, transparent, refs[], text (кадры: @style; вырезки: @cutout; с урной — @urn)
@@ -40,12 +41,8 @@ Comic panel. The urn stands on a stone parapet beside an open manhole and impati
   // ---- этап 1. Туннели Крыс
   { key: 'place-1', size: '1200x675', refs: [prop('sewer-pipe-1', 'sewer pipes'), prop('sewer-pipe-2', 'sewer pipes'), prop('soul-gem', 'soul light'), STYLE], text: `@style
 Location, no people and no urn: a brick smugglers' tunnel under the city. Game-style pipes along the walls, crates and barrels, makeshift lanterns, rat holes in the brickwork, a little stream of glowing teal soul-light running along the floor. Nothing important near the edges.` },
-  { key: 'comic-stage-1', size: '1200x900', place: 1, refs: [...URN, ...RUNNER, ...hero('mo-krill', 'digger', 'Mo & Krill')], text: `@style
-@urn
-Comic panel in the tunnel from the location reference. Mo & Krill block the way of the runner, who carries the urn under one arm; a lantern shines into the runner's face.` },
-  { key: 'meet-1-mo-krill', size: '1200x900', place: 1, refs: [...URN, ...RUNNER, ...hero('mo-krill', 'digger', 'Mo & Krill')], text: `@style
-@urn
-Close-up comic panel, 2-3 figures, simple background. Mo and Krill study the runner up close: one squints with distrust, the other already reaches a clawed hand toward the urn; the urn tucks its little legs up nervously.` },
+  { key: 'comic-stage-1', size: '1200x900', edit: 'events/under-the-apple/art/raw/comic-stage-1-v1.png', refs: [KRILL, ...hero('mo-krill', 'digger', 'Mo & Krill')], text: `Edit only Krill, the smaller of the pair: redraw him to match the approved Krill exactly — a small hunched goblin-like mole-man with grey-green skin, long black messy hair, pointed ears, purple overalls with a brown utility belt and a shovel, NOT a normal human, NOT a woman, no tommy gun. Keep Mo, the runner, the urn, the tunnel, framing, light and palette exactly the same. Scene: Mo & Krill block the way of the runner, a lantern shines into his face.` },
+  { key: 'meet-1-mo-krill', size: '1200x900', edit: 'events/under-the-apple/art/raw/meet-1-mo-krill-v1.png', refs: [KRILL, ...hero('mo-krill', 'digger', 'Mo & Krill')], text: `Edit only Krill, the smaller of the pair: redraw him to match the approved Krill exactly — a small hunched goblin-like mole-man with grey-green skin, long black messy hair, pointed ears, purple overalls with a brown utility belt and a shovel, NOT a normal human, NOT a woman, no tommy gun. Keep Mo, the runner, the urn, the tunnel, framing, light and palette exactly the same. Krill squints at the runner with distrust while Mo reaches for the urn.` },
   { key: 'meet-1-vyper', size: '1200x900', place: 1, refs: [...URN, ...RUNNER, ...hero('vyper', 'kali', 'Vyper')], text: `@style
 @urn
 Close-up comic panel. Vyper hangs upside down out of a pipe and beckons the runner to follow; behind her rats are scurrying away.` },

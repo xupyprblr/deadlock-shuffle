@@ -1,9 +1,4 @@
-@ref events/under-the-apple/art/raw/sel/place-1.png | the approved location of this stage: same set, lighting and palette
-@ref art/refs/event/urn/urn.png | exact game design of the urn (8 views): keep shape, lid, relief and legs
-@ref events/under-the-apple/art/raw/earnest-v1.png | approved drawing of the urn: draw it exactly like this
-@ref events/under-the-apple/art/raw/sel/runner.png | approved character sheet of the runner (the player): same coat, hat and faceless look
+@ref events/under-the-apple/art/raw/sel/krill-ref.png | approved drawing of Mo & Krill (outro-1): Krill is the SMALL hunched figure next to Mo — copy his look exactly
 @ref art/refs/event/heroes/mo-krill.png | exact game design of Mo & Krill (model views): keep silhouette, costume, weapon and colors
 @ref public/icons/images/heroes/digger_card.webp | official portrait of Mo & Krill: face, colors and drawing manner
-@style
-@urn
-Comic panel in the tunnel from the location reference. Mo & Krill block the way of the runner, who carries the urn under one arm; a lantern shines into the runner's face.
+Edit only Krill, the smaller of the pair: redraw him to match the approved Krill exactly — a small hunched goblin-like mole-man with grey-green skin, long black messy hair, pointed ears, purple overalls with a brown utility belt and a shovel, NOT a normal human, NOT a woman, no tommy gun. Keep Mo, the runner, the urn, the tunnel, framing, light and palette exactly the same. Scene: Mo & Krill block the way of the runner, a lantern shines into his face.

@@ -5,9 +5,9 @@ export const ART = {
   hero: DIR + 'hero.webp', // ключевой арт, шапка, 1920×640
   'hero-mobile': DIR + 'hero-mobile.webp', // то же для телефона, 900×900
   map: null, // карта спуска, 1200×2400
-  'place-1': DIR + 'place-1.webp', 'place-2': DIR + 'place-2.webp', 'place-3': null, 'place-4': null, 'place-5': null, 'place-6': null, // места этапов, 1200×675
+  'place-1': DIR + 'place-1.webp', 'place-2': DIR + 'place-2.webp', 'place-3': DIR + 'place-3.webp', 'place-4': null, 'place-5': null, 'place-6': null, // места этапов, 1200×675
   'comic-prologue-1': DIR + 'comic-prologue-1.webp', 'comic-prologue-2': DIR + 'comic-prologue-2.webp', // кадры новеллы, 1200×900
-  'comic-stage-1': DIR + 'comic-stage-1.webp', 'comic-stage-2': DIR + 'comic-stage-2.webp', 'comic-stage-3': null, 'comic-stage-4': null, 'comic-stage-5': null,
+  'comic-stage-1': DIR + 'comic-stage-1.webp', 'comic-stage-2': DIR + 'comic-stage-2.webp', 'comic-stage-3': DIR + 'comic-stage-3.webp', 'comic-stage-4': null, 'comic-stage-5': null,
   'comic-final': null, 'comic-epilogue-king': null, 'comic-epilogue-mother': null,
   'meet-1-mo-krill': DIR + 'meet-1-mo-krill.webp', 'meet-1-vyper': DIR + 'meet-1-vyper.webp', 'meet-1-underworld': DIR + 'meet-1-underworld.webp', // встречи со спутниками, 1200×900: meet-<этап>-<ключ варианта>
   'meet-2-bebop': DIR + 'meet-2-bebop.webp', 'meet-2-lash': DIR + 'meet-2-lash.webp', 'meet-2-wraith': DIR + 'meet-2-wraith.webp',

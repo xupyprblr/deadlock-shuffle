@@ -1,0 +1,6 @@
+@ref art/refs/event/urn/urn.png | exact design of the urn from the game (8 views), keep shape, lid, relief and legs exactly
+@ref public/icons/images/heroes/bebop_card.webp | style reference only: drawing manner, line and color of the game's hero portraits
+@cutout
+@urn
+Character pose: Earnest, a self-important old city clerk in urn form. Full body, three-quarter view, standing upright,
+one little leg stepped slightly forward like a pompous gentleman. Lid on straight, calm steady teal glow. Centered, whole urn and feet visible, some margin around.

@@ -67,7 +67,7 @@ const env = new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(), 0.04).t
 for (const job of await (await fetch('/jobs')).json()) {
   let note = '', body = '';
   try {
-    const { scene } = await new GLTFLoader().loadAsync('/glb/' + job.i);
+    const { scene } = await new GLTFLoader().loadAsync('/glb/' + job.i + '/model.glb');
     const world = new THREE.Scene(); world.background = new THREE.Color(0x808080); world.environment = env; world.add(scene);
     const key = new THREE.DirectionalLight(0xffffff, 1.6); world.add(key);
     scene.updateMatrixWorld(true);
@@ -104,11 +104,15 @@ async function shoot(jobs) {
     let timer = setTimeout(idle, 180e3);
     const srv = http.createServer(async (req, res) => {
       clearTimeout(timer); timer = setTimeout(idle, 180e3);
-      const u = new URL(req.url, 'http://x'), [, kind, i] = u.pathname.split('/');
+      const u = new URL(req.url, 'http://x'), [, kind, i, file] = u.pathname.split('/');
       const send = (type, data) => { res.writeHead(200, { 'Content-Type': type }); res.end(data); };
       if (kind === '') return send('text/html', PAGE);
       if (kind === 'jobs') return send('application/json', JSON.stringify(jobs.map((j, n) => ({ i: n, hero: j.hero }))));
-      if (kind === 'glb') return send('model/gltf-binary', readFileSync(jobs[+i].glb));
+      if (kind === 'glb' && jobs[+i]) { // модель и её внешние текстуры (утилита кладёт png рядом с glb)
+        if (!file || file === 'model.glb') return send('model/gltf-binary', readFileSync(jobs[+i].glb));
+        const dir = resolve(jobs[+i].glb, '..'), f = resolve(dir, decodeURIComponent(file));
+        if (f.startsWith(dir) && existsSync(f)) return send(extname(f) === '.png' ? 'image/png' : 'application/octet-stream', readFileSync(f));
+      }
       if (kind === 'three') { const f = resolve(three, '.' + u.pathname.slice(6)); if (f.startsWith(three) && extname(f) === '.js' && existsSync(f)) return send('text/javascript', readFileSync(f)); }
       if (kind === 'done') {
         const c = []; for await (const x of req) c.push(x);

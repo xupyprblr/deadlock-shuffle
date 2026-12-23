@@ -1,14 +1,13 @@
 // Аккаунт игрока: вход через Steam, ключ сессии, отправка забранных сборок на сервер (api/).
 // Пока только на тестовом сайте (/dev/) и localhost: на основном apiOn = false, ничего не рисуется и не отправляется.
-import { IS_DEV, NS } from './env.js';
+import { IS_DEV, NS, API_URL } from './env.js';
 import { EVENTS, CURRENT_EVENT } from './events/index.js';
 import { viewOf } from './events/engine.js';
 import { track } from './analytics.js';
 
 const LOCAL = typeof location !== 'undefined' && location.hostname === 'localhost';
 export const apiOn = IS_DEV || LOCAL;
-// с localhost — node api/dev.mjs: он отдаёт и сайт, и API с одного адреса, поэтому CSP менять не нужно
-export const API_URL = LOCAL ? location.origin + '/api' : 'https://randomlock-api.randomlock.workers.dev';
+export { API_URL };
 const KEY = NS + 'ds:session';
 const VERIFIER = NS + 'ds:login';
 const HERE = new URL('..', import.meta.url).href; // корень сайта: / или /dev/

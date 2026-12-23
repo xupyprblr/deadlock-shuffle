@@ -8,11 +8,12 @@ import { extname, join, normalize, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import worker from './worker.js';
 import { memDB } from './memdb.mjs';
+import { vibelockUpgrade } from './dev-ws.mjs';
 import { parseSteamId, toSteam64 } from '../public/js/match.js';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url)), SITE = join(ROOT, 'public');
 const HOST = 'http://localhost:5173', FAKE = HOST + '/fake-steam';
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.ico': 'image/x-icon', '.mp3': 'audio/mpeg', '.webmanifest': 'application/manifest+json' };
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.ttf': 'font/ttf', '.png': 'image/png', '.jpg': 'image/jpeg', '.ico': 'image/x-icon', '.mp3': 'audio/mpeg', '.webmanifest': 'application/manifest+json' };
 mkdirSync(join(ROOT, '.wrangler'), { recursive: true });
 const STATS = { fetch: async (url, { headers }) => new Response('', { status: headers.Authorization === 'Bearer dev' ? 200 : 401 }) }; // вместо счётчика
 const env = { DB: memDB(join(ROOT, '.wrangler/api-dev.sqlite')), STATS, STEAM_OPENID: FAKE, DATA_URL: HOST + '/data/en.json' };
@@ -52,4 +53,4 @@ http.createServer(async (req, res) => {
   const r = await answer(req, new URL(HOST + req.url), req.method === 'GET' || req.method === 'HEAD' ? undefined : Buffer.concat(chunks));
   res.writeHead(r.status, Object.fromEntries(r.headers));
   res.end(Buffer.from(await r.arrayBuffer()));
-}).listen(5173, () => console.log(`Сайт и API: ${HOST} (вход без Steam, ключ админки: dev)`));
+}).on('upgrade', vibelockUpgrade()).listen(5173, () => console.log(`Сайт и API: ${HOST} (вход без Steam, ключ админки: dev)`));

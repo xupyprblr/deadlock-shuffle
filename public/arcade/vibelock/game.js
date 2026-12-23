@@ -1877,6 +1877,8 @@ function hud(g,cam,me,now){
   v.restore()
  }
  const countSouls=n=>n>=1000?(n/1000).toFixed(1)+'k':n;
+ // на узком телефоне счёт сдвигается влево, чтобы не уходить под верхние кнопки (touch.js)
+ v.save();if(touch.on)v.translate(min(0,(touch.topLeft()-8)/u-X-303),0);
  for(let j=0;j<2;j++){
   const t=me^j,s=j?1:-1,b=g.b[t],a=g.h[t],c=team(t),center=X+s*191;
   const L=d=>X+s*d;
@@ -1899,6 +1901,7 @@ function hud(g,cam,me,now){
  gem(X,58,4,gold);
  cut(X-68,66,136,23,'#0b141ee0',5);
  text('ВОЛНА '+g.wave+'   •   '+Math.ceil((WAVE-g.tick%WAVE)/60)+' с',X,77,15,paper);
+ v.restore();
  const mobile=touch.on,rx=W-100,rz=mobile?100:H-100,scaleMap=2.14;
  disk(rx,rz,89,'#121820df');disk(rx,rz,86,rim);disk(rx,rz,84,'#171c24');
  for(let s of [-1,1])gem(rx+s*86,rz,4,paper);
@@ -2224,8 +2227,9 @@ function lobby(info){
  $('out').onclick=home;
  $('accept').disabled=linking;
  $('accept').onclick=()=>{
-  if(!here){if(!ensureGame())return;touch.fullscreen();audioOn()}
-  wireSend?.({op:here?'cancel':'ready'})
+  if(here){wireSend?.({op:'cancel'});return}
+  if(!ensureGame())return;
+  touch.fullscreen();audioOn();touch.gate(()=>{if(roomInfo&&!playing)wireSend?.({op:'ready'})})
  };
  if(links){
   $('via').onclick=()=>{viaServer=!viaServer;keepPrefs();lobby(info)};
@@ -2535,7 +2539,7 @@ let draw=null,screenW=0,screenH=0,ratio=1,sensitivity=1,quality=1,yaw=0,pitch=0,
 let message='',messageTime=0,pain=0,hitTime=0,effects=[],feedback=[],shake=0;
 let pressed=new Set(),one={},firing=false,aiming=false,frame=0,lastInput=0,lastKey='',lastLook='',prevTime=0,pool=0,muted=false,audioCtx=null;
 function resize(){
- screenW=innerWidth;screenH=innerHeight;ratio=min(devicePixelRatio||1,2);
+ screenW=innerWidth;screenH=innerHeight;document.documentElement.style.setProperty('--vh',screenH+'px');ratio=min(devicePixelRatio||1,2);
  ui.width=Math.round(screenW*ratio);ui.height=Math.round(screenH*ratio);ctx.setTransform(ratio,0,0,ratio,0,0);
  let sz=min(1.5,ratio,2160/screenH)*quality;view.width=Math.round(screenW*sz);view.height=Math.round(screenH*sz)
 }
@@ -3035,8 +3039,9 @@ function pauseGame(){
  if(!playing||study)return;
  paused=true;resetKeys();
  if(document.pointerLockElement)document.exitPointerLock();
- panel(online?'Матч продолжается':'Пауза',(online&&!direct&&why?'<small>Бой идёт через сервер. '+whyText()+'</small>':'')+btn('cont','Продолжить','main')+btn('pauseHelp','Управление')+settings()+(online?btn('giveup','Сдаться'):(practice&&touch.on?'<div class="pair">'+btn('tReset','Сброс')+btn('tBot',idleBot?'Пустить бота':'Стоп-бот')+btn('tSpar','Блок')+'</div>':'')+btn('return','Выйти в меню','back')));
+ panel(online?'Матч продолжается':'Пауза',(online&&!direct&&why?'<small>Бой идёт через сервер. '+whyText()+'</small>':'')+btn('cont','Продолжить','main')+(touch.barsShown()?btn('bars','Убрать панели браузера'):'')+btn('pauseHelp','Управление')+settings()+(online?btn('giveup','Сдаться'):(practice&&touch.on?'<div class="pair">'+btn('tReset','Сброс')+btn('tBot',idleBot?'Пустить бота':'Стоп-бот')+btn('tSpar','Блок')+'</div>':'')+btn('return','Выйти в меню','back')));
  if(practice&&touch.on)for(const [id,code] of [['tReset','KeyT'],['tBot','KeyN'],['tSpar','KeyG']])$(id).onclick=()=>{resume();document.dispatchEvent(new KeyboardEvent('keydown',{code}))};
+ if($('bars'))$('bars').onclick=()=>touch.gate(resume);
  bindSettings();$('cont').onclick=resume;$('pauseHelp').onclick=help;
  if(online)$('giveup').onclick=()=>{
   panel('Сдаться?', '<p>Победа достанется сопернику.</p>'+btn('cont','Продолжить','main')+btn('confirmLoss','Сдаться и завершить бой'));
@@ -3274,13 +3279,13 @@ function loop(now){
 $('how').onclick=help;$('net').onclick=network;
 for(let n=0;n<4;n++)$('pick'+n).onclick=()=>{choose(n);tone([144,436,663,221][n],141,.19)};
 $('rival').onclick=roster;
-$('training').onclick=()=>{touch.fullscreen();practice=true;audioOn();disconnect();solo()};
-$('bot').onclick=()=>{touch.fullscreen();practice=false;audioOn();disconnect();solo()};
+$('training').onclick=()=>{touch.fullscreen();audioOn();touch.gate(()=>{practice=true;disconnect();solo()})};
+$('bot').onclick=()=>{touch.fullscreen();audioOn();touch.gate(()=>{practice=false;disconnect();solo()})};
 $('audio').onclick=()=>{
  muted=!muted;$('audio').classList.toggle('silent',muted);$('audio').title=muted?'Включить звук':'Выключить звук';
  if(!muted){audioOn();chime()}else hush();keepPrefs()
 };
-$('wide').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{$('wide').title='Нажми F11 для полного экрана'}};
+$('wide').onclick=async()=>{if(touch.barsShown()){touch.gate(()=>{});return}try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{$('wide').title='Нажми F11 для полного экрана'}};
 loadPrefs();choose(0);
 $('exit').onclick=()=>{location.href='../../'};
 setRoom(roomCode());

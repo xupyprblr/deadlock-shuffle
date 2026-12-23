@@ -1,6 +1,7 @@
-import {PI,sin,cos,hypot,abs,min,max,sqrt,clamp,mix,add,sub,mul,dot,cross,unit,up,dist,pos,aimDir,right,sign,TICK,WAVE,TOWER_RANGE,COST,SKILLS,HEROES,stores,categories,tints,goods,owns,wallet,cells,inStore,trade,MILESTONES,readyToBuy,charges,cooldown,upgrade,gain,airTarget,train,bend,span,blocks,scenery,bulletGain,spellGain,reviveDelay,low,solid,cameraFor,trace,spawn,SIDES,FLAG,startGame,wave,protectedBase,allUnits,hiddenFrom,focus,heat,ready,shock,mine,BLOCK,RIPOSTE,CHARGE,blocking,dizzy,falloff,counter,LOCK,BOLT,CELL,ROLL,motionStart,timeStep,room} from '../../js/vibelock-sim.js';
+import {PI,sin,cos,hypot,abs,min,max,sqrt,clamp,mix,add,sub,mul,dot,cross,unit,up,dist,pos,aimDir,right,sign,TICK,WAVE,TOWER_RANGE,COST,SKILLS,HEROES,stores,categories,tints,goods,owns,wallet,cells,inStore,trade,MILESTONES,readyToBuy,charges,cooldown,upgrade,gain,airTarget,train,bend,span,blocks,scenery,bulletGain,spellGain,reviveDelay,low,solid,cameraFor,trace,spawn,SIDES,FLAG,startGame,wave,protectedBase,allUnits,hiddenFrom,focus,heat,ready,shock,mine,BLOCK,RIPOSTE,CHARGE,blocking,dizzy,falloff,counter,LOCK,BOLT,CELL,ROLL,motionStart,blank,timeStep,room,wireJSON} from '../../js/vibelock-sim.js';
 import {AUDIO6} from './voice.js';
 import {API_URL,NS,markDev} from '../../js/env.js';
+import {setupTouch} from './touch.js';
 
 // Vibelock 6.2: отрисовка, управление, звук, меню и сеть. Расчёт боя — js/vibelock-sim.js, сервер комнат — api/vibelock.js.
 markDev();
@@ -1718,6 +1719,14 @@ function magic(g,c,me,effects,time){
 
 const aqua='#66f8ed',red='#ff7258',gold='#ffc451',ivory='#fff0ce',navy='#111b2bef';
 const digits=n=>String(Math.floor(n)).padStart(2,'0');
+// Навыки на телефоне крупнее; кнопки поверх них (touch.js) встают по тем же размерам
+const TOUCH_CAST=1.4;
+let castUnit=0;
+function touchLayout(u){
+ if(u===castUnit)return;
+ castUnit=u;const s=$('touch').style;
+ s.setProperty('--step',107*TOUCH_CAST*u+'px');s.setProperty('--castY',69*TOUCH_CAST*u+'px')
+}
 function hud(g,cam,me,now){
  let v=ctx,h=screenH,w=screenW,f=h/(cam.tan*2),cx=w/2,cy=h/2,u=clamp(min(h/905,w/1540),.42,2.15);
  v.clearRect(0,0,w,h);
@@ -1885,7 +1894,7 @@ function hud(g,cam,me,now){
  gem(X,58,4,gold);
  cut(X-68,66,136,23,'#0b141ee0',5);
  text('ВОЛНА '+g.wave+'   •   '+Math.ceil((WAVE-g.tick%WAVE)/60)+' с',X,77,15,paper);
- const rx=W-100,rz=H-100,scaleMap=2.14;
+ const mobile=touch.on,rx=W-100,rz=mobile?100:H-100,scaleMap=2.14;
  disk(rx,rz,89,'#121820df');disk(rx,rz,86,rim);disk(rx,rz,84,'#171c24');
  for(let s of [-1,1])gem(rx+s*86,rz,4,paper);
  v.save();v.translate(rx,rz);v.scale(sign(me)*scaleMap,-sign(me)*scaleMap);
@@ -1911,13 +1920,14 @@ function hud(g,cam,me,now){
  }
  v.restore();
 
- text(online?'СЕТЬ  '+rtt+' мс':practice?'ТРЕНИРОВКА':'ПРОТИВ БОТА',26,33,15,ivory,'left','Dock',2);
- text('ESC  МЕНЮ     H  СЧЁТ',26,55,14,paper,'left','Dock',3);
- if(practice){
+ text(online?(hosted?'НАПРЯМУЮ  •  БОЙ СЧИТАЕШЬ ТЫ':(direct?'НАПРЯМУЮ  ':'ЧЕРЕЗ СЕРВЕР  ')+rtt+' мс'):practice?'ТРЕНИРОВКА':'ПРОТИВ БОТА',26,33,15,ivory,'left','Dock',2);
+ if(!mobile)text('ESC  МЕНЮ     H  СЧЁТ',26,55,14,paper,'left','Dock',3);
+ if(practice&&!mobile){
   text('T  СБРОС     N  '+(idleBot?'ЗАПУСТИТЬ БОТА':'СТОП-БОТ')+'     G  БЛОК',26,79,14,gold,'left','Dock',3)
  }
  if(!player.dead){
   let a=trace(g,player,yaw,pitch,.075,player.type===3?(owns(player,10)?21:17):player.type?34:(player.powerTime>0?64:32)+player.level*.48,zoom);
+  onTarget=!!a.hit&&!a.hit.tower;
   let ret=a.hit?(a.hit.tower&&protectedBase(g,a.hit)?gold:awayColor):'#ffffff';
   for(let i=0;i<4;i++){
    let x=cos(PI*.5*i),y=sin(PI*.5*i),r=6+player.fire*30;
@@ -1945,7 +1955,7 @@ function hud(g,cam,me,now){
    text('ЧЕРЕПА  '+count+'     ДЕСЯТИНА  '+(player.creditEnd>g.tick?player.credit:0),W-200,H-73,14,mint,'right','Dock',3)
   }
   const sentry=g.b[1-me];
-  if(sentry.lock?.who===me||sentry.bolt?.who===me)warnings.push('СТРАЖ ЦЕЛИТСЯ   /   SHIFT');
+  if(sentry.lock?.who===me||sentry.bolt?.who===me)warnings.push('СТРАЖ ЦЕЛИТСЯ   /   '+(mobile?'РЫВОК':'SHIFT'));
   else if(dist(player,sentry)<TOWER_RANGE&&protectedBase(g,sentry))warnings.push('ТЫ В ЗОНЕ ОГНЯ БАШНИ');
   if(player.coat>0)warnings.push('СМОЛА');
   if(player.burn>0)warnings.push('ГОРЕНИЕ');
@@ -1958,6 +1968,7 @@ function hud(g,cam,me,now){
  const y=H-96,ghost=mint,owned=player.souls,rank=player.level,next=MILESTONES[rank],last=rank?MILESTONES[rank-1]:800;
  const health=player.hp/player.max;
  const hpTone=health<.27?'#ff785f':mint;
+ v.save();if(mobile)v.translate(0,206-H); // на телефоне внизу слева джойстик, поэтому карточка героя вверху
  poly('#111a20f2',26,H-99,355,H-99,327,H-27,39,H-27);
  ln(55,H-99,355,H-99,rim,1.33);
  cut(99,H-139,202,36,'#13271fef',8);
@@ -1976,10 +1987,11 @@ function hud(g,cam,me,now){
  medal(player,70,H-76,49);
  disk(74,H-32,17,ink);disk(74,H-32,14,rim);disk(74,H-32,12,ink);text(rank,74,H-33,16,paper);
  const here=inStore(player);
- cut(23,H-139,73,28,here?'#eed39c':'#13232a',4);
- text('B  ЛАВКА',59,H-125,14,here?ink:gold);
+ if(!mobile){cut(23,H-139,73,28,here?'#eed39c':'#13232a',4);text('B  ЛАВКА',59,H-125,14,here?ink:gold)}
+ else touch.hint(player.keys>0||player.ap>0,here);
  if(here)text('ЛАВКА РЯДОМ    •    '+(player.bag||[]).length+'/8',190,H-153,15,gold,'center','Dock',3);
  text('КРИПЫ  '+player.cs+'        СЧЁТ  '+player.kills+' / '+player.deaths,122,H-33,14,paper,'left');
+ v.restore();
  if(!player.dead){
   let ammoX=X+70,ammoY=Y+7;
   text(player.slide?'∞':player.ammo,ammoX,ammoY,player.slide?29:22,player.slide?aqua:player.ammo<7?red:ivory,'center','Dock',3);
@@ -2033,6 +2045,7 @@ function hud(g,cam,me,now){
    if(n===3){circle(0,0,7);for(let i=0;i<8;i++){let dx=cos(i*PI/4),dy=sin(i*PI/4);path(dx*10,dy*10,dx*17,dy*17)}}
   }
  };
+ v.save();if(mobile){v.translate(X,H);v.scale(TOUCH_CAST,TOUCH_CAST);v.translate(-X,-H);touchLayout(u)}
  poly('#16191edd',X-236,H-71,X-199,H-91,X+199,H-91,X+236,H-71,X+203,H-15,X-203,H-15);
  ln(X-207,H-16,X+207,H-16,rim,1.5);
  for(let s of [-1,1]){
@@ -2054,10 +2067,11 @@ function hud(g,cam,me,now){
   let name=stats.skills[j].toUpperCase();
   if(j===3&&r<0)name='3 800 ДУШ';
   if(player.type&&j===2&&r>=0)name+='';
-  text(name,px,py+43,13.4,r<0&&!can?'#ada9a3':ivory)
+  if(!mobile||j===3&&r<0)text(name,px,py+43,13.4,r<0&&!can?'#ada9a3':ivory)
  }
  let tip=player.keys?'ВЫБОР НАВЫКА   •   1–3':player.ap?'НАВЫКИ   •   '+player.ap+' ОУ':'НАВЫКИ';
- cut(X-120,H-143,240,26,'#151921ec');text('TAB    '+tip,X,H-130,15,player.keys||player.ap?gold:ivory);
+ if(!mobile||player.keys){cut(X-120,H-143,240,26,'#151921ec');text((mobile?'':'TAB    ')+tip,X,H-130,15,player.keys||player.ap?gold:ivory)}
+ v.restore();
  const isGuard=blocking(player,g.tick),stagger=dizzy(player,g.tick),ss=player.swing;
  let recharge=max(0,(player.guardNext-g.tick)/60),waitHit=max(0,(player.strikeNext-g.tick)/60);
  let stamina=ss?.phase==='wind'?clamp((g.tick-ss.start)/CHARGE,0,1):ss?.phase==='fly'?1:0;
@@ -2073,12 +2087,14 @@ function hud(g,cam,me,now){
    text(ready?guardLetter()+'    /    ПАРИРУЙ':'БОТ ГОТОВИТ УДАР',X,Y-106,18,ready?aqua:gold,'center','Dock',4)
   }
  }
+ v.save();if(mobile)v.translate(0,285-H);
  if(recharge>0&&!isGuard){
   cut(W-338,H-55,132,27,'#0e1926dc',5);
   text(guardLetter()+'    БЛОК     '+recharge.toFixed(1),W-272,H-42,15,ivory);
   rect(W-333,H-31,122*(1-recharge/5),2,aqua)
  }
- if(!player.type&&player.ranks[1]>=0)text('МИНА  +'+(100*player.bonus).toFixed(1)+'%   /   СКМ НА СЕБЯ',W-200,H-73,14,gold,'right','Dock',3);
+ if(!player.type&&player.ranks[1]>=0)text('МИНА  +'+(100*player.bonus).toFixed(1)+'%'+(mobile?'':'   /   СКМ НА СЕБЯ'),W-200,H-73,14,gold,'right','Dock',3);
+ v.restore();
  if(player.type===1&&player.ranks[2]>=0&&enemy.heat>0&&!enemy.burn)ring(X,Y,23,enemy.heat,'#ffb343',3);
  if(player.fuse>0||player.beam||player.run>0){
   let s=player.fuse>0?'ВСПЫШКА  '+player.fuse.toFixed(1):player.run>0?'ФОРСАЖ  '+player.run.toFixed(1):player.beam.live?'ЛУЧ  '+player.beam.d.toFixed(1):'ЗАРЯДКА ЛУЧА';
@@ -2116,7 +2132,7 @@ function hud(g,cam,me,now){
  }else if(messageTime>0){
   v.globalAlpha=min(1,messageTime*2);text(message,X,115,21,ivory,'center','Dock',4);v.globalAlpha=1
  }
- if(online&&playing&&!locked&&!fallback&&!paused&&!networkHold){
+ if(online&&playing&&!mobile&&!locked&&!fallback&&!paused&&!networkHold){
   cut(X-201,Y+106,402,48,navy);
   text('НАЖМИ НА ЭКРАН ДЛЯ УПРАВЛЕНИЯ',X,Y+129,20,gold)
  }
@@ -2137,6 +2153,11 @@ function hud(g,cam,me,now){
  v.restore();
 }
 
+// Два вида связи. Через сервер: бой считает api/vibelock.js. Напрямую (WebRTC): сервер только знакомит игроков,
+// бой считает вкладка ведущего (hosted), лимит Cloudflare почти не тратится. Не вышло напрямую — играем через сервер.
+//   signal — соединение с сервером комнат, transport — прямое соединение, line — попытка его установить,
+//   quiet — бой на паузе, а сервер нужен только чтобы снова найти друг друга
+let signal=null,line=null,hosted=null,direct=false,quiet=false,slot=0,lastRoom=null,rejoinTimer=0,lineWatch=0,viaServer=false;
 let wireSend=null,transport=null,pingTimer=0,netTicket=0,rtt=0,roomInfo=null,latest=null;
 let networkHold=false,reconnectTimer=0,netRound=0,returning=false,finalScreen=false,peerGone=false;
 // Комната — код в адресе страницы: ?room=… Открыл ссылку друга и попал к нему.
@@ -2167,6 +2188,9 @@ function disconnect(){
  netTicket++;
  clearInterval(pingTimer);clearTimeout(reconnectTimer);
  wireSend=null;latest=null;roomInfo=null;rtt=0;returning=false;netRound=0;held(false);
+ clearTimeout(rejoinTimer);clearInterval(lineWatch);
+ dropLine();stopHosted();closeSignal();
+ direct=quiet=false;lastRoom=null;
  if(transport)transport.close();
  transport=null;
 }
@@ -2183,20 +2207,23 @@ function lobby(info){
  roomInfo=info;choose(n);
  let here=info.ready[me],there=info.ready[1-me],both=info.present[1-me],rivalHere=info.inside?.[1-me]!==false;
  const playerCard=(side,k,ready,present)=>'<div class="fighter" style="--hue:'+FLAG[side]+'"><div class="miniFace face'+k+'"></div><div><small>'+SIDES[side]+'</small><h3>'+(present?HEROES[k].name:'Свободно')+'</h3><span>'+(present?(ready?'Готов':side===me?'Ты':rivalHere?'Выбирает героя':'Смотрит итоги'):'Ждём друга')+'</span></div></div>';
- const links=!both?'<div class="copyRow"><input id="roomlink" readonly aria-label="Ссылка на комнату">'+btn('copyroom','Копировать')+'</div><small>Отправь ссылку другу. Он откроет её в браузере и попадёт в эту комнату.</small>':'';
+ const links=!both?'<div class="copyRow"><input id="roomlink" readonly aria-label="Ссылка на комнату">'+btn('copyroom','Копировать')+'</div><small>Отправь ссылку другу. Он откроет её в браузере и попадёт в эту комнату.</small>'+btn('via','Связь: '+(viaServer?'через сервер':'напрямую'))+'<small>Напрямую задержка меньше, но соперник может узнать твой IP. Через сервер IP не виден.</small>':'';
+ const linking=line?.state==='try';
  $('dialog').classList.add('foyer');
- panel(info.round?'Реванш':'Сетевая дуэль','<div class="fighters">'+playerCard(me,n,here,true)+playerCard(1-me,enemy,there,both)+'</div><div class="squad">'+HEROES.map((h,k)=>'<button id="peer'+k+'" class="portrait face'+k+'" aria-pressed="'+(k===n)+'" type="button"><span>'+h.name+'</span></button>').join('')+'</div>'+links+'<small id="netstate">'+(here?'Ждём соперника. Смена героя отменит готовность.':both?'Выбери героя и подтверди готовность.':'Комната открыта. Ждём друга.')+'</small><div class="pair">'+btn('out','Выйти из комнаты')+btn('accept',here?'Отменить готовность':'Готов к бою','main')+'</div>');
+ panel(info.round?'Реванш':'Сетевая дуэль','<div class="fighters">'+playerCard(me,n,here,true)+playerCard(1-me,enemy,there,both)+'</div><div class="squad">'+HEROES.map((h,k)=>'<button id="peer'+k+'" class="portrait face'+k+'" aria-pressed="'+(k===n)+'" type="button"><span>'+h.name+'</span></button>').join('')+'</div>'+links+'<small id="netstate">'+(here?'Ждём соперника. Смена героя отменит готовность.':linking?'Проверяем прямое соединение…':both?'Выбери героя и подтверди готовность. '+(direct?'Игра напрямую'+(hosted?': бой считает твой компьютер, не закрывай вкладку.':'.'):'Игра через сервер.'):'Комната открыта. Ждём друга.')+'</small><div class="pair">'+btn('out','Выйти из комнаты')+btn('accept',here?'Отменить готовность':'Готов к бою','main')+'</div>');
  for(let k=0;k<4;k++)$('peer'+k).onclick=()=>{
   if(k===n)return;
   if(here)wireSend?.({op:'cancel'});
   wireSend?.({op:'pick',type:k})
  };
  $('out').onclick=home;
+ $('accept').disabled=linking;
  $('accept').onclick=()=>{
-  if(!here){if(!ensureGame())return;audioOn()}
+  if(!here){if(!ensureGame())return;touch.fullscreen();audioOn()}
   wireSend?.({op:here?'cancel':'ready'})
  };
  if(links){
+  $('via').onclick=()=>{viaServer=!viaServer;keepPrefs();lobby(info)};
   const box=$('roomlink');box.value=location.href;box.onfocus=()=>box.select();
   $('copyroom').onclick=async()=>{
    try{await navigator.clipboard.writeText(box.value);note('Ссылка скопирована')}
@@ -2248,9 +2275,17 @@ function pingLoop(){
  clearInterval(pingTimer);
  pingTimer=setInterval(()=>{if(wireSend)wireSend({op:'ping',ts:performance.now()})},1800)
 }
+let onTarget=false;
+const touch=setupTouch({
+ look:(dx,dy)=>{if(playing&&!paused){const k=onTarget?.6:1;rotate(dx*k,dy*k)}}, // на цели прицел чуть «прилипает»: пальцем точно вести труднее
+ fire:on=>{if(!playing||paused)return;firing=on;if(on){one.tap=true;audioOn()}},
+ aim:()=>aiming=!aiming,
+ swapped:()=>leftGuard
+});
 const hex=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),v=>v.toString(16).padStart(2,'0')).join('');
 const NO_LINK='Нет связи с сервером комнат. Проверь интернет. Если он работает, помешать мог провайдер: попробуй с VPN.';
 const CHOKED='Данные от сервера не доходят. Похоже, провайдер режет соединение: попробуй с VPN или из другой сети.';
+function closeSignal(){const s=signal;signal=null;s?.ws.close()}
 function connectRoom(code){
  let ticket=netTicket,cutoff=0,stalls=0;
  const name=NS+'vibelock:'+code;
@@ -2261,17 +2296,24 @@ function connectRoom(code){
   try{sessionStorage.setItem(name,sid)}catch{}
  }
  inRoom=true;
- panel('Сетевая дуэль','<p id="netstate">Подключаемся к комнате…</p>'+btn('out','Отмена','back'));$('out').onclick=home;
+ if(!quiet){panel('Сетевая дуэль','<p id="netstate">Подключаемся к комнате…</p>'+btn('out','Отмена','back'));$('out').onclick=home}
  function join(){
   if(ticket!==netTicket)return;
   const ws=new WebSocket(API_URL.replace(/^http/,'ws')+'/vibelock/'+code),opened=performance.now();
   let heard=opened,got=0,watch=0,over=false;
-  transport=ws;
+  const mine=()=>ticket===netTicket&&signal?.ws===ws;
+  const post=m=>{
+   if(ws.readyState!==1||m.op==='input'&&ws.bufferedAmount>=48000)return;
+   ws.send(JSON.stringify(m.op==='ping'?{...m,got}:m)) // got — сколько сообщений дошло, по нему сервер видит затор
+  };
+  signal={ws,post};
   const lost=()=>{
    if(over)return;
    over=true;clearInterval(watch);
-   if(ticket!==netTicket||ws!==transport)return;
-   ws.close();wireSend=null;
+   if(!mine())return;
+   signal=null;ws.close();
+   if(quiet){dropLine();lastRoom=null;reconnectTimer=setTimeout(join,900);return} // сроки ожидания — в directLost
+   wireSend=null;
    if(finalScreen){linkLost();return}
    if(stalls>=3){failed(CHOKED);return}
    if(!playing){failed(NO_LINK);return}
@@ -2283,29 +2325,163 @@ function connectRoom(code){
   // соединение может «висеть» открытым, хотя данные уже не идут
   watch=setInterval(()=>{
    const now=performance.now();
-   if(!playing||document.hidden){heard=now;return} // в свёрнутой вкладке таймеры спят, это не обрыв
+   if(!playing||quiet||document.hidden){heard=now;return} // в свёрнутой вкладке таймеры спят, это не обрыв
    if(now-opened>30000)stalls=0;
    if(now-heard>6000){stalls++;lost()}
   },1000);
   ws.onopen=()=>{
-   if(ticket!==netTicket){ws.close();return}
-   wireSend=m=>{
-    if(ws.readyState!==1||m.op==='input'&&ws.bufferedAmount>=48000)return;
-    ws.send(JSON.stringify(m.op==='ping'?{...m,got}:m)) // got — сколько сообщений дошло, по нему сервер видит затор
-   };
-   wireSend({op:'join',version:6,session:sid,type:chosen});pingLoop()
+   if(!mine()){ws.close();return}
+   if(!quiet){wireSend=post;pingLoop()}
+   post({op:'join',version:6,session:sid,type:chosen})
   };
   ws.onmessage=e=>{
-   if(ticket!==netTicket||ws!==transport)return;
+   if(!mine())return;
    heard=performance.now();got++;
    const m=JSON.parse(e.data);
    if(m.op==='id')cutoff=0;
-   fromNetwork(m)
+   fromServer(m)
   };
   ws.onerror=()=>{};
   ws.onclose=lost
  }
  join()
+}
+function fromServer(m){
+ if(m.op==='rtc'){lineMessage(m.d).catch(()=>lineFail(line));return}
+ if(m.op==='id'){slot=m.t;if(!quiet)me=slot;return}
+ if(m.op==='room'){
+  lastRoom=m;
+  const both=!!m.present[1-slot];
+  if(!both&&line?.synced)return; // соперник уже перешёл на прямую связь и вышел с сервера, ждём его ответа там
+  if(!both)dropLine();else if(!line)openLine()
+ }
+ if(quiet){if(m.op==='reject'&&!hosted)failed('Место в комнате заняли. Бой сброшен.');return}
+ fromNetwork(m)
+}
+
+// ---------- прямое соединение ----------
+const LINE_WAIT=7000,HOLD=30000;
+const relay=d=>signal?.post({op:'rtc',d});
+const canDirect=()=>!viaServer&&!!window.RTCPeerConnection;
+function openLine(){
+ const l=line={state:'try',pc:null,ch:null,host:false,hi:false,synced:false,queue:[]};
+ l.timer=setTimeout(()=>lineFail(l),LINE_WAIT);
+ relay({k:'hi',hosting:!!hosted?.r.active(),can:canDirect()})
+}
+function dropLine(){
+ const l=line;if(!l)return;
+ line=null;l.state='off';clearTimeout(l.timer);l.pc?.close()
+}
+function lineFail(l,tell=true){
+ if(!l||l!==line||l.state!=='try')return;
+ l.state='off';clearTimeout(l.timer);l.pc?.close();
+ if(tell)relay({k:'no'});
+ if(!lastRoom?.present[1-slot])line=null; // соперника уже нет, со следующим попробуем снова
+ if(quiet){if(!hosted)backToLobby('Прямая связь не восстановилась, бой сброшен.')}
+ else if(!playing&&lastRoom)lobby(lastRoom)
+}
+async function lineMessage(d){
+ const l=line;
+ if(!l||l.state!=='try'||!d||typeof d!=='object')return;
+ if(d.k==='no'){lineFail(l,false);return}
+ if(d.k==='hi'){
+  if(l.hi)return;
+  l.hi=true;
+  if(!d.can||!canDirect()){lineFail(l,false);return}
+  const mine=!!hosted?.r.active();
+  l.host=mine||!d.hosting&&slot===0;
+  if(quiet&&!mine&&!d.hosting)backToLobby('Соперник перезагрузил страницу, бой сброшен. Начните заново.');
+  const pc=l.pc=new RTCPeerConnection({iceServers:[{urls:['stun:stun.cloudflare.com:3478','stun:stun.l.google.com:19302']}]});
+  pc.onicecandidate=e=>{if(e.candidate&&l===line)relay({k:'ice',c:e.candidate.toJSON()})};
+  pc.onconnectionstatechange=()=>{if(pc.connectionState!=='failed')return;if(l===line)lineFail(l);else directLost(pc)};
+  if(l.host){
+   l.ch=pc.createDataChannel('vibelock');
+   l.ch.onmessage=e=>{const m=JSON.parse(e.data);if(m.op==='sync')goDirect(l,m)};
+   await pc.setLocalDescription();
+   relay({k:'sdp',s:pc.localDescription.toJSON()})
+  }else pc.ondatachannel=e=>{
+   const ch=l.ch=e.channel;
+   ch.onmessage=e=>goDirect(l,JSON.parse(e.data));
+   const hello=()=>{if(l===line&&!l.synced){l.synced=true;ch.send(JSON.stringify({op:'sync',type:chosen}))}};
+   ch.onopen=hello;if(ch.readyState==='open')hello()
+  };
+  return
+ }
+ if(!l.pc)return;
+ if(d.k==='ice'){if(l.pc.remoteDescription)await l.pc.addIceCandidate(d.c).catch(()=>{});else l.queue.push(d.c);return}
+ if(d.k!=='sdp')return;
+ await l.pc.setRemoteDescription(d.s);
+ for(const c of l.queue.splice(0))await l.pc.addIceCandidate(c).catch(()=>{});
+ if(!l.host){await l.pc.setLocalDescription();relay({k:'sdp',s:l.pc.localDescription.toJSON()})}
+}
+// Канал открыт у обоих: сервер больше не нужен, комната на нём освобождается
+function goDirect(l,first){
+ if(l!==line||l.state!=='try')return;
+ const {pc,ch}=l,ticket=netTicket;
+ line=null;clearTimeout(l.timer);clearTimeout(rejoinTimer);clearTimeout(reconnectTimer);
+ signal?.post({op:'leave'});closeSignal();
+ transport=pc;direct=true;quiet=false;
+ let heard=performance.now();
+ const push=m=>{if(ch.readyState==='open'&&(ch.bufferedAmount<240000||m.op!=='state'||m.g.win!==-1))ch.send(wireJSON(m))};
+ ch.onclose=()=>directLost(pc);
+ clearInterval(lineWatch);
+ lineWatch=setInterval(()=>{
+  const now=performance.now();
+  if(!playing||document.hidden)heard=now;else if(now-heard>6000)directLost(pc)
+ },1000);
+ if(l.host){
+  me=0;
+  const resumed=!!hosted;
+  if(!hosted){
+   const r=room(chosen,(t,m)=>{if(t)hosted?.push(m);else fromNetwork(structuredClone(m))},HEROES[first.type]?first.type:0);
+   hosted={r,push,timer:0,clock:startClock(r.step)};
+   wireSend=m=>r.receive(0,m)
+  }
+  const {r}=hosted;
+  hosted.push=push;clearTimeout(hosted.timer);
+  ch.onmessage=e=>{
+   if(ticket!==netTicket||e.data.length>2048)return;
+   heard=performance.now();r.receive(1,JSON.parse(e.data))
+  };
+  push({op:'id',t:1});
+  if(resumed)r.status(1,true);else r.hello()
+ }else{
+  me=1;wireSend=push;
+  ch.onmessage=e=>{if(ticket===netTicket){heard=performance.now();fromNetwork(JSON.parse(e.data))}};
+  fromNetwork(first)
+ }
+ pingLoop()
+}
+function startClock(step){
+ const w=new Worker(new URL('clock.js',import.meta.url));
+ let prev=performance.now(),pool=0;
+ w.onmessage=()=>{
+  const now=performance.now();pool+=min(.3,(now-prev)/1000);prev=now;
+  while(pool>=TICK){step();pool-=TICK}
+ };
+ return w
+}
+function stopHosted(){if(hosted){clearTimeout(hosted.timer);hosted.clock.terminate();hosted=null}}
+// Прямая связь пропала. Идущий бой ведущий держит 30 секунд, оба ищут друг друга через сервер.
+function directLost(pc){
+ if(pc!==transport)return;
+ transport=null;direct=false;clearInterval(lineWatch);pc.close();
+ if(finalScreen){linkLost();return}
+ if(hosted?.r.active()){
+  const {r}=hosted;
+  quiet=true;hosted.push=()=>{};r.status(1,false);
+  hosted.timer=setTimeout(()=>{r.award(0,'timeout');linkLost()},HOLD)
+ }else if(playing&&!hosted){
+  quiet=true;wireSend=null;held(true,'Связь потеряна. Возвращаемся в матч…');
+  rejoinTimer=setTimeout(()=>backToLobby('Соперник не вернулся, бой сброшен.'),HOLD+1000)
+ }else disconnect();
+ connectRoom(roomCode())
+}
+function backToLobby(text){
+ clearTimeout(rejoinTimer);quiet=false;
+ if(!signal||!lastRoom){failed(text);return}
+ held(false);resetView();me=slot;wireSend=signal.post;pingLoop();
+ lobby(lastRoom);note(text)
 }
 function network(){
  disconnect();
@@ -2319,7 +2495,7 @@ const btn=(id,label,style='secondary')=>'<button id="'+id+'" class="'+style+'">'
 let chosen=0,me=0,game=null,online=false,playing=false,paused=false,locked=false,fallback=false;
 let draw=null,screenW=0,screenH=0,ratio=1,sensitivity=1,quality=1,yaw=0,pitch=0,zoom=0,count=0;
 let message='',messageTime=0,pain=0,hitTime=0,effects=[],feedback=[],shake=0;
-let pressed=new Set(),one={},firing=false,aiming=false,frame=0,lastInput=0,lastKey='',prevTime=0,pool=0,muted=false,audioCtx=null;
+let pressed=new Set(),one={},firing=false,aiming=false,frame=0,lastInput=0,lastKey='',lastLook='',prevTime=0,pool=0,muted=false,audioCtx=null;
 function resize(){
  screenW=innerWidth;screenH=innerHeight;ratio=min(devicePixelRatio||1,2);
  ui.width=Math.round(screenW*ratio);ui.height=Math.round(screenH*ratio);ctx.setTransform(ratio,0,0,ratio,0,0);
@@ -2408,7 +2584,7 @@ function finaleSound(win){
 }
 const PREFS=NS+'ds:vibelock';
 function keepPrefs(){
- try{localStorage.setItem(PREFS,JSON.stringify({voiceMode,voiceVolume,sensitivity,muted,leftGuard}))}catch{}
+ try{localStorage.setItem(PREFS,JSON.stringify({voiceMode,voiceVolume,sensitivity,muted,leftGuard,viaServer}))}catch{}
 }
 function loadPrefs(){
  try{
@@ -2416,7 +2592,7 @@ function loadPrefs(){
   if(['off','auto','radio'].includes(c.voiceMode))voiceMode=c.voiceMode;
   if(Number.isFinite(c.voiceVolume))voiceVolume=clamp(c.voiceVolume,0,1);
   if(Number.isFinite(c.sensitivity))sensitivity=clamp(c.sensitivity,.2,2.6);
-  muted=!!c.muted;leftGuard=!!c.leftGuard;
+  muted=!!c.muted;leftGuard=!!c.leftGuard;viaServer=!!c.viaServer;
   $('audio').classList.toggle('silent',muted);$('audio').title=muted?'Включить звук':'Выключить звук'
  }catch{}
 }
@@ -2665,11 +2841,11 @@ function processFx(events){
 function panel(title,content){
  $('dialog').innerHTML='<h2>'+title+'</h2>'+content;$('overlay').hidden=false
 }
-function hidePanel(){leaveBoard();$('overlay').hidden=true;$('dialog').innerHTML=''}
+function hidePanel(){leaveBoard();$('overlay').hidden=true;$('dialog').innerHTML='';$('dialog').scrollTop=0}
 let leftGuard=false;
 const guardLetter=()=>leftGuard?'Ф':'F';
 function settings(){
- return '<label class="set">Парирование<select id="guardKey" style="color:#ffdc95;background:#16212a;padding:5px;border:1px solid #6b6251"><option value="F">F · движение влево на A</option><option value="A" '+(leftGuard?'selected':'')+'>Ф (A) · влево на F</option></select></label><label class="set">Чувствительность мыши<input id="sense" type="range" min="0.2" max="2.6" step="0.1" value="'+sensitivity+'"></label><label class="set">Диктор<select id="voices6"><option value="auto">Русский · авто</option><option value="radio">Радио · EN</option><option value="off">Выключен</option></select></label><label class="set">Громкость диктора<input id="vol6" type="range" min="0" max="1" step=".05" value="'+voiceVolume+'"></label><small>Без русского голоса в браузере включится английская радиозапись.</small>'+btn('checkVoice','Проверить голос')
+ return '<label class="set">Парирование<select id="guardKey" style="color:#ffdc95;background:#16212a;padding:5px;border:1px solid #6b6251"><option value="F">F · движение влево на A</option><option value="A" '+(leftGuard?'selected':'')+'>Ф (A) · влево на F</option></select></label><label class="set">Чувствительность обзора<input id="sense" type="range" min="0.2" max="2.6" step="0.1" value="'+sensitivity+'"></label><label class="set">Диктор<select id="voices6"><option value="auto">Русский · авто</option><option value="radio">Радио · EN</option><option value="off">Выключен</option></select></label><label class="set">Громкость диктора<input id="vol6" type="range" min="0" max="1" step=".05" value="'+voiceVolume+'"></label><small>Без русского голоса в браузере включится английская радиозапись.</small>'+btn('checkVoice','Проверить голос')
 }
 function bindSettings(){
  $('guardKey').onchange=e=>{leftGuard=e.target.value==='A';resetKeys();keepPrefs()};
@@ -2706,7 +2882,7 @@ function drawBoard(){
   let r=a.ranks[n],can=readyToBuy(a,n),caption=r===3?'Максимум':r===-1?n===3?'3 800 душ':can?'Открыть':(a.souls<1100?'1 100':'2 000')+' душ':'Улучшить  /  '+COST[r]+' ОУ';
   return '<article class="card'+(can?' can':'')+'"><h3><span>'+(n+1)+'</span>'+name+'</h3><div class="info">'+desc+'</div><div class="tiers">'+levels.map((x,j)=>'<div class="'+(r>j?'done':r===j?'next':'')+'"><i>'+(r>j?'✓':COST[j])+'</i><span>'+x+'</span></div>').join('')+'</div><button id="buy'+n+'" class="'+(can?'main':'secondary')+'" '+(can?'':'disabled')+'>'+caption+'</button></article>'
  }).join('');
- const hint=a.keys?'Выбери обычный навык  •  доступно '+a.keys:'Зажми Z и нажми 1–4 для быстрой прокачки';
+ const hint=a.keys?'Выбери обычный навык  •  доступно '+a.keys:''+(touch.on?'Нажми на карточку, чтобы улучшить':'Зажми Z и нажми 1–4 для быстрой прокачки');
  panel(HEROES[a.type].name+'   /   Навыки','<div class="income"><b>Добыто '+a.souls+' душ</b><span>Уровень '+a.level+'</span><b>'+a.ap+' ОУ</b><small>'+(MILESTONES[a.level]?'Следующий уровень через '+(MILESTONES[a.level]-a.souls)+' душ':'Все уровни получены')+'</small></div><div style="font-size:.89em;color:#e4c990">Здоровье '+a.max+'　•　Пули +'+(100*bulletGain(a)).toFixed(1)+'%　•　Магия +'+(100*spellGain(a)).toFixed(1)+'%　•　Возрождение '+reviveDelay(a).toFixed(2)+' с</div><div class="hand">'+cards+'</div><div class="row"><small>'+(skillMsg||hint)+'<br>'+(online?'Матч продолжается':'Бой на паузе')+'   ·   ОУ — очки улучшений</small>'+btn('resumeBoard','Tab   /   В бой','main')+'</div>');
  for(let n=0;n<4;n++)$('buy'+n).onclick=()=>buySkill(n);
  $('resumeBoard').onclick=resume
@@ -2715,7 +2891,7 @@ function leaveBoard(){
  study=false;shopping=false;$('dialog').classList.remove('study','market','foyer','results6')
 }
 function help(){
- panel('Управление','<div class="keys">'+[['← → / 1–4','Выбор героя в меню'],[leftGuard?'WFSD':'WASD','Движение'],['Пробел','Прыжок'],['ЛКМ','Огонь'],['ПКМ','Прицел'],['Shift','Перекат / рывок в воздухе'],['C','Присесть / скользить'],['Shift + C','Подкат после переката'],['R','Перезарядка'],['1–4','Навыки'],['Tab','Прокачка'],['B','Лавка'],['H','Счёт и сборки'],['Q','Быстрый удар'],['Удерживай Q','Удар с подскоком'],[guardLetter(),'Парирование'],['Z + 1–4','Улучшить']].map(([k,s])=>'<div><kbd>'+k+'</kbd> '+s+'</div>').join('')+'</div>'+
+ panel('Управление',(touch.on?'<p><b>Телефон.</b> Палец слева ведёт героя, справа поворачивает камеру. С кнопки огня и с навыков можно сразу вести прицел. Удар: нажми для быстрого, удержи для тяжёлого. Вверху справа меню, прокачка, лавка и счёт (удерживай).</p>':'')+'<div class="keys"'+(touch.on?' hidden':'')+'>'+[['← → / 1–4','Выбор героя в меню'],[leftGuard?'WFSD':'WASD','Движение'],['Пробел','Прыжок'],['ЛКМ','Огонь'],['ПКМ','Прицел'],['Shift','Перекат / рывок в воздухе'],['C','Присесть / скользить'],['Shift + C','Подкат после переката'],['R','Перезарядка'],['1–4','Навыки'],['Tab','Прокачка'],['B','Лавка'],['H','Счёт и сборки'],['Q','Быстрый удар'],['Удерживай Q','Удар с подскоком'],[guardLetter(),'Парирование'],['Z + 1–4','Улучшить']].map(([k,s])=>'<div><kbd>'+k+'</kbd> '+s+'</div>').join('')+'</div>'+
  '<p><b>Лавка.</b> Нажми B. Покупки и продажа доступны в светящемся круге сбоку от своего стража. На мини-карте лавки отмечены золотом. Уровень считается по всем добытым душам. В тренировке N останавливает бота, T восстанавливает силы.</p><p><b>Движение.</b> Беги вперёд без стрельбы, чтобы разогнаться. На скорости или в конце переката зажми C. Во время подката патроны не расходуются. Когда деления под прицелом станут голубыми, нажми пробел для прыжка из переката.</p>'+
  '<p><b>Выносливость.</b> Одно деление за 4,5 с. Перекат, рывок в воздухе, второй прыжок и прыжок из переката расходуют по одному. В воздухе у стены нажми пробел. Первый отскок бесплатный, следующие стоят по половине деления. Shift с зажатой C в воздухе ускоряет падение за полделения. Чтобы подтянуться, прыгни и двигайся к краю препятствия.</p>'+
  '<p><b>Ближний бой.</b> Выпад срабатывает после 0,33 с удержания Q. Блок на 0,5 с отражает удар рукой и апперкот. Атакующий оглушён 2 с. После промаха блок восстанавливается 5 с. В тренировке нажми G, чтобы отработать парирование.</p>'+
@@ -2743,7 +2919,7 @@ function paintMarket(){
  const reason=!near?(a.hp<=0?'Дождись возрождения':'Подойди к своей лавке  ·  '+Math.ceil(dist(a,stores[me]))+' м'):sell?'Продать за '+priceTag(refund):bag.length>=8?'Освободи ячейку':money<item.price?'Не хватает '+priceTag(item.price-money):'Купить за '+priceTag(item.price);
  shopVersion=versionOf(a);
  const chip=id=>'<span class="stamp" style="--metal:'+tints[goods[id].cat]+'">'+ico(id)+'</span>';
- let html='<div class="storeHead"><div><span class="kicker">ДОК 07　/　СНАБЖЕНИЕ</span><h2>Портовая лавка</h2></div><div class="purse">'+priceTag(money)+' <small>душ</small></div>'+btn('toBattle','B  /  В бой')+'</div>';
+ let html='<div class="storeHead"><div><span class="kicker">ДОК 07　/　СНАБЖЕНИЕ</span><h2>Портовая лавка</h2></div><div class="purse">'+priceTag(money)+' <small>душ</small></div>'+btn('toBattle',touch.on?'В бой':'B  /  В бой')+'</div>';
  html+='<div class="tabs">'+categories.map((s,i)=>'<button id="shelf'+i+'" aria-pressed="'+(shelf===i)+'" style="--metal:'+tints[i]+'">'+s+'</button>').join('')+'</div>';
  html+='<div class="merch"><div class="wares">'+goods.filter(it=>it.cat===shelf).map(({id,name,price})=>
  '<button id="ware'+id+'" style="--metal:'+tints[shelf]+'" aria-pressed="'+(picked===id)+'">'+chip(id)+'<span>'+name+'<small class="'+(owns(a,id)?'bought':money<price?'dear':'')+'">'+(owns(a,id)?'✓ В сумке':priceTag(price)+' душ')+'</small></span></button>').join('')+'</div>';
@@ -2805,7 +2981,7 @@ function roster(){
  for(let k=0;k<4;k++)$('vs'+k).onclick=()=>pickOther(k);
  $('autoVs').onclick=()=>pickOther(-1);$('backPick').onclick=hidePanel
 }
-function resetKeys(){pressed.clear();one={};firing=false;aiming=false}
+function resetKeys(){touch.reset();pressed.clear();one={};firing=false;aiming=false}
 function resetView(){
  hush();finalScreen=false;
  playing=false;paused=false;online=false;resetKeys();cancelAnimationFrame(frame);
@@ -2821,7 +2997,8 @@ function pauseGame(){
  if(!playing||study)return;
  paused=true;resetKeys();
  if(document.pointerLockElement)document.exitPointerLock();
- panel(online?'Матч продолжается':'Пауза',btn('cont','Продолжить','main')+btn('pauseHelp','Управление')+settings()+(online?btn('giveup','Сдаться'):btn('return','Выйти в меню','back')));
+ panel(online?'Матч продолжается':'Пауза',btn('cont','Продолжить','main')+btn('pauseHelp','Управление')+settings()+(online?btn('giveup','Сдаться'):(practice&&touch.on?'<div class="pair">'+btn('tReset','Сброс')+btn('tBot',idleBot?'Пустить бота':'Стоп-бот')+btn('tSpar','Блок')+'</div>':'')+btn('return','Выйти в меню','back')));
+ if(practice&&touch.on)for(const [id,code] of [['tReset','KeyT'],['tBot','KeyN'],['tSpar','KeyG']])$(id).onclick=()=>{resume();document.dispatchEvent(new KeyboardEvent('keydown',{code}))};
  bindSettings();$('cont').onclick=resume;$('pauseHelp').onclick=help;
  if(online)$('giveup').onclick=()=>{
   panel('Сдаться?', '<p>Победа достанется сопернику.</p>'+btn('cont','Продолжить','main')+btn('confirmLoss','Сдаться и завершить бой'));
@@ -2833,6 +3010,7 @@ function resume(){
 }
 function captureMouse(){
  if(!playing||paused||locked)return;
+ if(touch.on){fallback=true;return}
  const drag=()=>{fallback=true;view.style.cursor='crosshair';banner('ЗАЖМИ ЛКМ ИЛИ ПКМ И ВЕДИ МЫШЬЮ',3)};
  try{let q=view.requestPointerLock();if(q&&q.catch)q.catch(drag)}catch{drag()}
 }
@@ -3018,10 +3196,12 @@ function loop(now){
  if(study&&boardVersion!==[game.h[me].souls,game.h[me].ap,game.h[me].ranks.join('')].join('/'))drawBoard();
  if(online){
   if(networkHold)return;
-  // шлём только изменения и раз в 150 мс повтор (сервер отпускает клавиши после 350 мс тишины): входящие сообщения на сервере считаются в лимит
-  if(now-lastInput>16||Object.keys(one).length){
-   const i=input();i.op='input';const key=JSON.stringify(i);
-   if(key!==lastKey||now-lastInput>150){wireSend?.(i);lastInput=now;lastKey=key}
+  // Клавиши уходят сразу, поворот камеры через сервер — до 30 раз в секунду: входящие сообщения сервера считаются в лимит.
+  // Раз в 150 мс повтор: после 350 мс тишины сервер отпускает клавиши.
+  const pulse=Object.keys(one).length>0,passed=now-lastInput;
+  if(pulse||passed>16){
+   const i=input();i.op='input';const {yaw:a,pitch:b,...keys}=i,key=JSON.stringify(keys),look=a+'/'+b;
+   if(pulse||key!==lastKey||passed>150||look!==lastLook&&passed>(direct?16:30)){wireSend?.(i);lastInput=now;lastKey=key;lastLook=look}
   }
  }else{
   pool+=dt;
@@ -3047,15 +3227,15 @@ function loop(now){
 $('how').onclick=help;$('net').onclick=network;
 for(let n=0;n<4;n++)$('pick'+n).onclick=()=>{choose(n);tone([144,436,663,221][n],141,.19)};
 $('rival').onclick=roster;
-$('training').onclick=()=>{practice=true;audioOn();disconnect();begin(chosen,false)};
-$('bot').onclick=()=>{practice=false;audioOn();disconnect();begin(chosen,false)};
+$('training').onclick=()=>{touch.fullscreen();practice=true;audioOn();disconnect();begin(chosen,false)};
+$('bot').onclick=()=>{touch.fullscreen();practice=false;audioOn();disconnect();begin(chosen,false)};
 $('audio').onclick=()=>{
  muted=!muted;$('audio').classList.toggle('silent',muted);$('audio').title=muted?'Включить звук':'Выключить звук';
  if(!muted){audioOn();chime()}else hush();keepPrefs()
 };
 $('wide').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{$('wide').title='Нажми F11 для полного экрана'}};
 loadPrefs();choose(0);
-$('exit').onclick=()=>{location.href='../'};
+$('exit').onclick=()=>{location.href='../../'};
 setRoom(roomCode());
 if(roomCode())network();
 

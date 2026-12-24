@@ -68,8 +68,8 @@ Comic panel. The runner's gloved hand pulls a soaked note with a red wax seal ou
   // ---- этап 3. Подвал Марбл-Хилл
   { key: 'place-3', size: '1200x675', refs: [prop('asylum-lamp', 'the asylum ceiling lamp'), prop('soul-gem', 'soul light'), STYLE], text: `@style
 Location, no people and no urn: a hospital basement ward: tiles, iron beds behind screens, a filing cabinet, a single hanging lamp, a teal glow rising from a floor drain.` },
-  { key: 'comic-stage-3', size: '1200x900', place: 3, refs: [...hero('harrow', 'nurse', 'Nurse Harrow')], text: `@style
-Comic panel. Nurse Harrow in a dark ward bends over a sleeping patient; her medical bag glows from inside.` },
+  { key: 'comic-stage-3', size: '1200x900', place: 3, refs: ['events/under-the-apple/art/raw/comic-stage-3-v1.png | approved earlier version of THIS panel: copy Nurse Harrow, the glowing bag, the mood, light and palette, but NOT its composition', ...hero('harrow', 'nurse', 'Nurse Harrow')], text: `@style
+Comic panel, recomposed: a slightly wider view so the WHOLE hospital bed fits in the frame — headboard, the full mattress and the footboard with its legs on the floor; nothing cuts the bed (no cabinet, no frame edge across it). The sleeping patient lies in it, his whole body visible under the blanket from head to feet. Nurse Harrow in a dark ward bends over him; her medical bag glows from inside on the floor or a stool beside the bed.` },
   { key: 'meet-3-harrow', size: '1200x900', place: 3, refs: [...hero('harrow', 'nurse', 'Nurse Harrow')], text: `@style
 Close-up comic panel. Nurse Harrow in close-up, the heavy bag dragging her arm down, a finger to her lips: "hush".` },
   { key: 'meet-3-haze', size: '1200x900', place: 3, refs: [...RUNNER, ...hero('haze', 'haze', 'Haze')], text: `@style

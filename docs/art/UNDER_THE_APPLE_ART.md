@@ -102,7 +102,7 @@
 | Улица | `props/oracle-building`, `oracle-sign`, `street-lamp`, `car-1`, `hydrant`, `street-grate` | Нью-Йорк Deadlock: редакция New York Oracle, фонари, машины, решётки |
 | Подземелье | `props/sewer-pipe-1`, `sewer-pipe-2`, `asylum-lamp`, `sewer-beast` | Трубы и лампы. Канализационный зверь — основа для тени Противника в этапе 5 |
 | Ринг | `props/lash-ring` | Ринг Lash: столбы, канаты, настил |
-| Кладбище | `props/mausoleum`, `mausoleum-stone`, `tombstone`, `church-stone`, `ghost-man`, `ghost-lady`, `heroes/graves-hand` | Игровые склепы, призраки, рука лича у Graves |
+| Кладбище | `props/mausoleum`, `mausoleum-stone`, `tombstone`, `church-stone`, `ghost-man`, `ghost-lady`, `heroes/graves-hand` | Игровые склепы, призраки. **Руку лича Graves держит в своей руке**, сама по себе она не летает |
 | Парк | `props/park-lantern` | Фонарь Центрального парка у входа к вратам |
 
 Бегун (игрок) — наш: безликий силуэт в плаще и шляпе, один и тот же во всех кадрах. Лист бегуна сделать сразу после урны и прикладывать дальше.
@@ -166,8 +166,8 @@
 | Ключ | Что на картинке |
 |---|---|
 | `place-4` | Ночное кладбище с игровыми склепами и надгробиями, туман, раскрытая пустая могила, роднички пробиваются между камнями |
-| `comic-stage-4` | Graves у раскрытой могилы, рядом парит рука лича, бегун крепко прижал испуганную урну |
-| `meet-4-graves` | Graves сидит на надгробии, рука лича шепчет на ухо, из земли послушно выглядывают мертвецы |
+| `comic-stage-4` | Graves у раскрытой могилы держит в руке оторванную руку лича, бегун крепко прижал испуганную урну |
+| `meet-4-graves` | Graves сидит на надгробии и держит руку лича у плеча, та шепчет ей на ухо, из земли послушно выглядывают мертвецы |
 | `meet-4-geist` | Lady Geist в тумане с призрачным клинком, клинок тянется к родничку, она с усилием его удерживает |
 | `meet-4-returned` | Victor, Mina и Vindicta у дверей мавзолея встречают бегуна как старого знакомого |
 | `outro-4` | Пустой гроб с вмятиной от тетради, от него по мокрой траве уходят светящиеся следы, вдали огни Центрального парка. Урна притихла, свет почти погас |
@@ -255,6 +255,39 @@ standing on two small pale human legs. No handles, no face, no eyes, no mouth, n
 - `/event/?demo` пройден от пролога до эпилога за обе стороны, на ПК и на 360 px, в двух темах. Текст поверх `hero` и `map` читается; если нет, поправить затемнение в `public/css/event.css`.
 - `node scripts/test-api.mjs` и `node scripts/test.mjs` проходят.
 - Алекс смотрит галерею, отмечает, что переделать. После его «да» слить `event-art-night` в `dev`: `Ивент: арт «Под Проклятым Яблоком»`. **В `main` не переносить.**
+
+## 7.1. Правки Алекса после просмотра
+
+### Graves: рука зомби должна быть у неё в руке (24.12.2026)
+
+Кадры `comic-stage-4` и `meet-4-graves`. Алекс: арты отличные, ошибка только в одной детали, **сцены оставить как есть**.
+Сейчас рука зомби (она же рука лича) висит в воздухе сама по себе. В игре Graves держит её: сжимает за предплечье у оборванного края, кисть зомби торчит вверх, пальцы растопырены.
+Причина — прежнее описание в этом файле («парит»), оно исправлено.
+
+- **Правкой от выбранной v1, не с нуля.** Записать в `jobs.mjs` поле `edit`, как у `meet-5-viscous`, результат — v2. Прошлая версия остаётся в `raw/`.
+- Референсы: `art/refs/event/heroes/graves-ingame.png` (официальный арт от Алекса, кладёт он сам, не в git) — только хват и вид руки зомби; `heroes/graves-hand.png` — модель руки. Если первого файла нет, хватит второго и текста ниже.
+- Других рук зомби у Graves в кадре быть не должно: старая, висящая в воздухе, исчезает, на её месте фон.
+
+`comic-stage-4`:
+```
+Edit only the severed zombie arm and Graves' outstretched hand. Remove the arm floating in the air and restore the night sky behind it.
+Graves' outstretched hand now firmly grips that same severed zombie arm by the forearm, just above the torn end: her fingers wrap around it,
+the zombie hand points up with spread bony fingers, she holds it out toward the runner. Exactly one zombie arm in the picture, nothing floats.
+Graves has exactly two legs: remove the extra leg and boot on the far left behind the lantern, restore grass there.
+Keep everything else exactly the same: her face, costume and lantern, the runner, the urn, the grave, mausoleums, city, framing, light, line and palette.
+```
+
+`meet-4-graves`:
+```
+Edit only the severed zombie arm and Graves' free arm (the one that does not hold the green jar). Remove the arm floating behind her head and restore the background there.
+Her free hand now firmly grips that same severed zombie arm by the forearm, just above the torn end, and holds it upright next to her shoulder:
+her fingers wrap around it, the zombie hand is raised beside her ear as if whispering. Exactly one severed zombie arm in the picture, nothing floats.
+The other hand still holds the green jar. Keep everything else exactly the same: her face, hair, costume, seated pose, the gravestone, the four dead in the ground,
+mausoleums, city, framing, light, line and palette.
+```
+
+Проверить: пальцы Graves обхватывают руку зомби, а не просто рядом; у Graves две руки и две ноги, по пять пальцев; рука зомби в кадре одна; остальное совпадает с v1.
+Лишняя третья нога на `comic-stage-4` (крайний левый ботинок, за фонарём) — находка Claude, не пометка Алекса; правится заодно, потому что кадр всё равно перерисовывается.
 
 ## 8. Дополнительные элементы (не этой ночью)
 

@@ -127,8 +127,8 @@ Emblem: antlers and a golden hand, art-deco brass badge, flat and readable at 64
 Emblem: a radiant crown of rays and open palms, art-deco silver-blue badge, a pair to the antlers-and-hand emblem, flat and readable at 64 px.` },
   { key: 'map', size: '1024x1536', refs: [placeRef(1), placeRef(3), placeRef(6), STYLE], text: `@style
 Vertical cross-section of the city, 6 tiers of equal height from top to bottom: tunnels, the arena drain, a hospital basement, cemetery crypts, a flooded collector, stone gates under the park; one thread of teal soul-light runs through all of them. DARK, low-contrast, details only near the right edge - it is a background behind text.` },
-  { key: 'spring', size: '1024x1024', t: true, refs: [prop('soul-gem', 'soul light')], text: `@cutout
-Currency icon "Springs": a single drop of teal soul-light, simple bold shape, readable at 20 px.` },
+  { key: 'spring', size: '1024x1024', t: true, refs: ["art/refs/event/props/soul-gem.png | game soul light: take ONLY its teal colour and inner glow, NOT its stone/crystal shape"], text: `@cutout
+Currency icon "Springs": a single WATER DROP shape — round bottom, pointed tip on top, like a teardrop — made of glowing teal soul-light, saturated teal (#60cde3 family) with a bright highlight and a thin dark outline. NOT a stone, NOT a crystal, NOT an egg, NOT pale white. Simple bold shape, readable at 20 px, centered with empty margins.` },
   { key: 'family-underworld', size: '1024x1024', t: true, refs: [STYLE], text: `@cutout
 Emblem "Underworld": a brass knuckle and a playing card, round art-deco badge.` },
   { key: 'family-scholars', size: '1024x1024', t: true, refs: [STYLE], text: `@cutout

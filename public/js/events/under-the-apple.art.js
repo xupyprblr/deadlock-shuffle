@@ -18,8 +18,8 @@ export const ART = {
   earnest: DIR + 'earnest.webp', 'earnest-proud': DIR + 'earnest-proud.webp', 'earnest-scared': DIR + 'earnest-scared.webp', 'earnest-whisper': DIR + 'earnest-whisper.webp', 'earnest-pleased': DIR + 'earnest-pleased.webp', 'earnest-grumpy': DIR + 'earnest-grumpy.webp', // урна, 512×512, прозрачный фон
   'side-king': DIR + 'side-king.webp', 'side-mother': DIR + 'side-mother.webp', // силуэты сторон, 600×800
   'crest-king': DIR + 'crest-king.webp', 'crest-mother': DIR + 'crest-mother.webp', // эмблемы сторон, 256×256
-  spring: null, // иконка «Роднички», 128×128
+  spring: DIR + 'spring.webp', // иконка «Роднички», 128×128
   'family-underworld': DIR + 'family-underworld.webp', 'family-scholars': DIR + 'family-scholars.webp', 'family-returned': DIR + 'family-returned.webp', 'family-creatures': DIR + 'family-creatures.webp', // эмблемы семейств, 256×256
-  'reward-title-runner': DIR + 'reward-title-runner.webp', 'reward-frame-brass': DIR + 'reward-frame-brass.webp', 'reward-badge-spring': null, 'reward-plate-sewer': null,
-  'reward-frame-spring': null, 'reward-egg-earnest': null, 'reward-title-mclusky': null, // награды трека, 256×256
+  'reward-title-runner': DIR + 'reward-title-runner.webp', 'reward-frame-brass': DIR + 'reward-frame-brass.webp', 'reward-badge-spring': DIR + 'reward-badge-spring.webp', 'reward-plate-sewer': DIR + 'reward-plate-sewer.webp',
+  'reward-frame-spring': DIR + 'reward-frame-spring.webp', 'reward-egg-earnest': DIR + 'reward-egg-earnest.webp', 'reward-title-mclusky': DIR + 'reward-title-mclusky.webp', // награды трека, 256×256
 };

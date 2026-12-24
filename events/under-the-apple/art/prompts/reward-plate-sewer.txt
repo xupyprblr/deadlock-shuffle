@@ -1,0 +1,3 @@
+@ref art/refs/event/props/street-grate.png | game model of manhole: keep its design
+@cutout
+Reward: a cast-iron manhole cover with a brass rim.

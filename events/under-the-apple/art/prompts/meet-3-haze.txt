@@ -1,0 +1,6 @@
+@ref events/under-the-apple/art/raw/sel/place-3.png | the approved location of this stage: same set, lighting and palette
+@ref events/under-the-apple/art/raw/sel/runner.png | approved character sheet of the runner (the player): same coat, hat and faceless look
+@ref art/refs/event/heroes/haze.png | exact game design of Haze (model views): keep silhouette, costume, weapon and colors
+@ref public/icons/images/heroes/haze_card.webp | official portrait of Haze: face, colors and drawing manner
+@style
+Comic panel. Haze steps out of smoke at the head of a bed; above the sleepers hang fragments of dreams, and in each one the same door stands ajar.

@@ -1,0 +1,2 @@
+@ref art/refs/event/urn/urn.png | exact game design of the urn (8 views): keep shape, lid, relief and legs
+Edit only the pose: the urn has jumped in fright, knees pressed together, the lid has popped off and floats above, teal light splashes out of the open neck. Keep the urn design, colors, line and drawing manner exactly the same. Transparent background.

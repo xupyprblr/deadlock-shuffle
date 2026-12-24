@@ -1,0 +1,2 @@
+@ref art/refs/event/urn/urn.png | exact game design of the urn (8 views): keep shape, lid, relief and legs
+Edit only the pose: the urn leans toward the viewer on tiptoe, the lid is opened a crack and a thin wisp of teal light curls out like a whisper. Keep the urn design, colors, line and drawing manner exactly the same. Transparent background.

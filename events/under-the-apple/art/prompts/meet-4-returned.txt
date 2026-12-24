@@ -1,0 +1,10 @@
+@ref events/under-the-apple/art/raw/sel/place-4.png | the approved location of this stage: same set, lighting and palette
+@ref events/under-the-apple/art/raw/sel/runner.png | approved character sheet of the runner (the player): same coat, hat and faceless look
+@ref art/refs/event/heroes/victor.png | exact game design of Victor (model views): keep silhouette, costume, weapon and colors
+@ref public/icons/images/heroes/frank_card.webp | official portrait of Victor: face, colors and drawing manner
+@ref art/refs/event/heroes/mina.png | exact game design of Mina (model views): keep silhouette, costume, weapon and colors
+@ref public/icons/images/heroes/vampirebat_card.webp | official portrait of Mina: face, colors and drawing manner
+@ref art/refs/event/heroes/vindicta.png | exact game design of Vindicta (model views): keep silhouette, costume, weapon and colors
+@ref public/icons/images/heroes/hornet_card.webp | official portrait of Vindicta: face, colors and drawing manner
+@style
+Comic panel. Victor, Mina and Vindicta at the doors of a mausoleum greet the runner like an old acquaintance.

@@ -1,0 +1,10 @@
+@ref events/under-the-apple/art/raw/sel/place-1.png | the approved location of this stage: same set, lighting and palette
+@ref events/under-the-apple/art/raw/sel/runner.png | approved character sheet of the runner (the player): same coat, hat and faceless look
+@ref art/refs/event/heroes/seven.png | exact game design of Seven (model views): keep silhouette, costume, weapon and colors
+@ref public/icons/images/heroes/gigawatt_card.webp | official portrait of Seven: face, colors and drawing manner
+@ref art/refs/event/heroes/calico.png | exact game design of Calico (model views): keep silhouette, costume, weapon and colors
+@ref public/icons/images/heroes/nano_card.webp | official portrait of Calico: face, colors and drawing manner
+@ref art/refs/event/heroes/yamato.png | exact game design of Yamato (model views): keep silhouette, costume, weapon and colors
+@ref public/icons/images/heroes/yamato_card.webp | official portrait of Yamato: face, colors and drawing manner
+@style
+Comic panel. Seven, Calico and Yamato sit behind a crate playing cards under a dim lamp in the tunnel; all three turn at once to look at the runner.

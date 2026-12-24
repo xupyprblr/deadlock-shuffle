@@ -1,0 +1,8 @@
+@ref art/refs/event/urn/urn.png | exact game design of the urn (8 views): keep shape, lid, relief and legs
+@ref events/under-the-apple/art/raw/earnest-v1.png | approved drawing of the urn: draw it exactly like this
+@ref events/under-the-apple/art/raw/sel/runner.png | approved character sheet of the runner (the player): same coat, hat and faceless look
+@ref art/refs/event/props/street-grate.png | game model of the manhole: keep its design
+@ref public/icons/images/heroes/bebop_card.webp | style reference only: drawing manner, line and color
+@style
+@urn
+Comic panel. The urn stands on a stone parapet beside an open manhole and impatiently stamps one little foot; the runner (faceless figure in trench coat and fedora) reaches out both hands toward it. Teal soul-light glows up from the manhole.

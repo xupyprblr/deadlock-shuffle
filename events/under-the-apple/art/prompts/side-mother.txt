@@ -1,0 +1,5 @@
+@ref art/refs/event/patrons/archmother.png | game design of the Archmother
+@ref art/refs/event/patrons/archmother-body.png | body
+@ref public/icons/images/heroes/bebop_card.webp | style reference only: drawing manner, line and color
+@style
+The Archmother from the game model, bust portrait, a composition paired with the Hidden King's, cold blue light.

@@ -1,0 +1,9 @@
+@ref events/under-the-apple/art/raw/sel/place-2.png | the approved location of this stage: same set, lighting and palette
+@ref art/refs/event/heroes/bebop-ingame.png | IN-GAME SCREENSHOT of Bebop from Alex: the main reference for his build, arms and colors
+@ref art/refs/event/urn/urn.png | exact game design of the urn (8 views): keep shape, lid, relief and legs
+@ref events/under-the-apple/art/raw/earnest-v1.png | approved drawing of the urn: draw it exactly like this
+@ref art/refs/event/heroes/bebop.png | exact game design of Bebop (model views): keep silhouette, costume, weapon and colors
+@ref public/icons/images/heroes/bebop_card.webp | official portrait of Bebop: face, colors and drawing manner
+@style
+@urn
+Close-up comic panel. Bebop exactly as in the in-game screenshot: a lanky medium-built scrap robot (NOT huge, NOT bulky, NOT childlike), small orange dome head with green goggle eyes, round orange chest with a beige round hatch, khaki baggy trousers tied with a rope, thin legs with a bead anklet. His RIGHT arm is a normal humanoid metal arm with a hand. His LEFT arm is a big orange armored arm ending in a heavy spiked iron wrecking-ball mace. No hook, no gatling cannon. He sits on the edge of the ring after the fight and, with his humanoid right hand, gently sets the urn down on its little legs; the mace arm rests on the floor; beside him a drop of soul-light drips and he looks away from it.

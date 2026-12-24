@@ -1,0 +1,9 @@
+@ref art/refs/event/urn/urn.png | exact game design of the urn (8 views): keep shape, lid, relief and legs
+@ref events/under-the-apple/art/raw/earnest-v1.png | approved drawing of the urn: draw it exactly like this
+@ref events/under-the-apple/art/raw/sel/runner.png | approved character sheet of the runner (the player): same coat, hat and faceless look
+@ref art/refs/event/props/street-grate.png | game model of the street manhole/grate: keep its design
+@ref art/refs/event/props/street-lamp.png | game model of the street lamp: keep its design
+@ref art/refs/event/props/soul-gem.png | game model of soul light (color and glow of souls): keep its design
+@style
+@urn
+Wide cinematic banner, a night street of the occult city shown in cross-section. On the RIGHT side an open manhole: a fountain of liquid teal soul-light ("a little spring") gushes UP out of it and lights the wet cobblestones; the urn stands next to the manhole on its little legs. Below the pavement, cut-away tunnels and pipes descend into the dark. The LEFT 55% of the image is calm and dark (quiet night facade, fog) to leave room for a title and buttons. Keep everything important away from the edges.

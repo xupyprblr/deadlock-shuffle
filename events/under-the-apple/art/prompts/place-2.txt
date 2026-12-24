@@ -1,0 +1,6 @@
+@ref art/refs/event/props/lash-ring.png | game model of the fighting ring: keep its design
+@ref art/refs/event/props/street-grate.png | game model of iron grate: keep its design
+@ref art/refs/event/props/soul-gem.png | game model of soul light: keep its design
+@ref public/icons/images/heroes/bebop_card.webp | style reference only: drawing manner, line and color
+@style
+Location, no people and no urn: a stone drain under the fighting arena, view from below looking up: through an iron grate in the ceiling comes yellow light and the shadows of a crowd; at the bottom a shimmering teal soul-light puddle.

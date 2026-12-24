@@ -1,0 +1,9 @@
+@ref events/under-the-apple/art/raw/sel/place-6.png | the approved location of this stage: same set, lighting and palette
+@ref art/refs/event/urn/urn.png | exact game design of the urn (8 views): keep shape, lid, relief and legs
+@ref events/under-the-apple/art/raw/earnest-v1.png | approved drawing of the urn: draw it exactly like this
+@ref events/under-the-apple/art/raw/sel/runner.png | approved character sheet of the runner (the player): same coat, hat and faceless look
+@ref art/refs/event/patrons/hidden-king.png | game design of the Hidden King: horns, cloak, golden hands
+@ref art/refs/event/patrons/archmother.png | game design of the Archmother: statue mask, rays crown
+@style
+@urn
+Comic panel. The runner with the urn before the altar; out of the crack loom the Hidden King (amber light, on the LEFT) and the Archmother (blue light, on the RIGHT).

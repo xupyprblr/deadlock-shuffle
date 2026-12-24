@@ -1,0 +1,2 @@
+@ref art/refs/event/urn/urn.png | exact game design of the urn (8 views): keep shape, lid, relief and legs
+Edit only the pose: the urn sits on the edge of a small wooden crate, little legs dangling and swinging, lid slightly lifted, an even warm teal glow. Keep the urn design, colors, line and drawing manner exactly the same. Transparent background (the crate may stay, nothing else).

@@ -1,0 +1,5 @@
+@ref art/refs/event/urn/urn.png | exact game design of the urn (8 views): keep shape, lid, relief and legs
+@ref events/under-the-apple/art/raw/earnest-v1.png | approved drawing of the urn: draw it exactly like this
+@cutout
+@urn
+Reward badge "Runner of the Coven": a brass plaque with the urn running on its little legs.

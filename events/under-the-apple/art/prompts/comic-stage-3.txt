@@ -1,0 +1,6 @@
+@ref events/under-the-apple/art/raw/sel/place-3.png | the approved location of this stage: same set, lighting and palette
+@ref events/under-the-apple/art/raw/comic-stage-3-v1.png | approved earlier version of THIS panel: copy Nurse Harrow, the glowing bag, the mood, light and palette, but NOT its composition
+@ref art/refs/event/heroes/harrow.png | exact game design of Nurse Harrow (model views): keep silhouette, costume, weapon and colors
+@ref public/icons/images/heroes/nurse_card.webp | official portrait of Nurse Harrow: face, colors and drawing manner
+@style
+Comic panel, recomposed: a slightly wider view so the WHOLE hospital bed fits in the frame — headboard, the full mattress and the footboard with its legs on the floor; nothing cuts the bed (no cabinet, no frame edge across it). The sleeping patient lies in it, his whole body visible under the blanket from head to feet. Nurse Harrow in a dark ward bends over him; her medical bag glows from inside on the floor or a stool beside the bed.

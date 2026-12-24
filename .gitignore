@@ -26,3 +26,7 @@ art/refs/
 
 # арт ивентов: сырьё генерации (промты и скрипт нарезки — в git)
 events/*/art/raw/
+
+# внешние утилиты (Source2Viewer-CLI и т.п.), не в git
+tools/
+events/*/art/STOP

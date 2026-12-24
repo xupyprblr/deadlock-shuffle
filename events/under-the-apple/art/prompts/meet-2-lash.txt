@@ -1,0 +1,10 @@
+@ref events/under-the-apple/art/raw/sel/place-2.png | the approved location of this stage: same set, lighting and palette
+@ref art/refs/event/urn/urn.png | exact game design of the urn (8 views): keep shape, lid, relief and legs
+@ref events/under-the-apple/art/raw/earnest-v1.png | approved drawing of the urn: draw it exactly like this
+@ref events/under-the-apple/art/raw/sel/runner.png | approved character sheet of the runner (the player): same coat, hat and faceless look
+@ref art/refs/event/heroes/lash.png | exact game design of Lash (model views): keep silhouette, costume, weapon and colors
+@ref public/icons/images/heroes/lash_card.webp | official portrait of Lash: face, colors and drawing manner
+@ref art/refs/event/props/lash-ring.png | game model of the ring: keep its design
+@style
+@urn
+Close-up comic panel. Lash poses under a spotlight with one foot on the ring rope, pointing at himself; the urn is delighted (little legs hopping), the runner covers his face with a hand.

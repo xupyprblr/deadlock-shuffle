@@ -1,0 +1,2 @@
+@ref art/refs/event/urn/urn.png | exact game design of the urn (8 views): keep shape, lid, relief and legs
+Edit only the pose: the little legs are crossed, the urn body is turned away from the viewer, the lid is pressed down tight, the teal glow almost out. Keep the urn design, colors, line and drawing manner exactly the same. Transparent background.

@@ -1,0 +1,6 @@
+@ref events/under-the-apple/art/raw/sel/place-4.png | the approved location of this stage: same set, lighting and palette
+@ref art/refs/event/urn/urn.png | exact game design of the urn (8 views): keep shape, lid, relief and legs
+@ref events/under-the-apple/art/raw/earnest-v1.png | approved drawing of the urn: draw it exactly like this
+@style
+@urn
+Comic panel. An empty coffin with the dent where a notebook lay; glowing footprints lead away from it across wet grass toward the distant lights of Central Park. The urn has gone quiet, its glow almost out.

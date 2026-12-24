@@ -142,8 +142,8 @@ Emblem "Not Quite Human": a paw and a tentacle inside a circle, round art-deco b
 Reward badge "Runner of the Coven": a brass plaque with the urn running on its little legs.` },
   { key: 'reward-frame-brass', size: '1024x1024', t: true, refs: [STYLE], text: `@cutout
 Reward: a miniature brass card frame with rivets, empty middle.` },
-  { key: 'reward-badge-spring', size: '1024x1024', t: true, refs: [prop('soul-gem', 'soul light')], text: `@cutout
-Reward: a round enamel pin with a teal soul-light drop.` },
+  { key: 'reward-badge-spring', size: '1024x1024', t: true, edit: 'events/under-the-apple/art/raw/reward-badge-spring-v1.png', refs: ['events/under-the-apple/art/raw/sel/spring.png | the approved Springs currency icon: copy this teal water drop exactly'], text: `@cutout
+Edit only the center: replace the pale stone with the teal water drop from the reference (round bottom, pointed tip on top, saturated teal, bright highlight, thin dark outline), drawn as enamel. NOT a stone, NOT a crystal, NOT pale. Keep the round pin, its brass rim, the orange-black enamel ring, the size and the transparent background exactly the same.` },
   { key: 'reward-plate-sewer', size: '1024x1024', t: true, refs: [prop('street-grate', 'manhole')], text: `@cutout
 Reward: a cast-iron manhole cover with a brass rim.` },
   { key: 'reward-frame-spring', size: '1024x1024', t: true, refs: [prop('soul-gem', 'soul light')], text: `@cutout

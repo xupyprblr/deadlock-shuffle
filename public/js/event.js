@@ -213,7 +213,7 @@ const KIND = { title: 'Aa', frame: '▢', badge: '◉', plate: '▭', egg: '✦'
 function trackBlock(v) {
   const max = ev.track.at(-1).at;
   return `<section class="ev-track"><h2>${L('Дары', 'Boons')}</h2>
-    <p class="ev-note">${L(`Награды за роднички, только на сайте: рамки, титулы, табло. За каждую новую сборку, забранную в игру, ещё +${ev.bonus.points}, до ${ev.bonus.daily} в день. Внешний вид наград пока рисуется.`, `Rewards for springs, on the site only: frames, titles, plates. Each new build you take adds +${ev.bonus.points}, up to ${ev.bonus.daily} a day. The artwork is still being drawn.`)}</p>
+    <p class="ev-note">${L(`Награды за роднички, только на сайте: рамки, титулы, табло. За каждую новую сборку, забранную в игру, ещё +${ev.bonus.points}, до ${ev.bonus.daily} в день.`, `Rewards for springs, on the site only: frames, titles, plates. Each new build you take adds +${ev.bonus.points}, up to ${ev.bonus.daily} a day.`)}</p>
     <div class="ev-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${max}" aria-valuenow="${Math.min(max, v.points)}"><i style="width:${Math.min(100, (v.points / max) * 100)}%"></i></div>
     <ol>${v.track.map((r) => `<li class="${r.status}"><span class="ev-rew">${icon('reward-' + r.id, KIND[r.kind] || '')}</span><b>${r.at}</b><span>${esc(T(r.name))}</span>${r.status === 'ready' ? `<button class="btn btn-mini btn-game" data-ev="claim" data-id="${esc(r.id)}"><span>${L('Забрать', 'Claim')}</span></button>` : r.status === 'claimed' ? `<small>${L('Получено', 'Claimed')}</small>` : ''}</li>`).join('')}</ol></section>`;
 }

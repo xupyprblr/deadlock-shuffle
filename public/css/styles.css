@@ -30,6 +30,7 @@
 
 * { box-sizing: border-box; }
 html, body { background: var(--bg); color: var(--fg); }
+html, body { overflow-x: clip; } /* .top::after шириной 100vw вместе с полосой прокрутки шире окна; clip не ломает sticky */
 body {
   margin: 0;
   font: 17px/1.55 var(--f-body);

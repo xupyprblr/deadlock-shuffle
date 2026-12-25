@@ -4,12 +4,13 @@ import { readFile } from 'node:fs/promises';
 import { Room, ROOM_CODE } from '../api/vibelock.js';
 import worker from '../api/worker.js';
 import { startGame, timeStep } from '../public/js/vibelock-sim.js';
+import { startGame as startGame62 } from '../api/vibelock-sim62.js';
 
 const wait = (ms) => new Promise((done) => setTimeout(done, ms));
 const until = async (f, what, ms = 4000) => { const end = Date.now() + ms; while (!f()) { assert.ok(Date.now() < end, 'не дождались: ' + what); await wait(10); } };
 
 // ---------- расчёт: бот против бота доигрывает матч ----------
-for (const [a, b] of [[0, 1], [2, 3]]) {
+for (const [a, b] of [[0, 1], [2, 3], [4, 5], [6, 7]]) {
   const g = startGame(a, b); let n = 0;
   while (g.win === -1 && n++ < 60 * 1200) { timeStep(g, [null, null]); g.fx = []; }
   assert.ok(g.win === 0 || g.win === 1, `матч ${a}/${b} не закончился`);
@@ -25,7 +26,7 @@ class Wire { // оба конца соединения в одном объек�
   last(op) { return this.log.findLast((m) => m.op === op); }
 }
 const A = 'a'.repeat(32), B = 'b'.repeat(32), C = 'c'.repeat(32);
-const enter = (hall, session, type = 0) => { const w = new Wire(hall); w.say({ op: 'join', version: 6, session, type }); return w; };
+const enter = (hall, session, type = 0, version = 70) => { const w = new Wire(hall); w.say({ op: 'join', version, session, type }); return w; };
 const fight = (hall, a, b) => { a.say({ op: 'ready' }); b.say({ op: 'ready' }); assert.equal(a.last('start').round, b.last('start').round); assert.ok(hall.clock); };
 
 { // лобби: герои, третий лишний, вышедший до боя освобождает место
@@ -73,6 +74,16 @@ const fight = (hall, a, b) => { a.say({ op: 'ready' }); b.say({ op: 'ready' }); 
   const slow = new Room(), s1 = enter(slow, A), s2 = enter(slow, B); fight(slow, s1, s2);
   slow.players[0].sent = 1000; s2.say({ op: 'ping', ts: 1, got: 5 }); slow.check(); assert.ok(!s1.open && s2.open);
   s2.say({ op: 'leave' });
+}
+{ // на основном сайте игра 6.2, на dev 7.0: каждая комната считает по своей версии, смешать их нельзя
+  const old = new Room(), o1 = enter(old, A, 7, 6), o2 = enter(old, B, 3, 6);
+  assert.equal(o1.last('room').type, 0, 'в 6.2 героя 7 нет'); assert.equal(o1.last('room').other, 3);
+  assert.equal(enter(new Room(), A, 7).last('room').type, 7, 'в 7.0 есть');
+  fight(old, o1, o2); await until(() => o1.last('state')?.g.tick > 5, 'бой 6.2 идёт', 6000);
+  assert.deepEqual(Object.keys(o1.last('state').g).sort(), Object.keys(JSON.parse(JSON.stringify(startGame62(0, 3)))).sort());
+  o1.say({ op: 'leave' });
+  const hall = new Room(), n1 = enter(hall, A), n2 = enter(hall, B, 1, 6);
+  assert.equal(n2.last('reject').why, 'version'); assert.ok(!n2.open && n1.open); n1.close();
 }
 { // мусор и флуд
   const hall = new Room();

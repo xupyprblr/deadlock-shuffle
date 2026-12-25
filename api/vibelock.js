@@ -3,6 +3,11 @@
 // Адрес: wss://…/vibelock/<код>, один код — одна комната на двоих и один Durable Object. В базу ничего не пишется.
 // Правила боя — public/js/vibelock-sim.js, тот же файл работает в браузере. Локально комнаты держит api/dev-ws.mjs.
 import { room, wireJSON, TICK } from '../public/js/vibelock-sim.js';
+import { room as room62 } from './vibelock-sim62.js';
+
+// Сервер один на оба сайта, а версия игры у них может быть разной: комната считает бой по версии того, кто вошёл первым.
+// 6 — игра 6.2 (основной сайт), 70 — игра 7.0 (dev). TICK и wireJSON у них одинаковые.
+const ENGINES = { 6: room62, 70: room };
 
 export const ROOM_CODE = /^[a-z0-9]{10}$/;
 const REJOIN = 30e3; // сколько матч ждёт пропавшего игрока
@@ -67,16 +72,18 @@ export class Room {
   }
 
   join(p, m) {
-    if (typeof m.session !== 'string' || !/^[a-f0-9]{32}$/.test(m.session) || m.version !== 6) { this.transmit(p, { op: 'reject' }); return this.drop(p); }
+    if (typeof m.session !== 'string' || !/^[a-f0-9]{32}$/.test(m.session) || !Object.hasOwn(ENGINES, m.version)) { this.transmit(p, { op: 'reject' }); return this.drop(p); }
     const back = this.keys.indexOf(m.session), t = back >= 0 ? back : this.keys.indexOf(null);
     if (t < 0) { this.transmit(p, { op: 'reject' }); return this.drop(p); }
+    if (this.match && this.version !== m.version) { this.transmit(p, { op: 'reject', why: 'version' }); return this.drop(p); }
     const old = this.players[t]; // тот же игрок вернулся раньше, чем закрылось старое соединение
     if (old) { this.players[t] = null; this.transmit(old, { op: 'taken' }); this.drop(old); if (!this.match.active()) this.match.status(t, false); }
     p.slot = t; this.players[t] = p; this.keys[t] = m.session;
     clearTimeout(p.hello); clearTimeout(this.timeouts[t]);
     this.send(t, { op: 'id', t });
     if (!this.match) {
-      this.match = room(0, (i, x) => this.send(i, x), 1);
+      this.version = m.version;
+      this.match = ENGINES[m.version](0, (i, x) => this.send(i, x), 1);
       this.match.status(1 - t, false);
       this.busy = Date.now();
       this.watch = setInterval(() => this.check(), 2000);

@@ -3,7 +3,8 @@
 const PI=Math.PI, {sin,cos,hypot,abs,min,max,sqrt,atan2}=Math, clamp=(n,l,h)=>max(l,min(h,n)),mix=(a,b,t)=>a+(b-a)*t;
 const add=(a,b)=>a.map((v,i)=>v+b[i]),sub=(a,b)=>a.map((v,i)=>v-b[i]),mul=(a,k)=>a.map(v=>v*k),dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],unit=a=>mul(a,1/(hypot(...a)||1)),up=[0,1,0];
 const dist=(a,b)=>hypot(a.x-b.x,a.z-b.z), pos=(a,h=0)=>[a.x,a.y+h,a.z], aimDir=(y,p)=>[sin(y)*cos(p),sin(p),cos(y)*cos(p)], right=y=>[cos(y),0,-sin(y)],sign=t=>t?-1:1;
-const TICK=1/60,WAVE=1200,BASE=33,LANE=12,TOWER_RANGE=15;
+const MAP_SCALE=1.5, BASE=33*MAP_SCALE, MAP_END=39.4*MAP_SCALE;
+const TICK=1/60,WAVE=1200,TOWER_RANGE=15;
 const COST=[1,2,5], STARTS=[800,1100,2000,3800], SLOTS=['1','2','3','4'];
 const SKILLS=[
  [
@@ -29,47 +30,112 @@ const HEROES=[
  {name:'Буксир',hp:750,mag:44,power:17,rate:.092,speed:6.5,reload:1.55,skills:SKILLS[0].map(x=>x[0])},
  {name:'Искра',hp:630,mag:38,power:14,rate:.1,speed:7.45,reload:1.32,skills:SKILLS[1].map(x=>x[0])}];
 SKILLS.push([
- ['Сонная игла','Бросок на 28 м. Наносит 49 магического урона и усыпляет на 2,6 с. Урон будит цель спустя 0,25 с. Не снимает маскировку.','Цель получает на 12% больше урона от пуль в течение 6 с','Сон дольше на 1 с и 12 меток фокуса','Перезарядка 8 с вместо 14 с, пробуждение замедляет'],
+ ['Сонная игла','Бросок на 28 м. Наносит 49 спиритического урона и усыпляет на 2,6 с. Урон будит цель спустя 0,25 с. Не снимает маскировку.','Цель получает на 12% больше урона от пуль в течение 6 с','Сон дольше на 1 с и 12 меток фокуса','Перезарядка 8 с вместо 14 с, пробуждение замедляет'],
  ['За кулисами','Исчезни в дыму на 6 с. Скорость +3 м/с. В радиусе 6 м тебя видно. Выстрел, удар или полученный урон снимают маскировку.','Ещё +2 м/с в дыму','Второй заряд','Снимает замедление и корни. После выхода 25% вампиризма от пуль на 4 с'],
- ['Фокус','Пассивно. Попадания на 6 с ставят метки, в голову сразу три. Каждая добавляет 0,36 к урону пули по этой цели. Предел 40, по башне 18. По обычным крипам пули с фокусом наносят на 26% больше урона.','Каждые 20 меток дают 42 магического урона и замедляют','До 80 меток на бойцах, время действия 11 с','Урон каждой метки растёт до 0,52'],
+ ['Фокус','Пассивно. Попадания на 6 с ставят метки, в голову сразу три. Каждая добавляет 0,36 к урону пули по этой цели. Предел 40, по башне 18. По обычным крипам пули с фокусом наносят на 26% больше урона.','Каждые 20 меток дают 42 спиритического урона и замедляют','До 80 меток на бойцах, время действия 11 с','Урон каждой метки растёт до 0,52'],
  ['На бис','3,5 с веди автоматический огонь в секторе 65° перед собой на 16 м. Уклонение от пуль 25%. Повторное нажатие отменяет.','+4 урона за попадание','Темп огня выше на 25%','Уклонение 50%, перезарядка 34 с вместо 50 с']
 ],[
  ['Хор праха','Выпусти 4 черепа на 10 с. Они кусают врагов и летят за целью луча. Гибель крипа в 16 м сокращает откат на 1,33 с, героя — на 2 с.','Гибель крипа рядом лечит на 16, героя — на 23','Черепа замедляют при попадании','Ещё два черепа и 4 с жизни'],
- ['Мёртвая хватка','Ряд рук на 5 с. Враг получает 50 магического урона и не может двигаться 1,15 с. Выходит один мертвец. Alt + 2 разворачивает ряд.','Длительность +3 с','Длина 11 м вместо 7 м и +45 урона','Ещё один мертвец, корни на 1,8 с, перезарядка 10 с'],
- ['Десятина','Пассивно. Луч на 5 с крадёт у врага по 1% урона оружия и сопротивления магии за такт. Предел 8 зарядов.','Каждый заряд также крадёт 1% силы магии','Кража урона оружия удваивается','Удары призванных существ также крадут силы'],
+ ['Мёртвая хватка','Ряд рук на 5 с. Враг получает 50 спиритического урона и не может двигаться 1,15 с. Выходит один мертвец. Alt + 2 разворачивает ряд.','Длительность +3 с','Длина 11 м вместо 7 м и +45 урона','Ещё один мертвец, корни на 1,8 с, перезарядка 10 с'],
+ ['Десятина','Пассивно. Луч на 5 с крадёт у врага по 1% урона оружия и сопротивления спиритическому урону за такт. Предел 8 зарядов.','Каждый заряд также крадёт 1% силы духа','Кража урона оружия удваивается','Удары призванных существ также крадут силы'],
  ['Погост','Поставь надгробие на 16 с. Каждые 4 с из него выходит мертвец. Он бьёт крипов, взрывается у героя или башни и замедляет. Два тяжёлых удара ломают надгробие.','Мертвецы бегут на 35% быстрее','Погост стоит 24 с, перезарядка 38 с вместо 54 с','Взрыв наносит на 55 больше урона']
 ]);
 HEROES.push({name:'Вуаль',hp:629,mag:52,power:10.8,rate:.067,speed:7.8,reload:1.43,skills:SKILLS[2].map(x=>x[0])},
  {name:'Звонарь',hp:602,mag:42,power:9.2,rate:.1,speed:6.95,reload:1.46,skills:SKILLS[3].map(x=>x[0])});
-const stores=[0,1].map(t=>({x:-7.42*sign(t),z:-34.12*sign(t),y:0,t}));
+// Dock 07 • four active abilities each, same talent costs as the original roster.
+SKILLS.push([
+ ['Обвал','Ударь по земле в радиусе 5 м. С высоты пикируешь вперёд. Урон 72 плюс 12 за каждый метр падения, до 6 м.','Радиус 6 м','Ещё 36 урона','Оглушение на 0,65 с при падении с 2 м'],
+ ['Лебёдка','Трос подбрасывает тебя вперёд к бойцу в прицеле. Без цели отталкиваешься от земли. В полёте нажми 1 для удара.','Откат 8 с вместо 12','После прыжка пули сильнее на 18% в течение 4 с','Второй заряд'],
+ ['Разряд','Проведи цепью по дуге на 10 м. Урон 66. Возвращает 55% урона по герою и 18% по остальным.','Замедление на 1,3 с','Ещё 33 урона','Лечение по герою возрастает до 90%'],
+ ['Воронка','Стягивай врагов к центру круга 0,85 с на дальности до 16 м, затем подбрось их ударом на 145 урона.','Радиус 7 м вместо 5,5','Откат 34 с вместо 45','Ещё 65 урона и оглушение на 0,9 с']
+],[
+ ['Термит','Выстрели зажигательной капсулой на 22 м. Через 0,45 с она наносит 56 урона и ещё трижды по 22. Ослабляет лечение на 30%.','Радиус 5,5 м вместо 4,5','Каждый всполох сильнее на 9','Второй заряд'],
+ ['Обрез','Залп в секторе 9 м отбрасывает и наносит 78 урона. Удар о стену или укрытие добавляет 35 урона и оглушает на 0,65 с.','Дальность 12 м','Ещё 32 урона при выстреле','Откат 7 с вместо 12'],
+ ['Капкан','Поставь ловушку на 12 с. Через 0,5 с она готова. Первый враг получает 62 урона и не может двигаться 1,15 с.','Радиус 3 м вместо 2,3','Попавший в ловушку получает на 20% больше урона пулями 5 с','Два заряда'],
+ ['Приговор','Заряди три болта на 9 с. ЛКМ стреляет по одному с паузой 0,55 с. Каждый наносит 85 урона, последний ещё 55 по врагу с менее чем 40% ОЗ.','При заряженном арбалете +1,5 м/с','Каждый болт сильнее на 21','Бонус против раненых действует на все болты']
+],[
+ ['Натяг','Удерживай 1 и отпусти. Автовыстрел через 2,5 с. Стрела пробивает бойцов на 45 м. Базовый урон растёт с 58 до 118 за 1 с. Активирует твои силки.','Второй заряд','Ещё 28 урона','Полный натяг за 0,55 с'],
+ ['Поток','Взлети и планируй до 3 с. В воздухе выпускаешь две боковые стрелы по 24% урона. Повторное нажатие завершает полёт.','В полёте основной выстрел замедляет на 0,6 с','Полёт длится до 4,5 с','В полёте основной выстрел сильнее на 22%'],
+ ['Силки','Через 0,55 с ловушка ветра готова. На 10 с прикрой радиус 2,6 м. Враги внутри получают 55 урона и корни на 1 с. Натяг увеличивает радиус взрыва.','Откат 9 с вместо 14','Радиус 3,5 м','Цели теряют возможность применять навыки на 1,7 с'],
+ ['Коршун','Веди золотого коршуна мышью до 3 с. При столкновении или повторном нажатии 4 он взрывается на 162 урона и оглушает на 0,65 с. Ты остаёшься на месте.','Радиус 6 м вместо 4,5','Ещё 55 урона','По героям с ОЗ ниже 35% ещё 70 чистого урона']
+],[
+ ['Ритм','Четыре расширяющихся импульса с шагом 0,65 с наносят по 25 урона и замедляют. Каждый добавляет 4% урона твоим атакам на 3 с, до четырёх раз.','Радиус каждого импульса больше на 1 м','Ещё 10 урона за импульс','Каждая метка даёт 6% вместо 4%'],
+ ['Завеса','На 4 с создай стену в 4 м впереди. Она перехватывает обычные выстрелы вражеского героя. Первый проход каждого противника наносит 48 урона и замедляет на 1 с.','Ширина 10 м вместо 7','При проходе блокирует навыки на 1,5 с','Ещё 52 урона и 1,5 с действия'],
+ ['Затвор','Заряди следующий выстрел на 5 с. За 1,2 с спиритический урон вырастет с 35 до 103, а остановка цели с 0,2 до 0,75 с. При зарядке +1 м/с.','Откат 8 с вместо 12','Ещё 30 урона','Полная зарядка за 0,65 с'],
+ ['Рокировка','Поменяйся местами с видимым героем в прицеле на расстоянии до 22 м. Нанеси 104 урона. Перемещение через свою завесу активирует её.','Дальность 30 м','Восстанавливает 75 ОЗ','Ещё 66 урона и корни на 0,9 с']
+]);
+for(const [name,hp,mag,power,rate,speed,reload,range] of [
+ ['Таран',730,30,25.5,.15,7.15,1.48,30],
+ ['Егерь',678,26,26,.16,7.1,1.46,36],
+ ['Стриж',600,14,48,.32,7.6,1.42,47],
+ ['Фаза',644,36,17.8,.111,7.25,1.36,35]
+])HEROES.push({name,hp,mag,power,rate,speed,reload,range,skills:SKILLS[HEROES.length].map(s=>s[0])});
+const crewCD=[[9,12,12,45],[12,12,15,44],[10,17,14,46],[13,17,12,39]];
+function crewCooldown(type,n,r){
+ const reduced=[[0,8,0,34],[0,7,0,0],[0,0,9,0],[0,0,8,0]][type-4][n];
+ const tier=[[0,1,0,2],[0,3,0,0],[0,0,1,0],[0,0,1,0]][type-4][n];
+ return reduced&&r>=tier?reduced:crewCD[type-4][n]
+}
+const stores=[0,1].map(t=>({x:-9.2*sign(t),z:-(BASE+.6)*sign(t),y:0,t}));
 const categories=['Живучесть','Оружие','Спиритизм'],tints=['#8fe7a6','#ffc16d','#cbabff'];
 const goods=[
  ['Запас здоровья','+145 к максимальному здоровью.','M16 28 4 16C-3 6 10 0 16 9 23 0 35 6 28 16ZM8 15H13L16 11 19 19 21 15H25'],
  ['Запас сил','+1 деление выносливости.','M19 2 6 18H14L11 30 26 12H18ZM5 8H10M21 25H27'],
  ['Вампиризм оружия','Лечит на 19% урона пуль по бойцам.','M9 19V9L13 3 17 9V19ZM8 23H17M24 13Q14 28 24 28Q33 28 24 13Z'],
- ['Духовный вампиризм','Лечит на 21% магического урона по бойцам.','M16 2Q35 24 16 29Q-3 24 16 2ZM16 12V23M11 18H21'],
+ ['Духовный вампиризм','Лечит на 21% спиритического урона по бойцам.','M16 2Q35 24 16 29Q-3 24 16 2ZM16 12V23M11 18H21'],
  ['Пулестойкость','Снижает урон пуль и ударов на 28%.','M16 3 28 7V14Q28 24 16 29Q4 24 4 14V7ZM12 19V13L16 8 20 13V19ZM12 22H20'],
- ['Духовная защита','Снижает магический урон на 30%.','M16 3 28 7V14Q28 24 16 29Q4 24 4 14V7ZM16 9 22 15 16 22 10 15Z'],
- ['Пиявка','+22% к вампиризму пуль и магии. +90 здоровья.','M27 5Q15 0 11 8Q7 16 18 18Q27 21 19 26Q8 31 4 19M23 7 28 5 27 11M16 8Q9 15 22 14'],
+ ['Духовная защита','Снижает спиритический урон на 30%.','M16 3 28 7V14Q28 24 16 29Q4 24 4 14V7ZM16 9 22 15 16 22 10 15Z'],
+ ['Пиявка','+22% к вампиризму пуль и духа. +90 здоровья.','M27 5Q15 0 11 8Q7 16 18 18Q27 21 19 26Q8 31 4 19M23 7 28 5 27 11M16 8Q9 15 22 14'],
  ['Латные доспехи','−20% урона пуль. Каждая пятая пуля блокируется целиком.','M4 5 11 3 16 9 21 3 28 5 26 15 23 26 16 29 9 26 6 15ZM7 13 16 17 25 13M9 20 16 23 23 20M16 10V28'],
  ['Ближний бой','+22% урона пуль на дистанции до 12 м.','M3 8 11 16 3 24M29 8 21 16 29 24M16 5V11M16 21V27M16 15V17'],
  ['Скоростные патроны','+14% к скорострельности.','M7 15 17 5 26 4 25 13 15 23ZM12 10 20 18M3 23 7 19M7 28 11 24M15 29 18 26'],
  ['Дальний бой','+26% урона пуль за пределами 12 м. Дальность луча +4 м.','M4 16A12 12 0 1 0 28 16A12 12 0 1 0 4 16ZM16 2V11M16 21V30M2 16H11M21 16H30M15 16H17'],
- ['Мистический выстрел','Раз в 5 с пуля наносит ещё 52 магического урона.','M17 3 24 10 20 21 12 21 8 10ZM12 25H20M16 7V16M12 12H20M3 17V21M29 17V21'],
+ ['Мистический выстрел','Раз в 5 с пуля наносит ещё 52 спиритического урона.','M17 3 24 10 20 21 12 21 8 10ZM12 25H20M16 7V16M12 12H20M3 17V21M29 17V21'],
  ['В упор','До 9 м пули наносят на 36% больше и замедляют на 0,6 с.','M4 3 15 14 12 21 3 28 8 16ZM28 3 17 14 20 21 29 28 24 16ZM16 23V29'],
  ['Залповый огонь','Попадание даёт +42% к темпу огня и +2 м/с на 3 с. Раз в 8 с.','M4 23 4 12 7 8 10 12 10 23ZM13 20V8L16 3 19 8V20ZM22 23V12L25 8 28 12V23ZM7 27H25'],
  ['Рикошет','Пуля отскакивает ещё в две цели в радиусе 9 м с 48% урона.','M3 24 11 8 20 24 28 6M21 9 28 5 30 13M6 4H15M15 28H24'],
  ['Стеклянная пушка','+56% урона оружия. Входящий урон выше на 16%.','M2 11 9 4H23L30 11 16 29ZM2 11H30M18 5 13 14 19 16 15 27'],
- ['Сила духа','+13% магического урона.','M16 2Q14 12 4 16Q13 18 16 30Q18 19 28 16Q19 13 16 2ZM5 4V10M2 7H8'],
- ['Мистический всплеск','При магическом ударе от 45 добавляет 42 урона. Раз в 6 с.','M16 2 20 11 29 8 24 17 30 24 20 22 16 30 12 22 2 24 8 17 3 8 12 11ZM16 13V19M13 16H19'],
+ ['Сила духа','+13% спиритического урона.','M16 2Q14 12 4 16Q13 18 16 30Q18 19 28 16Q19 13 16 2ZM5 4V10M2 7H8'],
+ ['Мистический всплеск','При спиритическом ударе от 45 добавляет 42 урона. Раз в 6 с.','M16 2 20 11 29 8 24 17 30 24 20 22 16 30 12 22 2 24 8 17 3 8 12 11ZM16 13V19M13 16H19'],
  ['Сокращение отката','Восстановление способностей занимает на 14% меньше времени.','M6 4H26M6 28H26M9 4Q9 13 16 16Q23 19 23 28M23 4Q23 13 16 16Q9 19 9 28M13 10H19'],
- ['Мистическая уязвимость','Магия на 5 с повышает последующий магический урон по цели на 18%.','M3 6 14 3 10 14 15 15 9 24Q3 19 3 6ZM29 6 19 3 16 11 23 14 15 28Q29 23 29 6Z'],
+ ['Мистическая уязвимость','Спиритический урон на 5 с повышает последующий спиритический урон по цели на 18%.','M3 6 14 3 10 14 15 15 9 24Q3 19 3 6ZM29 6 19 3 16 11 23 14 15 28Q29 23 29 6Z'],
  ['Ускоренный откат','Время восстановления навыков −26%. Сочетается с сокращением отката.','M27 10A12 12 0 1 0 28 18M27 3V11H19M15 8V17L21 20M4 5H10'],
- ['Импульс пытки','Каждые 2,8 с наносит по 42 магического урона бойцам в радиусе 7 м.','M2 16H8L12 8 16 25 21 11 24 16H30M6 11Q16 -3 26 11M6 22Q16 34 26 22'],
- ['Безграничный дух','+41% магического урона, +110 здоровья и +1 м/с.','M16 16C-3 -10 -3 42 16 16C35 -10 35 42 16 16ZM16 3V8M16 24V29'],
- ['Нарастающая уязвимость','Магия добавляет по 5% к следующему магическому урону на 8 с. До 10 раз.','M4 26 16 18 28 26M4 18 16 10 28 18M4 10 16 2 28 10M16 24V30']
-].map(([name,desc,path],id)=>({name,desc,path,id,cat:id>>3,price:800<<((id%8)>>1)}));
+ ['Импульс пытки','Каждые 2,8 с наносит по 42 спиритического урона бойцам в радиусе 7 м.','M2 16H8L12 8 16 25 21 11 24 16H30M6 11Q16 -3 26 11M6 22Q16 34 26 22'],
+ ['Безграничный дух','+41% спиритического урона, +110 здоровья и +1 м/с.','M16 16C-3 -10 -3 42 16 16C35 -10 35 42 16 16ZM16 3V8M16 24V29'],
+ ['Нарастающая уязвимость','Спиритический урон добавляет по 5% к следующему спиритическому урону на 8 с. До 10 раз.','M4 26 16 18 28 26M4 18 16 10 28 18M4 10 16 2 28 10M16 24V30'],
+ // IDs 24–47 extend the catalogue without renumbering the original inventory.
+ ['Живая вода','Постоянно восстанавливает 5 ОЗ/с, даже под огнём.','M16 3C14 8 6 14 6 20A10 10 0 0 0 26 20C26 14 18 8 16 3ZM16 14V24M11 19H21'],
+ ['Портовые сапоги','+2,1 м/с при полном разгоне и +35 ОЗ. Бонус бега спадает при стрельбе.','M13 4H24L21 16 29 22V26H8V21L13 14ZM3 10H9M2 15H7M8 22H28'],
+ ['Короткая память','На 24% короче сон, оглушение от навыков, корни, замедление и подавление.','M4 13A12 12 0 1 1 6 23M3 5V14H12M16 9V16L22 19M3 27L27 3'],
+ ['Санитарная сумка','+65 ОЗ. Лечение, регенерация и вампиризм эффективнее на 22%.','M3 10H29V27H3ZM11 10V5H21V10M16 13V24M11 18H21'],
+ ['Крепкий орешек','+145 ОЗ. Через 2,9 с без входящего урона дополнительно восстанавливает 2,4% максимума ОЗ в секунду.','M16 3L28 9V20L16 29 4 20V9ZM16 8L23 12V17L16 23 9 17V12ZM16 13V18'],
+ ['Воздушный запас','Выносливость восстанавливается на 35% быстрее. Доступен второй воздушный рывок за обычную цену.','M3 8L13 15 3 22ZM15 8L25 15 15 22ZM5 28H27M8 4H22'],
+ ['Последний шанс','Смертельный удар оставляет 1 ОЗ и сразу лечит на 24% максимума. Раз в 65 с.','M16 28L4 16C-3 5 10 0 16 9C22 0 35 5 28 16ZM3 16H11L14 12 18 21 21 16H29'],
+ ['Броненосец','+330 ОЗ и +25% урона ударов рукой. Скорость ходьбы снижена на 0,45 м/с.','M4 9L10 4 16 8 22 4 28 9V19L22 28H10L4 19ZM4 13L16 19 28 13M16 19V28'],
+ ['Длинная обойма','Вместимость магазина выше на 30%. Число патронов округляется вверх.','M8 4H23V18L19 28H4L8 18ZM8 9H23M12 14H19M11 19H18M9 24H16'],
+ ['Лечебный залп','Попадание пулей лечит на 44 ОЗ по герою или 20 ОЗ по обычному крипу. Раз в 5 с.','M5 23V10L10 4 15 10V23ZM5 18H15M23 13V25M17 19H29M5 27H15'],
+ ['Разгон ствола','Каждое попадание даёт +2,5% урона следующим пулям, до +20%. Серия сбрасывается через 1 с без попаданий или при перезарядке.','M4 27V21H9V27ZM14 27V15H19V27ZM24 27V9H29V27ZM4 15L19 4M12 4H19V10'],
+ ['Силовой затвор','+24% урона ударов рукой. Тяжёлый удар по бойцу возвращает 45% магазина один раз за выпад.','M6 17L4 9 9 7 11 13 10 5 15 4 17 12 17 4 22 5 23 14 27 11 29 15 22 23H10ZM9 24V28H23V24'],
+ ['Катушка разряда','Каждое шестое попадание по бойцам наносит 32 спиритического урона цели и ещё двум противникам в пределах 7 м.','M17 3L8 18H16L12 29 25 13H17ZM5 8Q0 16 5 24M27 8Q32 16 27 24'],
+ ['Ядовитая дробь','6 попаданий по герою за 4 с отравляют его на 3 с. Яд наносит 2% максимума ОЗ спиритическим уроном в секунду и снижает лечение на 40%. Повтор обновляет эффект.','M11 3H21M13 3V12L4 26Q3 29 8 29H24Q29 29 28 26L19 12V3M9 19H23M13 24H14M19 22H20'],
+ ['Красная черта','Пока здоровье ниже 45%, даёт +32% к темпу огня, +18% к урону пуль и +1,2 м/с.','M16 3C17 12 24 11 24 6Q35 21 20 29L16 20 11 29Q-3 20 10 9L11 16Q17 10 16 3Z'],
+ ['Четвёртый калибр','Каждое четвёртое попадание по бойцу наносит на 95% больше урона пулей и замедляет на 0,55 с.','M16 4A12 12 0 1 0 16 28A12 12 0 1 0 16 4ZM18 9L10 19H21M18 9V23M16 1V5M16 27V31'],
+ ['Призрачный кастет','Удар рукой по бойцу наносит ещё 44 спиритического урона. Раз в 5 с.','M4 17L9 6H23L28 17 22 26H10ZM6 14H26M16 9V23M11 18L16 23 21 18'],
+ ['Тёплый пепел','Спиритический урон по герою восстанавливает 12 ОЗ/с в течение 3 с. Новые попадания продлевают лечение.','M4 21Q16 32 28 21M10 28H22M16 4Q6 10 16 16L16 21M8 7Q2 12 8 17M24 7Q30 12 24 17'],
+ ['Глушащая печать','Спиритический урон по герою или крипу снижает его темп огня на 27% на 2 с.','M4 12H10L17 6V26L10 20H4ZM21 12L29 20M29 12L21 20'],
+ ['Ртутный патрон','Применение навыка на 1 пополняет 65% магазина и прерывает перезарядку. Раз в 9 с.','M10 22V12L15 7 20 12V22ZM10 18H20M5 14A12 12 0 0 1 27 10L28 4M27 10L21 9M27 18A12 12 0 0 1 5 22L4 28M5 22L11 23'],
+ ['Прилив мощи','При применении навыка даёт +22% к спиритическому урону и +1,5 м/с на 4 с. Раз в 9 с.','M16 2L20 12 30 16 20 20 16 30 12 20 2 16 12 12ZM16 11L19 16 16 21 13 16Z'],
+ ['Пробой брони','Спиритический удар по герою от 45 базового урона добавляет спиритический урон в 6% его максимума ОЗ. Раз в 7 с.','M16 3L4 8V16L11 26 16 29 21 26 28 16V8ZM20 5L12 15 20 17 12 26'],
+ ['Эхо глубин','Спиритический удар по герою от 35 урона через 1 с вызывает взрыв в радиусе 5 м. Базовый урон — 45% удара, до 100. Замедляет на 1 с. Откат 6 с.','M16 13A3 3 0 1 0 16 19A3 3 0 1 0 16 13ZM9 9Q2 16 9 23M23 9Q30 16 23 23M5 5Q-4 16 5 27M27 5Q36 16 27 27'],
+ ['Обратный отсчёт','−32% времени восстановления четвёртого навыка и +20% к спиритическому урону. Сочетается с другими ускорителями.','M5 7A13 13 0 1 1 3 20M5 2V9H12M16 8V17L22 20M5 25L10 20']
+].map(([name,desc,path],id)=>({name,desc,path,id,cat:Math.floor(id/8)%3,price:800<<((id%8)>>1)}));
 const owns=(a,id)=>!!a?.bag?.includes(id),wallet=a=>a.souls-(a.spent||0),cells=a=>owns(a,1)?4:3;
+const magSize=a=>Math.ceil(HEROES[a.type].mag*(owns(a,32)?1.3:1));
+const frenzy=a=>owns(a,38)&&a.hp<a.max*.45;
+const itemHealth={0:145,6:90,22:110,25:35,27:65,28:145,31:330};
+function loadRounds(a,ratio){
+ a.ammo=min(magSize(a),a.ammo+Math.ceil(magSize(a)*ratio));a.reload=0
+}
 const inStore=a=>a.hp>0&&dist(a,stores[a.t])<=6.55&&a.y<3;
 function trade(g,a,id,sale=false){
  if(!inStore(a)||!Number.isInteger(id)||!goods[id]||g.win!==-1||!a.bag)return false;
@@ -81,14 +147,34 @@ function trade(g,a,id,sale=false){
   if(owns(a,id)||a.bag.length>=8||wallet(a)<cost)return false;
   a.bag.push(id);a.spent+=cost;
  }
- let dh=({0:145,6:90,22:110}[id]||0)*(sale?-1:1);
+ let dh=(itemHealth[id]||0)*(sale?-1:1);
  a.max+=dh;a.hp=clamp(a.hp+dh,1,a.max);
  if(id===1)a.energy=clamp(a.energy+(sale?-CELL:CELL),0,CELL*cells(a));
+ if(id===32)a.ammo=sale?min(a.ammo,magSize(a)):a.ammo+magSize(a)-HEROES[a.type].mag;
+ if(sale){
+  if(id===34)a.spool=0;
+  if(id===36)a.volts=0;
+  if(id===37)a.venomHits=[];
+  if(id===39)a.lucky=0;
+  if(id===41)a.warmth=0;
+  if(id===44)a.surge=0
+ }
  return true
 }
+const builds=[
+ [9,0,8,35,4,13,44,31],          // Буксир, короткая дистанция
+ [9,24,16,42,5,45,37,47],       // Искра, горение и ослабление
+ [32,33,34,2,4,36,13,39],       // Вуаль, длинные серии
+ [16,41,43,19,27,21,28,46],      // Звонарь, магия и лечение
+ [0,8,35,3,19,21,44,31],
+ [9,0,34,4,10,37,13,39],
+ [33,9,10,2,4,44,45,22],
+ [16,0,19,3,4,44,45,46]
+];
+const nextPurchase=a=>builds[a.type].find(id=>!owns(a,id));
 function shopAI(g,a){
  if(a.sandbox||!inStore(a)||wallet(a)<800)return;
- const path=[[9,0,8,11,4,13,22,6],[9,16,19,3,4,13,23,6],[9,0,8,2,4,12,14,6],[16,0,19,3,21,4,23,22]][a.type];
+ const path=builds[a.type];
  for(let id of path)if(!owns(a,id)&&!trade(g,a,id))break
 }
 
@@ -99,10 +185,10 @@ function progress(){
 function readyToBuy(a,n){
  let r=a.ranks[n];return r<0?(n===3?a.souls>=3800:a.keys>0&&a.ranks.slice(0,3).filter(v=>v>=0).length<3):r<3&&a.ap>=COST[r];
 }
-function charges(a,n){if(a.type===2&&n===1&&a.ranks[1]>=2)return 2;return a.type===1?(n===0&&a.ranks[0]>0?2:n===1&&a.ranks[1]===3?3:1):1}
+function charges(a,n){if(a.type===4&&n===1&&a.ranks[1]===3||a.type===5&&(n===0||n===2)&&a.ranks[n]===3||a.type===6&&!n&&a.ranks[0]>=1)return 2;if(a.type===2&&n===1&&a.ranks[1]>=2)return 2;return a.type===1?(n===0&&a.ranks[0]>0?2:n===1&&a.ranks[1]===3?3:1):1}
 function cooldown(a,n){
  let r=a.ranks[n];
- let cd=(a.type===3?[18,r===3?10:16,0,r>=2?38:54]:a.type===2?[r===3?8:14,19,0,r===3?34:50]:a.type?[12,r>=1?10:16,0,r>=2?32:52]:[r>=1?5:10,r>=1?6:10,r===3?5:10,r>=1?32:42])[n];return cd*(owns(a,18)?.86:1)*(owns(a,20)?.74:1)
+ let cd=a.type>=4?crewCooldown(a.type,n,r):(a.type===3?[18,r===3?10:16,0,r>=2?38:54]:a.type===2?[r===3?8:14,19,0,r===3?34:50]:a.type?[12,r>=1?10:16,0,r>=2?32:52]:[r>=1?5:10,r>=1?6:10,r===3?5:10,r>=1?32:42])[n];return cd*(owns(a,18)?.86:1)*(owns(a,20)?.74:1)*(n===3&&owns(a,47)?.68:1)
 }
 function upgrade(g,a,n){
  if(!Number.isInteger(n)||n<0||n>3||!readyToBuy(a,n))return false;
@@ -148,7 +234,7 @@ function claim(g,o,t,bullet=true){
  if(t!==o.t&&o.pending===undefined){o.pending=t;o.grace=g.tick+4;o.bullet=bullet;return}
  if(o.pending===t&&g.tick<o.grace)return;
  let a=g.h[t];o.taken=true;
- if(bullet){a.ammo=min(HEROES[a.type].mag,a.ammo+1);if(a.ammo)a.reload=0}
+ if(bullet){a.ammo=min(magSize(a),a.ammo+1);if(a.ammo)a.reload=0}
  gain(g,a,o.value,pos(o),t===o.t?'confirm':'deny')
 }
 function soulTick(g){
@@ -173,37 +259,82 @@ function soulTick(g){
 }
 function train(a){Object.assign(a,{ap:32,keys:0,souls:52000,sandbox:true,level:35,ranks:[0,0,0,0]});a.hp=a.max=HEROES[a.type].hp+35*vitalGain(a)}
 function autoBuild(g,a){
- const order=a.type===3?[0,1,2,3]:a.type?[2,0,1,3]:[2,1,0,3];
+ const order=a.type>=4?[[1,0,2,3],[0,2,1,3],[0,1,2,3],[2,0,1,3]][a.type-4]:a.type===3?[0,1,2,3]:a.type?[2,0,1,3]:[2,1,0,3];
  for(let k of order)if(a.ranks[k]===-1&&readyToBuy(a,k))upgrade(g,a,k);
  for(let tier=1;tier<4;tier++)for(let k of order)if(a.ranks[k]===tier-1&&readyToBuy(a,k))upgrade(g,a,k)
 }
-const bend=z=>3.5*sin(z*PI/33), span=z=>10.85+1.53*cos(.222*z), slope=z=>3.5*PI/33*cos(z*PI/33);
+const bend=z=>MAP_SCALE*3.5*sin(z*PI/BASE), span=z=>MAP_SCALE*(10.85+1.53*cos(.222*z/MAP_SCALE));
+const slope=z=>3.5*PI/33*cos(z*PI/BASE);
 const blocks=[],scenery=[];
 for(const s of [-1,1]){
  const place=(kind,offset,Z,width,depth,height)=>{
   const z=Z*s,x=bend(z)+offset*s;
   scenery.push({kind,x,z,s});blocks.push([x,z,width,depth,height,kind]);return [x,z]
  };
- const [X,Z]=place('cab',5.51,7.6,1.14,2.4,1.08);
+  // Scale positions separately from props, so car roofs remain jumpable.
+  const street=(kind,offset,z,...size)=>place(kind,offset*1.22,z*MAP_SCALE,...size);
+ const [X,Z]=street('cab',5.51,7.6,1.14,2.4,1.08);
  blocks.push([X,Z-.18*s,.967,1.22,1.79,'roof']);
- place('drum',-4.91,5.75,.545,.545,1.38);
- place('drum',-5.58,6.65,.545,.545,1.38);
- place('drum',-5.99,5.5,.545,.545,1.38);
- place('kiosk',-7.03,13.4,1.36,1.61,3.55);
- place('mail',6.32,14.55,.61,.53,1.41);
- place('metro',6.02,20.23,1.58,2.4,1.17);
- place('drum',-5.35,20,.545,.545,1.38);
- place('drum',-6.46,20.2,.545,.545,1.38);
- const [A,B]=place('sedan',-6.92,25.25,1.14,2.4,1.08);
+ street('drum',-4.91,5.75,.545,.545,1.38);
+ street('drum',-5.58,6.65,.545,.545,1.38);
+ street('drum',-5.99,5.5,.545,.545,1.38);
+ street('kiosk',-7.03,13.4,1.36,1.61,3.55);
+ street('mail',6.32,14.55,.61,.53,1.41);
+ street('metro',6.02,20.23,1.58,2.4,1.17);
+ street('drum',-5.35,20,.545,.545,1.38);
+ street('drum',-6.46,20.2,.545,.545,1.38);
+ const [A,B]=street('sedan',-6.92,25.25,1.14,2.4,1.08);
  blocks.push([A,B-.18*s,.967,1.22,1.79,'roof']);
- place('kiosk',8.55,29.24,1.36,1.61,3.55);
- place('hydrant',-8.28,30.77,.37,.37,.98);
- place('hydrant',7.23,3.15,.37,.37,.98);
- place('phone',8.62,.35,.72,.74,2.9);
- place('mail',-5.7,1.05,.61,.53,1.41)
+ street('kiosk',8.55,29.24,1.36,1.61,3.55);
+ street('hydrant',-8.28,30.77,.37,.37,.98);
+ street('hydrant',7.23,3.15,.37,.37,.98);
+ street('phone',8.62,.35,.72,.74,2.9);
+ street('mail',-5.7,1.05,.61,.53,1.41);
+  // The new side streets have hard cover and low steps on both approaches.
+  const crate=(x,z)=>place('freight',x,z,1.07,1.02,1.67);
+  const buffer=(x,z)=>place('buffer',x,z,1.55,.47,1.02);
+  const cargo=(x,z)=>place('container',x,z,1.53,2.69,2.75);
+  const coil=(x,z)=>place('coil',x,z,1.16,1.16,3.38);
+  crate(-12.4,4.4);coil(13.45,7.3);
+  buffer(6.7,6.35);cargo(-11.55,13.65);crate(10.24,15.2);
+  buffer(-6.48,15.7);place('tram',11.34,23.5,1.53,4.16,3.52);
+  crate(-6.5,25.15);coil(-11.36,27.7);buffer(6.35,26.35);
+  cargo(10.52,36.85);crate(6.48,39.46);buffer(-6.82,43.25);
+  coil(-11.34,49.34);crate(-9,55.25);crate(12.12,55.42);
+  buffer(-4.18,54.1);buffer(4.6,55.9);
 }
 for(let p of stores)blocks.push([p.x,p.z,1.81,1.08,3.54,'store']);
-const vitalGain=a=>a.type?11:13, bulletGain=a=>a.level*.014+(owns(a,15)?.56:0), spellGain=a=>a.level*.019+(owns(a,16)?.13:0)+(owns(a,22)?.41:0);
+// Investment follows the contents of the bag. A sale also removes its contribution.
+function spiritInvestment(a){
+ let value=0;
+ for(const id of a.bag||[])if(goods[id].cat===2)value+=goods[id].price;
+ const steps=min(36,value/800);
+ return (steps+min(6,steps))/100
+}
+const vitalGain=a=>a.type?11:13, bulletGain=a=>a.level*.014+(owns(a,15)?.56:0);
+const spellGain=a=>a.level*.019+spiritInvestment(a)+(owns(a,16)?.13:0)+(owns(a,22)?.41:0)+(a.surge>0?.22:0)+(owns(a,47)?.20:0);
+const arrowPower=(a,charge)=>58+60*charge+(a.ranks[0]>=2?28:0);
+// Damage school controls armour and effects. The scaling stat is independent.
+const schools={
+ shot:'weapon',bounce:'weapon',side:'weapon',thermite:'weapon',blastgun:'weapon',collision:'weapon',pellet:'weapon',
+ fist:'melee',ghoulHit:'melee',cinders:'pure',blessing:'pure',kiteFinish:'pure',sentry:'siege',
+ punch:'spirit',mine:'spirit',hook:'spirit',beam:'spirit',
+ oil:'spirit',trail:'spirit',burn:'spirit',blast:'spirit',needle:'spirit',focus:'spirit',
+ skull:'spirit',hands:'spirit',ghoul:'spirit',plunge:'spirit',siphon:'spirit',vortex:'spirit',
+ trap:'spirit',arrow:'spirit',snare:'spirit',kite:'spirit',pulse:'spirit',screen:'spirit',carbine:'spirit',switch:'spirit',
+ arc:'spirit',magic:'spirit',venom:'spirit',spiritFist:'spirit',echo:'spirit'
+};
+const damageSchool=kind=>schools[kind]||'spirit';
+const skillParts=[
+ [['fist','punch'],['mine'],['hook'],['beam']],
+ [['oil'],['trail'],['burn'],['blast']],
+ [['needle'],[],['shot','focus'],['shot']],
+ [['skull'],['hands','ghoulHit','ghoul'],[],['ghoulHit','ghoul']],
+ [['plunge'],[],['siphon'],['vortex']],
+ [['thermite','cinders'],['blastgun','collision'],['trap'],['shot','blessing']],
+ [['arrow'],['shot','side'],['snare'],['kite','kiteFinish']],
+ [['pulse'],['screen'],['shot','carbine'],['switch']]
+];
 const reviveDelay=a=>5+.35*a.level;
 const low=a=>a.hero?.593*(a.crouch||0):0;
 
@@ -234,7 +365,7 @@ function cameraFor(a,yaw=a.yaw,pitch=a.pitch,zoom=0){
   const dz=pivot[2]+v[2]*k*j/7;
   if(abs(pivot[0]+v[0]*k*j/7-bend(dz))>span(dz)-.01){k*=max(.05,(j-.94)/7);break}
  }
- if(v[2])k=min(k,(Math.sign(v[2])*40.65-pivot[2])/v[2]);
+ if(v[2])k=min(k,(Math.sign(v[2])*(MAP_END+.39)-pivot[2])/v[2]);
  k=max(.08,k);
  return {o:add(pivot,mul(v,k)),f,r,u,k,tan:.635-.208*zoom+.07*(a.rush||0)};
 }
@@ -267,7 +398,7 @@ function trace(g,a,yaw,pitch,width=0,range=43,zoom=0,ally=false){
 }
 function steer(a,dx,dz,dt){
  let rad=a.type?.42:.51;
- let z=clamp(a.z+dz*dt,-39.4,39.4),edge=span(z)-rad;
+ let z=clamp(a.z+dz*dt,-MAP_END,MAP_END),edge=span(z)-rad;
  let x=clamp(a.x+dx*dt,bend(z)-edge,bend(z)+edge);
  let floor=0;
  for(let b of boxes){
@@ -286,7 +417,7 @@ function steer(a,dx,dz,dt){
 }
 function spawn(t,type){
  const data=HEROES[type];
- return {t,type,id:t,x:bend(-sign(t)*29)-3.72*sign(t),z:-sign(t)*29,y:0,yaw:.106+(t?PI:0),pitch:-.09,hero:1,...motionStart(),hp:data.hp,max:data.hp,ammo:data.mag,...progress(),cd:[0,0,0,0],stock:[1,1,1,1],gate:[0,0,0,0],wind:0,guard:0,guardNext:0,dazed:0,swing:null,flinch:0,strikeNext:0,guardWon:false,fire:0,reload:0,dash:0,vx:0,vz:0,vy:0,ground:true,walk:0,step:0,burn:0,dot:0,shield:3.2,stun:0,dead:0,safe:0,kills:0,cs:0,deaths:0}
+ return {t,type,id:t,x:bend(-sign(t)*(BASE-4.15))-4.05*sign(t),z:-sign(t)*(BASE-4.15),y:0,yaw:.106+(t?PI:0),pitch:-.09,hero:1,...motionStart(),hp:data.hp,max:data.hp,ammo:data.mag,...progress(),cd:[0,0,0,0],stock:[1,1,1,1],gate:[0,0,0,0],wind:0,guard:0,guardNext:0,dazed:0,swing:null,flinch:0,strikeNext:0,guardWon:false,fire:0,reload:0,dash:0,vx:0,vz:0,vy:0,ground:true,walk:0,step:0,burn:0,dot:0,shield:3.2,stun:0,dead:0,safe:0,kills:0,cs:0,deaths:0}
 }
 const SIDES=['Бирюзовый причал','Алый причал'],FLAG=['#64e8dc','#ff8d69'];
 const record6=()=>({duel:0,siege:0,received:0,parries:0,shots:0,hits:0,streak:0,longest:0,recap:[]});
@@ -296,13 +427,13 @@ function noteDamage(g,a,b,n,kind){
  if(a.hero&&b.tower)s.siege+=n;
  if(!b.hero)return;
  g.book[b.t].received+=n;
- const bucket=kind==='sentry'?4:kind==='pellet'?3:kind==='fist'?1:kind==='shot'||kind==='bounce'?0:2;
+ const bucket=kind==='sentry'?4:kind==='pellet'?3:({weapon:0,melee:1,spirit:2,pure:5})[damageSchool(kind)];
  if(!b.recentHits)b.recentHits=[];
  const hits=b.recentHits;
  while(hits.length&&hits[0][0]<g.tick-720)hits.shift();
  hits.push([g.tick,bucket,n]);
  if(b.hp<=0){
-  let totals=[0,0,0,0,0];
+  let totals=[0,0,0,0,0,0];
   for(let [,i,d] of hits)totals[i]+=d;
   g.book[b.t].recap=totals.map(Math.round);
   g.book[b.t].streak=0;s.longest=max(s.longest,++s.streak)
@@ -310,7 +441,7 @@ function noteDamage(g,a,b,n,kind){
 }
 
 function startGame(type=0,other=type^1){
- let g={tick:0,wave:0,win:-1,book:[record6(),record6()],id:10,h:[spawn(0,type),spawn(1,other)],b:[0,1].map(t=>({x:0,y:0,z:-sign(t)*BASE,t,id:2+t,tower:1,nextShot:0,lastShot:-200,lock:null,bolt:null,hp:2170,max:2170,fire:0,yaw:PI*t})),c:[],rounds:[],orbs:[],bombs:[],hands:[],needles:[],zones:[],fx:[]};
+ let g={tick:0,fields:[],wave:0,win:-1,book:[record6(),record6()],id:10,h:[spawn(0,type),spawn(1,other)],b:[0,1].map(t=>({x:0,y:0,z:-sign(t)*BASE,t,id:2+t,tower:1,nextShot:0,lastShot:-200,lock:null,bolt:null,hp:2170,max:2170,fire:0,yaw:PI*t})),c:[],rounds:[],orbs:[],bombs:[],hands:[],needles:[],zones:[],fx:[]};
  wave(g);return g;
 }
 function wave(g){
@@ -323,8 +454,8 @@ function wave(g){
 }
 const protectedBase=(g,b)=>!g.c.some(m=>!m.summon&&m.hp>0&&m.t!==b.t&&dist(m,b)<TOWER_RANGE+1);
 const allUnits=g=>[...g.h,...g.c], enemies=(g,a)=>allUnits(g).filter(b=>b.t!==a.t&&b.hp>0&&!b.shield);
-function heal(a,n){if(a.hp>0)a.hp=min(a.max,a.hp+n*(a.coat>0&&a.anti?.67:1))}
-function debuff(a,k,d){a[k]=max(a[k]||0,d*(a.boost>0?.75:1))}
+function heal(a,n){if(a.hp>0)a.hp=min(a.max,a.hp+n*(a.scorch>0?.7:1)*(owns(a,27)?1.22:1)*(a.venom>0?.60:1)*(a.coat>0&&a.anti?.67:1))}
+function debuff(a,k,d){a[k]=max(a[k]||0,d*(a.boost>0?.75:1)*(owns(a,26)&&['stun','root','slow','suppressed'].includes(k)?.76:1))}
 function react(g,b,a,amount,kind){
  const heading=atan2(b.x-a.x,b.z-a.z),p=pos(b,b.hero?1.27-low(b):.814);
  const force=clamp(amount/85,.122,1.63);
@@ -390,11 +521,15 @@ function drain(g,a,b){
  a.credit=min(8,(a.creditEnd>g.tick?a.credit:0)+1);a.creditEnd=g.tick+300;
 }
 function itemDamage(g,a,b,d,kind){
- const gun=kind==='shot'||kind==='fist'||kind==='bounce',bullet=kind==='shot'||kind==='pellet'||kind==='bounce',weapon=gun||bullet;
+ const school=damageSchool(kind),gun=school==='weapon'||school==='melee',magic=school==='spirit';
+ const bullet=kind==='shot'||kind==='pellet'||kind==='side'||kind==='bounce';
+ if(school==='pure')return d;
  const n=g.tick;
+ const breaker=a.hero&&b.hero&&magic&&d>=45&&owns(a,45)&&!(a.breakNext>n);
+ if(breaker){a.breakNext=n+420;d+=b.max*.06;g.fx.push(['rite',pos(b,1),a.t,2])}
  if(b.hero){
   if(owns(b,15))d*=1.16;
-  if(weapon&&owns(b,4))d*=.72;
+  if(gun&&owns(b,4))d*=.72;
   if(bullet&&owns(b,7)){
    b.plates=((b.plates||0)+1)%5;
    if(!b.plates){g.fx.push(['clank',pos(b,1.3),b.t]);return 0}
@@ -404,24 +539,37 @@ function itemDamage(g,a,b,d,kind){
    b.dodges=((b.dodges||0)+1)%(b.ranks[3]===3?2:4);
    if(!b.dodges)return 0
   }
-  if(!weapon&&owns(b,5))d*=.7;
-  if(!weapon&&b.creditEnd>n)d*=1-b.credit*.01;
+  if(magic&&owns(b,5))d*=.7;
+  if(magic&&b.creditEnd>n)d*=1-b.credit*.01;
  }
- if(!weapon&&b.taxEnd>n)d*=1+b.tax*.01;
+ if(magic&&b.taxEnd>n)d*=1+b.tax*.01;
  if(!a.hero)return d;
  if(a.creditEnd>n)d*=1+a.credit*(gun?(a.ranks[2]>=2?.02:.01):a.ranks[2]>=1?.01:0);
  if(a.taxEnd>n)d*=1-a.tax*(gun?(g.h[1-a.t].ranks[2]>=2?.02:.01):g.h[1-a.t].ranks[2]>=1?.01:0);
  if(gun){
   if(kind==='shot'){
    const range=dist(a,b);
+   if(frenzy(a))d*=1.18;
+   if(owns(a,34)){
+    a.spool=a.spoolEnd>n?min(8,a.spool||0):0;
+    d*=1+.025*a.spool;a.spool=min(8,a.spool+1);a.spoolEnd=n+60
+   }
+   if(!b.tower&&owns(a,39)){
+    a.lucky=((a.lucky||0)+1)%4;
+    if(!a.lucky){d*=1.95;debuff(b,'slow',.55);g.fx.push(['clank',pos(b,1),a.t])}
+   }
+   if(b.snaredEnd>n)d*=1.2;
+   if(a.leapBuff>n)d*=1.18;
+   if(a.glide>0&&a.ranks[1]===3)d*=1.22;
    if(owns(a,8)&&range<=12)d*=1.22;
    if(owns(a,10)&&range>12)d*=1.26;
    if(owns(a,12)&&range<=9){d*=1.36;debuff(b,'slow',.6)}
    if(b.needleEnd>n)d*=1.12;
    if(a.type===2&&a.ranks[2]>=0&&!b.hero&&!b.tower&&!b.summon)d*=1.26;
+   if(a.type>=4&&!b.hero&&!b.tower&&!b.summon)d*=[1.19,1.18,1.16,1.16][a.type-4];
    if(a.type===2&&b.focusUntil>n)d+=b.focus*(a.ranks[2]===3?.52:.36)
   }
- }else{
+ }else if(magic){
   if(owns(a,17)&&d>=45&&!(a.mysticCD>n)){a.mysticCD=n+360;d+=42;g.fx.push(['rite',pos(b,1),a.t,2])}
   if(b.weakEnd>n)d*=1.18;
   if(owns(a,19))b.weakEnd=n+300;
@@ -432,6 +580,42 @@ function itemDamage(g,a,b,d,kind){
  }
  return d
 }
+function catalogueHit(g,a,b,d,shot,magic){
+ const n=g.tick;
+ if(b.tower)return;
+ if(magic){
+  if(owns(a,42))debuff(b,'suppressed',2);
+  if(!b.hero)return;
+  if(owns(a,41))a.warmth=3;
+  if(b.hp&&d>=35&&owns(a,46)&&!(a.echoNext>n)){
+   a.echoNext=n+360;b.echoAt=n+60;b.echoPower=min(100,d*.45);
+   g.fx.push(['rite',pos(b,1),a.t,2])
+  }
+ }
+ if(!shot)return;
+ if(owns(a,33)&&!b.summon&&!(a.tonicNext>n)){
+  a.tonicNext=n+300;heal(a,b.hero?44:20)
+ }
+ if(owns(a,37)&&b.hero&&b.hp){
+  a.venomHits=(a.venomHits||[]).filter(t=>n-t<240);a.venomHits.push(n);
+  if(a.venomHits.length===6){
+   a.venomHits=[];if(!b.venom)b.poisonAt=n+60;b.venom=3;b.venomEnd=n+180;
+   g.fx.push(['rite',pos(b,1),a.t,8])
+  }
+ }
+ if(owns(a,36)){
+  a.volts=((a.volts||0)+1)%6;
+  if(!a.volts){
+   const arcs=enemies(g,a).filter(v=>v!==b&&v.summon!=='grave'&&dist(b,v)<=7&&enemyVisible(b,v))
+    .sort((v,w)=>dist(b,v)-dist(b,w)).slice(0,2);
+   g.fx.push(['rite',pos(b,1),a.t,2]);
+   for(const v of [b,...arcs]){
+    if(v!==b)g.fx.push(['ray',pos(b,1),pos(v,1),a.t,'gold',a.id]);
+    if(v.hp)hurt(g,v,32,a,'arc')
+   }
+  }
+ }
+}
 function afterHit(g,a,b,d,kind){
  if(!d)return;
  reveal(g,b);
@@ -439,13 +623,14 @@ function afterHit(g,a,b,d,kind){
   b.sleep=0;if(b.nightmare)debuff(b,'slow',1.8)
  }
  if(!a.hero)return;
- const shot=kind==='shot',magic=!shot&&kind!=='bounce'&&kind!=='fist';
+ const shot=kind==='shot',magic=damageSchool(kind)==='spirit';
  if(!b.tower&&!b.summon){
-  let k=(owns(a,6)?.22:0)+(magic&&owns(a,3)?.21:0)+(shot&&owns(a,2)?.19:0);
+  let k=(owns(a,6)&&damageSchool(kind)!=='pure'?.22:0)+(magic&&owns(a,3)?.21:0)+(shot&&owns(a,2)?.19:0);
   if(shot&&a.encore>g.tick)k+=.25;
   if(shot&&a.type===3)k+=.08;
   heal(a,d*min(.65,k))
  }
+ catalogueHit(g,a,b,d,shot,magic);
  if(shot){
   if(owns(a,13)&&!(a.burstNext>g.tick)){a.burstEnd=g.tick+180;a.burstNext=g.tick+480}
   if(owns(a,14)&&!b.tower){
@@ -480,7 +665,7 @@ function graveAim(g,a,i){
  let len=clamp(hit?dist(a,hit):hypot(p[0]-a.x,p[2]-a.z),1.3,15);
  const v=unit([(hit?hit.x:p[0])-a.x,0,(hit?hit.z:p[2])-a.z]);
  len=min(len,max(0,solid(pos(a,.58),v,len+.7)-.73));
- let z=clamp(a.z+v[2]*len,-38.5,38.5),x=clamp(a.x+v[0]*len,bend(z)-span(z)+.7,bend(z)+span(z)-.7);
+ let z=clamp(a.z+v[2]*len,-MAP_END+.9,MAP_END-.9),x=clamp(a.x+v[0]*len,bend(z)-span(z)+.7,bend(z)+span(z)-.7);
  return {x,z,y:0}
 }
 function otherCast(g,a,i,keys){
@@ -494,7 +679,7 @@ function otherCast(g,a,i,keys){
    targets.sort((b,c)=>(b.hero?-20:0)+dist(a,b)-(c.hero?-20:0)-dist(a,c));
    let b=targets[0];
    if(b){
-    a.fire=.067;a.noteHand=!a.noteHand;fireLine(g,a,pos(b,b.hero?1.16:.76),'silk');
+    a.fire=.067;a.noteHand=!a.noteHand;fireLine(g,a,pos(b,b.hero?1.16:.76),'silk','dance');
     if(hurt(g,b,r[3]>=1?16:12,a))focus(g,a,b,1)
    }
   }
@@ -537,6 +722,14 @@ function witchcraft(g){
  const n=g.tick;
  for(let a of g.h){
   if(!a.hp)continue;
+  if(a.echoAt&&n>=a.echoAt){
+   a.echoAt=0;shock(g,g.h[1-a.t],pos(a,1),5,a.echoPower,'echo')
+  }
+  if(a.venom>0){
+   if(n>=a.poisonAt){a.poisonAt+=60;hurt(g,a,a.max*.02,g.h[1-a.t],'venom')}
+   a.venom=max(0,a.venomEnd-n)*TICK
+  }
+  if(!a.hp)continue;
   if(owns(a,21)&&!(a.pulseNext>n)){
    let crowd=enemies(g,a).filter(b=>dist(a,b)<7&&enemyVisible(a,b)&&b.summon!=='grave');
    if(crowd.length){
@@ -551,7 +744,7 @@ function witchcraft(g){
   if(b&&b.hp&&dist(b,{x:d.p[0],z:d.p[2]})<1.82&&abs(b.y+1-d.p[1])<1.45&&hurt(g,b,49,a,'needle')){
    if(r>=1)b.needleEnd=n+360;
    if(r>=2)focus(g,a,b,12);
-   b.sleep=r>=2?3.6:2.6;b.wakeAt=n+15;b.nightmare=r===3;
+   b.sleep=(r>=2?3.6:2.6)*(owns(b,26)?.76:1);b.wakeAt=n+15;b.nightmare=r===3;
    g.fx.push(['rite',pos(b,1.35),d.t,2])
   }
   return false
@@ -581,14 +774,18 @@ function summonStep(g,m){
  let b=targets.sort((x,y)=>score(x)-score(y))[0];
  if(!b&&!skull&&dist(m,g.b[1-m.t])<6)b=g.b[1-m.t];
  if(skull&&n-m.born<28&&dist(m,m.dest)>1.4)b=null;
- let v=b||(skull?(n-m.born<28?m.dest:a):{x:bend(m.z+2),z:sign(m.t)*33});
+ let v=b||(skull?(n-m.born<28?m.dest:a):{x:bend(m.z+2*sign(m.t)),z:sign(m.t)*BASE});
  let angle=(m.phi||0)+n*.035;
  let dx=v.x-m.x+(skull?sin(angle)*(b?1.4:1.9):0),dz=v.z-m.z+(skull?cos(angle)*(b?1.4:1.9):0);
  let len=hypot(dx,dz),pace=skull?max(3,min(24,len*5)):5.3*(a.ranks[3]>=1?1.35:1);
  if(b&&!skull&&dist(m,b)<(b.tower?3.35:1.75))pace=0;
  m.yaw=atan2(b?b.x-m.x:dx,b?b.z-m.z:dz);
  const k=m.root>0?0:min(pace/max(.001,len),60)*(m.slow>0?.68:1);
- if(skull){m.x+=dx*k*TICK;m.z+=dz*k*TICK;m.y=.78+.22*sin(n*.077+m.phi)}
+ if(skull){
+  m.z=clamp(m.z+dz*k*TICK,-MAP_END,MAP_END);
+  const x=bend(m.z),edge=span(m.z)-.24;
+  m.x=clamp(m.x+dx*k*TICK,x-edge,x+edge);m.y=.78+.22*sin(n*.077+m.phi)
+ }
  else{steer(m,dx*k,dz*k,TICK);if(m.ground&&m.walk<.35&&pace>0&&!m.root)m.vy=8.5}
  m.fire=max(0,m.fire-TICK);
  if(!b||m.fire||dist(m,b)>(skull?3.5:b.tower?3.55:1.88)||!enemyVisible(m,b))return;
@@ -601,17 +798,18 @@ function summonStep(g,m){
   for(let v of [...enemies(g,a),g.b[1-m.t]])if(dist(m,v)<3.65&&enemyVisible(m,v)){
    hurt(g,v,v.tower?46:(a.ranks[3]===3?122:67),a,'ghoul');debuff(v,'slow',1.45)
   }
- }else hurt(g,b,34,a,'ghoul');
+ }else hurt(g,b,34,a,'ghoulHit');
  if(a.ranks[2]===3)drain(g,a,b);
 }
 
-function hurt(g,b,amount,a,kind='shot'){
+function hurt(g,b,amount,a,kind='shot',headPoint=null){
  if(!b||b.t===a.t||b.hp<=0||b.shield>0||g.win!==-1)return 0;
  if(b.summon==='grave'){
   if(kind!=='fist'||amount<110)return 0;
   b.hp--;g.fx.push(['rite',pos(b,.85),b.t,7]);return 1
  }
- const physical=kind==='shot'||kind==='fist'||kind==='bounce';
+ const school=damageSchool(kind),crit=!!(headPoint&&b.hero&&school==='weapon');
+ if(crit)amount*=kind==='shot'&&a.type===5&&liveBolts(g,a)?1.3:1.45;
  amount=itemDamage(g,a,b,amount,kind);if(!amount)return 0;
  if(b.tower){
   // The siege bonus is exclusive to creeps, starting with wave seven.
@@ -619,39 +817,54 @@ function hurt(g,b,amount,a,kind='shot'){
   amount*=a.hero?(protectedBase(g,b)?.12:.85):1.28*siege
  }
  if(a.bot&&kind!=='bounce')amount*=.76;
- if(a.hero&&kind!=='bounce'){
-  amount*=1+(physical?bulletGain(a):spellGain(a));
-  if(!physical&&a.burn>0&&a.weakened)amount*=.65;
+ if(a.hero&&kind!=='bounce'&&kind!=='kiteFinish'){
+  const spirit=school==='spirit';
+  amount*=1+(spirit&&kind!=='carbine'?spellGain(a):bulletGain(a));
+  if(spirit&&a.burn>0&&a.weakened)amount*=.65;
   if(kind==='shot'&&b.mark>0)amount*=1.2;
   if(b.coat>0)amount*=b.anti?1.33:1.16;
+  if(b.rhythmEnd>g.tick)amount*=1+b.rhythm*b.rhythmRate;
  }
- let points=min(b.hp,amount);
+ const rescue=b.hero&&amount>=b.hp&&owns(b,30)&&!(b.rescueNext>g.tick);
+ let points=min(b.hp-(rescue?1:0),amount);
  b.hp-=points;noteDamage(g,a,b,points,kind);b.safe=2.9;react(g,b,a,points,kind);
+ if(rescue){
+  b.rescueNext=g.tick+3900;heal(b,b.max*.24);g.fx.push(['rite',pos(b,1),b.t,9],['rescue',b.t])
+ }
  let killingBlow=b.hp<=0;afterHit(g,a,b,points,kind);
  if(a.hero&&a.type===1&&b.coat>0&&a.ranks[0]>=2)heal(a,points*.2);
- if(a.hero||b.hero)g.fx.push(['hit',b.id,a.t,Math.round(points),pos(b,b.tower?4:b.hero?2.16:1.36),!!a.hero]);
+ if(points>0&&(a.hero||b.hero)){
+  g.fx.push(['hit',b.id,a.t,max(1,Math.round(amount)),pos(b,b.tower?4:b.hero?2.16:1.36),!!a.hero,school,crit,kind]);
+  if(crit)g.fx.push(['critical',headPoint,a.t])
+ }
  if(!killingBlow)return points;deathChime(g,b);
  g.fx.push(['boom',pos(b,b.tower?3:1),b.t,b.tower?6:b.hero?2.1:1]);
  if(b.tower){g.win=a.t;return points}
  if(b.hero){
   b.swing=null;b.guard=0;b.dazed=0;b.linkEnd=b.cloak=b.dance=b.sleep=b.root=0;endMotion(b);b.dead=reviveDelay(b);b.deaths++;g.h[a.t].kills++;g.fx.push(['ko',b.t]);
-  b.beam=null;b.hook=null;b.fuse=0;b.run=0;b.launch=b.pull=null;b.burn=0;b.stun=0;
+  b.shove64=b.kite=null;b.bowAt=b.chargeAt=b.glide=b.diveAt=b.bolts=0;b.beam=null;b.hook=null;b.fuse=0;b.run=0;b.launch=b.pull=null;b.burn=0;b.stun=0;
  }else if(!b.summon)soulDrop(g,b,a,kind==='fist');
  return points
 }
-function fireLine(g,a,p,mode){
- const o=add(pos(a,a.hero?1.46-low(a):a.tower?4.85:.94),mul(right(a.yaw),a.hero?.66:0));
- if(mode==='ghast'){
-  const muzzle=add(add(pos(a,1.885-low(a)),mul(right(a.yaw),.42)),mul(aimDir(a.yaw,0),.7));
-  g.fx.push(['ray',muzzle,p,a.t,mode,a.id])
- }else if(mode==='silk'){
-  const muzzle=add(add(pos(a,1.512-low(a)),mul(right(a.yaw),(a.dance?a.noteHand:a.ammo%2)?.427:-.427)),mul(aimDir(a.yaw,0),1.24));
-  g.fx.push(['ray',muzzle,p,a.t,mode,a.id])
- }else if(mode==='gun'||mode==='fire'){
-  let muzzle=add(pos(a,(a.type?1.35:1.324)-low(a)),mul(right(a.yaw),a.type?.456:.831));
-  const barrel=unit(sub(p,muzzle));
-  g.fx.push(['ray',add(muzzle,mul(barrel,min(a.type?.99:1.28,hypot(...sub(p,muzzle))*.82))),p,a.t,mode,a.id])
- }else g.fx.push(['ray',o,p,a.t,mode,a.id]);
+function fireLine(g,a,p,mode,trail=''){
+ // The left and right barrels alternate only for Veil. This is purely visual.
+ const type=a.type,side=type===2?((a.dance?a.noteHand:a.ammo%2)?.427:-.427):[.831,.456,0,.42,.505,.32,.31,.32][type],
+   height=[1.29,1.479,1.569,1.92,1.49,1.611,1.589,1.611][type],
+   reach=[1.27,1.323,1.197,.707,.975,1.612,1.384,1.195][type];
+ const grip=add(pos(a,height-low(a)),mul(right(a.yaw),side));
+ const muzzle=add(grip,mul(aimDir(a.yaw,a.pitch*.82),min(reach,hypot(...sub(p,grip))*.82)));
+ g.fx.push(['ray',muzzle,p,a.t,mode,a.id,trail]);
+
+
+
+
+
+
+
+
+
+
+
 }
 function heat(g,a,b,head=false,skill=false){
  if(!b||b.tower||b.hp<=0||b.shield||a.ranks[2]<0||b.t===a.t)return;
@@ -667,6 +880,8 @@ function heat(g,a,b,head=false,skill=false){
 function ready(a,n){return a.ranks[n]>=0&&a.stock[n]>0&&a.gate[n]<=0}
 function spend(a,n){
  a.stock[n]--;a.shield=0;
+ if(n===0&&owns(a,43)&&!a.silverCD&&a.ammo<magSize(a)){loadRounds(a,.65);a.silverCD=9}
+ if(owns(a,44)&&!a.surgeCD){a.surge=4;a.surgeCD=9}
  if(a.cd[n]<=0)a.cd[n]=cooldown(a,n);
  a.gate[n]=n===0&&a.type?1.1:.48;
 }
@@ -689,6 +904,7 @@ function shock(g,a,p,r,damage,kind,group=null){
   if(l>r+.28||solid(p,unit(delta),l)<l-.12)continue;
   if(kind==='punch'&&v.lastPunch===group){debuff(v,'suppressed',5);continue}
   let points=hurt(g,v,damage,a,kind);
+  if(kind==='echo'&&points>0)debuff(v,'slow',1);
   if(kind==='blast'){
    debuff(v,'stun',a.ranks[3]===3?2.15:1.25);heat(g,a,v,false,true);leech+=points;
   }else if(kind==='punch'){debuff(v,'suppressed',5)}
@@ -709,7 +925,7 @@ function upper(g,a,ally){
  if(!targets.length){if(!a.bot)g.fx.push(['miss',a.t,0]);return}
  const group=g.id++;
 
- spend(a,0);a.punch=.47;
+ spend(a,0);a.castAt=g.tick;a.casting=0;a.punch=.47;
  if(targets.some(b=>b.t!==a.t&&counter(g,a,b)))return;
  g.fx.push(['punch',pos(a,1),a.t,a.yaw]);
  for(let b of targets){
@@ -727,13 +943,13 @@ function upper(g,a,ally){
  }
 }
 function mine(g,a,b){
- spend(a,1);a.plant=.34;
+ spend(a,1);a.castAt=g.tick;a.casting=1;a.plant=.34;
  if(a.ranks[1]===3)a.boost=6;
  g.bombs.push({id:b.id,t:a.t,p:pos(b,b.hero?1.66:1.18),d:3.5,own:b===a,strength:(115+(a.ranks[1]>=2?85:0))*(1+a.bonus)});
  g.fx.push(['plant',pos(b,1.4),a.t]);
 }
 function castHook(g,a,i){
- spend(a,2);
+ spend(a,2);a.castAt=g.tick;a.casting=2;
  let r=a.ranks[2]>=2?60:30,aim=trace(g,a,a.yaw,a.pitch,.32,r,i.zoom?1:0,!!i.ally);
  let origin=add(pos(a,1.39),mul(right(a.yaw),-.74));
  let goal=aim.hit&&!aim.hit.tower?pos(aim.hit,aim.hit.hero?1.1:.79):aim.p;
@@ -762,7 +978,7 @@ function hookStep(g,a){
   h.returning=true;h.id=victim.id;
   victim.pull={t:a.t,d:.84};victim.launch=null;victim.run=0;victim.vx=victim.vz=0;
   if(victim.t!==a.t){
-   hurt(g,victim,47,a,'fist');
+   hurt(g,victim,47,a,'hook');
    if(a.ranks[2]>=1)debuff(victim,'mark',6)
   }
   g.fx.push(['clank',pos(victim,1),a.t])
@@ -809,7 +1025,7 @@ function beamTick(g,a){
  }
 }
 function napalm(g,a){
- spend(a,0);a.spray=.44;
+ spend(a,0);a.castAt=g.tick;a.casting=0;a.spray=.44;
  let d=aimDir(a.yaw,a.pitch),o=pos(a,1.53);
  g.fx.push(['oil',o,a.t,d]);
  for(let b of enemies(g,a)){
@@ -823,13 +1039,14 @@ const BLOCK=30,WHIFF=300,RIPOSTE=120,CHARGE=20,SPRING=13;
 const blocking=(a,tick)=>a.hp>0&&a.guard>tick;
 const dizzy=(a,tick)=>a.hp>0&&a.dazed>tick;
 function falloff(a,d){
+ if(a.type>=4)return mix(1,.18,clamp((d-(a.type===6?24:14))/(HEROES[a.type].range-(a.type===6?24:14)),0,1));
  const scale=!a.type&&a.powerTime>0?2:1;
  const start=(a.type?14:11)*scale, end=(a.type?34:32)*scale;
  return mix(1,.14,clamp((d-start)/(end-start),0,1))
 }
 function defend(g,a,i){
  if(!a.hp)return;
- if(i.guard&&!a.roll&&!a.air&&!a.climb&&g.tick>=a.guardNext&&!a.stun&&!dizzy(a,g.tick)&&!a.pull&&!a.launch&&!a.beam&&!a.run&&!a.swing){
+ if(!a.bowAt&&!a.diveAt&&!a.kite&&i.guard&&!a.roll&&!a.air&&!a.climb&&g.tick>=a.guardNext&&!a.stun&&!dizzy(a,g.tick)&&!a.pull&&!a.launch&&!a.beam&&!a.run&&!a.swing){
   a.guard=g.tick+BLOCK;a.guardNext=a.guard+WHIFF;a.guardWon=false;a.wind=0;a.shield=0;
   g.fx.push(['guard',pos(a,1.35),a.t]);
  }
@@ -892,11 +1109,17 @@ function settleMelee(g,a){
  const orb=g.orbs.find(o=>o.air&&o.age>.14&&dist(o,a)<3.2&&!o.taken&&enemyVisible(a,o));
  if(orb)claim(g,orb,a.t,false);
  if(!b)return;
- const power=(s.heavy?154:72)*(a.type?.96:1);
+ const power=(s.heavy?154:72)*(a.type?.96:1)*(1+(owns(a,35)?.24:0)+(owns(a,31)?.25:0));
  for(let {b:v} of targets){
   if(v!==b&&(!s.heavy||v.tower||v.hero))continue;
   let dmg=hurt(g,v,power*(b===v?1:.64),a,'fist');
   if(!dmg)continue;
+  if(!v.tower&&v.summon!=='grave'){
+   if(s.heavy&&owns(a,35)&&!s.loaded){loadRounds(a,.45);s.loaded=true}
+   if(v.hp&&owns(a,40)&&!(a.fistNext>g.tick)){
+    a.fistNext=g.tick+300;g.fx.push(['rite',pos(v,1),a.t,2]);hurt(g,v,44,a,'spiritFist')
+   }
+  }
   if(v.hero){
    let force=s.heavy?11:3;
    v.vx+=sin(s.yaw)*force;v.vz+=cos(s.yaw)*force;v.flinch=g.tick+(s.heavy?14:8);
@@ -1002,7 +1225,7 @@ function moveHero(g,a,i,dx,dz,speed){
  if(!want)a.lockSlide=0;
  if(active&&i.dash&&!a.roll&&!a.air&&!a.climb&&!a.dash){
   const down=!ground&&want;
-  if((ground||(down?!a.diving:!a.airDash))&&useCell(g,a,down?.5:1)){
+  if((ground||(down?!a.diving:a.airDash<(owns(a,29)?2:1)))&&useCell(g,a,down?.5:1)){
    a.slide=a.skid=a.sprint=0;a.dash=.26;
    let y=walk?atan2(dx,dz):a.yaw;
    if(ground){
@@ -1011,7 +1234,7 @@ function moveHero(g,a,i,dx,dz,speed){
     a.diving=1;a.vy=-21;a.runX*=.45;a.runZ*=.45;fx('dive')
    }else{
     a.moveYaw=atan2(sin(y)*17+a.runX*.52,cos(y)*17+a.runZ*.52);
-    a.airDash=1;a.air=17;a.vy=1.36;fx('gust')
+    a.airDash++;a.air=17;a.vy=1.36;fx('gust')
    }
   }
  }
@@ -1063,7 +1286,7 @@ function moveHero(g,a,i,dx,dz,speed){
  if(a.slide&&(!a.ground||!want&&a.slide>17||a.slideSpeed<3.26))a.slide=0;
  let sprint=active&&a.ground&&!want&&walk>.85&&!i.fire&&!i.zoom&&!a.roll&&!a.slide&&!a.slow&&!a.skid;
  a.sprint=clamp(a.sprint+(sprint?1/45:-.106),0,1);
- let pace=speed+(a.type?2.97:3.47)*a.sprint**2;
+ let pace=speed+((a.type?2.97:3.47)+(owns(a,25)?2.1:0))*a.sprint**2;
  const wasRoll=a.roll>0,wasAir=a.air>0;
  if(a.roll){
   let phase=1-a.roll/ROLL,v=9.78+6.65*sin(PI*phase);
@@ -1086,6 +1309,9 @@ function moveHero(g,a,i,dx,dz,speed){
  }
  const prevY=a.vy,prevFoot=Math.floor(a.step/PI),oldX=a.x,oldZ=a.z;
  if(a.beam?.hover)a.vy=22*TICK;
+ if(a.glide>0&&a.vy<-.98)a.vy=-.98;
+ if(a.kite){a.runX=a.runZ=0}
+ if(a.diveAt){a.vy=-24;a.runX=sin(a.yaw)*12;a.runZ=cos(a.yaw)*12}
  steer(a,a.runX+a.vx,a.runZ+a.vz,TICK);
  if(abs(a.x-oldX)<.001)a.runX*=.45;
  if(abs(a.z-oldZ)<.001)a.runZ*=.45;
@@ -1103,17 +1329,274 @@ function moveHero(g,a,i,dx,dz,speed){
  return wasRoll||wasAir
 }
 
+// Short-lived hazards are sent with the world state. All timings below are server ticks.
+const liveBolts=(g,a)=>a.type===5&&a.bolts>0&&a.boltEnd>g.tick;
+const gunRange=(g,a)=>liveBolts(g,a)?43:HEROES[a.type].range||(a.type===3?(owns(a,10)?21:17):a.type?34:(a.powerTime>0?64:32)+a.level*.48);
+const crewUnits=(g,a)=>enemies(g,a).filter(v=>v.summon!=='grave');
+const skillCharge=(g,a)=>clamp((g.tick-(a.bowAt||a.chargeAt||g.tick))/(a.type===6?(a.ranks[0]===3?33:60):(a.ranks[2]===3?39:72)),0,1);
+function aimSpot(g,a,reach){
+ const {hit,p}=trace(g,a,a.yaw,a.pitch,.22,reach),o=pos(a,1);
+ let v=sub(hit?pos(hit,1):p,o),l=hypot(v[0],v[2]);
+ if(!hit&&v[1]<-1)l*=min(1,(a.y+1)/-v[1]);
+ const d=unit([v[0],0,v[2]]);
+ const k=min(clamp(l,1.3,reach),max(0,solid(o,d,reach+.35)-.38));
+ const z=clamp(a.z+d[2]*k,-MAP_END+.25,MAP_END-.25);
+ const x=clamp(a.x+d[0]*k,bend(z)-span(z)+.25,bend(z)+span(z)-.25);
+ const y=12-solid([x,12,z],[0,-1,0],12);
+ return [x,y+.12,z]
+}
+function addField(g,a,kind,p,r,delay,life,rank){
+ let q={kind,p,r,origin:pos(a,1.5),at:g.tick,t:a.t,next:g.tick+delay,end:g.tick+life,rank,yaw:a.yaw,seen:[],wave:0};
+ g.fields.push(q);
+ if(kind!=='screen')g.fx.push(['ray',pos(a,1.45),p,a.t,'gold',a.id,'lob']);
+ return q
+}
+function inSphere(g,a,p,r){
+ return crewUnits(g,a).filter(v=>{
+  const delta=sub(pos(v,v.hero?1:.75),p),l=hypot(...delta);
+  return l<=r+.18&&solid(p,unit(delta),l)>=l-.08
+ })
+}
+const burst64=(g,a,p,r,kind)=>g.fx.push(['burst',p,a.t,r,kind]);
+function crewCone(g,a,r,arc){
+ const f=aimDir(a.yaw,0);
+ return crewUnits(g,a).filter(b=>{
+  let d=sub(pos(b,1),pos(a,1));
+  return hypot(...d)<=r&&enemyVisible(a,b)&&(dist(a,b)<1.55||dot(f,unit(d))>arc)
+ })
+}
+function wallPoint(q,o,p,pad=0){
+ const f=aimDir(q.yaw,0),u=dot(sub(o,q.p),f),v=dot(sub(p,q.p),f);
+ if(u*v>0&&min(abs(u),abs(v))>pad)return null;
+ const x=add(o,mul(sub(p,o),abs(u-v)<1e-6?1:clamp(u/(u-v),0,1))),d=sub(x,q.p);
+ return abs(dot(d,right(q.yaw)))<=q.r+pad&&d[1]>-.18-pad&&d[1]<3.75+pad?x:null
+}
+function blockShot(g,a,o,p){
+ for(const q of g.fields)if(q.kind==='screen'&&q.t!==a.t&&q.end>g.tick){
+  const pt=wallPoint(q,o,p);
+  if(pt){g.fx.push(['clank',pt,q.t]);return pt}
+ }
+ return null
+}
+function crossScreen(g,q,b){
+ if(!b.hp||q.seen.includes(b.id))return;
+ q.seen.push(b.id);hurt(g,b,q.rank===3?100:48,g.h[q.t],'screen');debuff(b,'slow',1);
+ if(q.rank>=2)debuff(b,'silence',1.5)
+}
+function updateFields(g){
+ const n=g.tick;
+ for(let q of g.fields){
+  if(n<q.next||n>=q.end)continue;
+  const a=g.h[q.t],r=q.rank,k=q.kind;
+  if(k==='screen'){
+   for(let b of crewUnits(g,a)){
+    const p=pos(b,.85);
+    if(wallPoint(q,q.last?.[b.id]||p,p,.38))crossScreen(g,q,b);
+    (q.last??={})[b.id]=p
+   }
+   continue
+  }
+  const radius=k==='pulse'?q.r+.72*q.wave:q.r;
+  const targets=inSphere(g,a,q.p,radius);
+  if(k==='trap'||k==='snare'){
+   if(!targets.length&&!q.trigger)continue;
+   for(let b of targets){
+    hurt(g,b,k==='trap'?62:55,a,k);debuff(b,'root',k==='trap'?1.15:1);
+    if(k==='trap'){if(r>=2)b.snaredEnd=n+300;break}
+    if(r===3)debuff(b,'silence',1.7)
+   }
+   q.end=n
+  }else if(k==='vortex'){
+   const pull=n<q.at+51;
+   for(let b of targets){
+    if(pull){
+     const dir=unit(sub(q.p,pos(b)));
+     b.vy??=0;steer(b,dir[0]*7,dir[2]*7,0.008)
+    }else{
+     hurt(g,b,r===3?210:145,a,k);b.vy=9;b.ground=false;
+     if(r===3)debuff(b,'stun',.9)
+    }
+   }
+   if(pull)continue;
+   q.end=n
+  }else{
+   for(let b of targets){
+    if(k==='pulse'){
+     hurt(g,b,r>=2?35:25,a,k);debuff(b,'slow',.55);
+     b.rhythm=min(4,(b.rhythmEnd>n?b.rhythm:0)+1);b.rhythmEnd=n+180;b.rhythmRate=r===3?.06:.04
+    }else{
+     hurt(g,b,(q.wave?22:56)+(r>=2?9:0),a,q.wave?'cinders':k);debuff(b,'scorch',1.6)
+    }
+   }
+   q.next=n+(k==='pulse'?39:36);
+   if(++q.wave===4)q.end=n
+  }
+  burst64(g,a,q.p,radius,k)
+ }
+ g.fields=g.fields.filter(q=>q.end>n)
+}
+function longArrow(g,a,i){
+ const c=cameraFor(a,a.yaw,a.pitch,i.zoom?1:0),o=pos(a,1.5);
+ const d=unit(sub(add(c.o,mul(c.f,solid(c.o,c.f,45+c.k))),o));
+ const limit=solid(o,d,45),p=add(o,mul(d,limit)),power=arrowPower(a,skillCharge(g,a));
+ fireLine(g,a,p,'gold','arrow');a.bowAt=0;a.fire=max(a.fire,.2);
+ const near=(p,r)=>{
+  const v=sub(p,o),t=dot(v,d);
+  return t>=0&&t<limit+.05&&hypot(...sub(v,mul(d,t)))<r
+ };
+ for(const v of crewUnits(g,a))if(near(pos(v,1),v.hero?1.12:.9)||near(pos(v,1.62),.65))hurt(g,v,power,a,'arrow');
+ for(const q of g.fields)if(q.t===a.t&&q.kind==='snare'&&near(q.p,1.95)){
+  q.trigger=true;q.next=g.tick;q.r+=1.75
+ }
+}
+function flyKite(g,a,i,detonate){
+ const k=a.kite,v=aimDir(i.yaw,i.pitch),travel=.54;
+ const length=solid(k.p,v,travel),p=add(k.p,mul(v,length));
+ k.p=p;k.yaw=i.yaw;
+ const impact=crewUnits(g,a).some(b=>hypot(...sub(pos(b,1),p))<(b.hero?1.25:.84));
+ if(detonate||g.tick>=k.end||length<travel||impact||abs(p[2])>MAP_END||abs(p[0]-bend(p[2]))>span(p[2])){
+  const rank=a.ranks[3],radius=rank>=1?6:4.5;
+  const center=add(p,mul(v,-.16));
+  for(let b of inSphere(g,a,center,radius)){
+   const finish=rank===3&&b.hero&&b.hp<b.max*.35;
+   const hit=hurt(g,b,162+(rank>=2?55:0),a,'kite');
+   if(hit&&finish&&b.hp)hurt(g,b,70,a,'kiteFinish');
+   debuff(b,'stun',.65)
+  }
+  burst64(g,a,center,radius,'kite');a.kite=null
+ }
+}
+function plunge(g,a){
+ const h=clamp(a.diveAt-a.y,0,6),r=a.ranks[0],p=pos(a,.35),radius=r>=1?6:5;
+ for(let b of inSphere(g,a,p,radius)){
+  hurt(g,b,72+h*12+(r>=2?36:0),a,'plunge');
+  if(h>=2&&r===3)debuff(b,'stun',.65)
+ }
+ burst64(g,a,p,radius,'plunge');a.diveAt=null
+}
+function crewCast(g,a,i,keys){
+ const n=g.tick,t=a.t,h=a.type;
+ if(a.kite){flyKite(g,a,i,keys[3]&&n>a.kite.at+8);return true}
+ if(a.diveAt&&a.ground)plunge(g,a);
+ if(a.bowAt){
+  if(!i.drawBow||n-a.bowAt>=150)longArrow(g,a,i);
+  return true
+ }
+ if(a.silence>0||a.roll||a.climb||a.diveAt)return false;
+ if(h===6&&keys[1]&&a.glide>0){a.glide=0;keys[1]=false}
+ for(let j=0;j<4;j++){
+  if(!keys[j]||!ready(a,j))continue;
+  if(a.root>0&&(h===4&&j<=1||h===6&&j===1||h===7&&j===3))continue;
+  const r=a.ranks[j],enemy=g.h[1-t],o=pos(a,1.48-low(a)),f=aimDir(a.yaw,0);
+  if(h===7&&j===3){
+   const delta=sub(pos(enemy,1.2),o);
+   const clear=(v,b)=>{
+    const pad=v.type?.42:.51;
+    return abs(b.x-bend(b.z))<span(b.z)-pad&&!boxes.some(([x,,z,X,H,Z])=>b.y<H-.02&&b.x>x-pad&&b.x<X+pad&&b.z>z-pad&&b.z<Z+pad)
+   };
+   if(!enemy.hp||enemy.shield||hiddenFrom(a,enemy)||!enemyVisible(a,enemy)||dist(a,enemy)>(r>=1?30:22)||
+     (dist(a,enemy)>3&&dot(aimDir(a.yaw,a.pitch),unit(delta))<.952)||!clear(a,enemy)||!clear(enemy,a)){
+    if(!a.bot)g.fx.push(['miss',t,3]);continue
+   }
+  }
+  spend(a,j);a.castAt=n;a.casting=j;
+  if(h===4){
+   if(!j){
+    a.diveAt=max(.001,a.y);
+    if(a.ground)plunge(g,a);
+    else{a.vy=-24;a.runX=f[0]*12;a.runZ=f[2]*12;a.burst=16}
+   }else if(j===1){
+    const target=closeTarget(g,a,20,false,.79);
+    const dir=target?unit([target.x-a.x,0,target.z-a.z]):f;
+    const dest=target?pos(target,1.4):add(o,mul(f,5));
+    g.fx.push(['ray',o,dest,t,'hook',a.id,'grapple']);
+    a.ground=false;a.vy=14.1;a.runX=dir[0]*(target?min(18,dist(a,target)):10);a.runZ=dir[2]*(target?min(18,dist(a,target)):10);
+    a.burst=32;if(r>=2)a.leapBuff=n+240
+   }else if(j===2){
+    for(let b of crewCone(g,a,10,.5)){
+     g.fx.push(['ray',o,pos(b,1),t,'hook',a.id,'siphon']);
+     const dealt=hurt(g,b,r>=2?99:66,a,'siphon');
+     heal(a,dealt*(b.hero?(r===3?.9:.55):.18));if(r>=1)debuff(b,'slow',1.3)
+    }
+   }else addField(g,a,'vortex',aimSpot(g,a,16),r>=1?7:5.5,0,55,r)
+  }else if(h===5){
+   if(!j)addField(g,a,'thermite',aimSpot(g,a,22),r>=1?5.5:4.5,27,145,r);
+   else if(j===1){
+    for(let b of crewCone(g,a,r>=1?12:9,.75)){
+     const dir=unit([b.x-a.x,0,b.z-a.z]);
+     g.fx.push(['ray',o,pos(b,1),t,'gold',a.id,'blastgun']);hurt(g,b,r>=2?110:78,a,'blastgun');
+     if(b.hp)b.shove64={dx:dir[0],dz:dir[2],end:n+15,t}
+    }
+   }else if(j===2)addField(g,a,'trap',aimSpot(g,a,15),r>=1?3:2.3,30,720,r);
+   else{a.bolts=3;a.boltEnd=n+540;a.fire=0;a.reload=0}
+  }else if(h===6){
+   if(!j){a.bowAt=n;return true}
+   if(j===1){
+    a.vy=15;a.ground=false;a.glide=r>=2?4.5:3;
+    g.fx.push(['rite',pos(a,.1),t,1])
+   }else if(j===2)addField(g,a,'snare',aimSpot(g,a,20),r>=2?3.5:2.6,33,600,r);
+   else{a.kite={p:o,at:n,end:n+180,yaw:a.yaw};return true}
+  }else{
+   if(!j)addField(g,a,'pulse',aimSpot(g,a,24),r>=1?4.3:3.3,12,140,r);
+   else if(j===1){
+    const len=max(.1,solid(o,f,4.35)-.35);
+    addField(g,a,'screen',add(pos(a,.04),mul(f,len)),r>=1?5:3.5,0,r===3?330:240,r)
+   }else if(j===2)a.chargeAt=n;
+   else{
+    const p=pos(enemy,1),q=pos(a,1);
+    for(const k of ['x','y','z','ground','vy'])[a[k],enemy[k]]=[enemy[k],a[k]];
+    for(const v of [a,enemy]){endMotion(v);v.vx=v.vz=0;v.launch=v.pull=v.shove64=null}
+    g.fx.push(['ray',q,p,t,'laser',a.id,'switch'],['rite',p,t,3],['rite',q,t,3]);
+    hurt(g,enemy,r===3?170:104,a,'switch');
+    if(r>=2)heal(a,75);
+    if(r===3)debuff(enemy,'root',.9);
+    for(let w of g.fields)if(w.t===t&&w.kind==='screen'&&wallPoint(w,p,q))crossScreen(g,w,enemy)
+   }
+  }
+ }
+ if(liveBolts(g,a)){
+  if(i.fire&&!a.fire){
+   const {hit,p,head}=trace(g,a,i.yaw,i.pitch,.16,43,i.zoom?1:0),o=pos(a,1.45),w=blockShot(g,a,o,p);
+   fireLine(g,a,w||p,'gold','stake');g.book[t].shots++;a.fire=.55;
+   if(hit&&!w){
+    const r=a.ranks[3],finish=(r===3||a.bolts===1)&&hit.hp<hit.max*.4&&!hit.tower;
+    g.book[t].hits++;
+    const dealt=hurt(g,hit,85+(r>=2?21:0),a,'shot',head?p:null);
+    if(dealt&&finish&&hit.hp)hurt(g,hit,55,a,'blessing')
+   }
+   if(!--a.bolts&&!a.ammo)a.reload=HEROES[h].reload
+  }
+  return true
+ }
+ return false
+}
+function sideArrows(g,a,i){
+ for(let side of [-1,1]){
+  const {hit,p,head}=trace(g,a,i.yaw+side*.115,i.pitch,.07,40,i.zoom?1:0),o=pos(a,1.43),w=blockShot(g,a,o,p);
+  fireLine(g,a,w||p,'gold','side');
+  if(hit&&!w)hurt(g,hit,HEROES[6].power*.24*falloff(a,dist(a,hit)),a,'side',head?p:null)
+ }
+}
+function pushStep(g,m){
+ const q=m.shove64;
+ if(!q||!m.hp)return;
+ const x=m.x,z=m.z;
+ m.vy??=0;steer(m,q.dx*19,q.dz*19,TICK);
+ if((m.x-x)*q.dx+(m.z-z)*q.dz<.22){
+  hurt(g,m,35,g.h[q.t],'collision');debuff(m,'stun',.65);m.shove64=null
+ }else if(g.tick>=q.end)m.shove64=null
+}
 function act(g,a,i){
  let t=a.t,flame=a.type,dt=TICK,data=HEROES[flame];
  if(i.buy!=null)upgrade(g,a,i.buy);
  if(a.hp<=0){
   a.dead-=dt;if(a.dead<=0){
    let fresh=spawn(t,flame);
-   for(let k of [...Object.keys(progress()),'deaths','kills','cs','max','stock','cd','bot','sandbox'])fresh[k]=a[k];
-   fresh.energy=cells(fresh)*CELL;fresh.hp=fresh.max;g.h[t]=fresh;g.fx.push(['spawn',t])
+   for(let k of [...Object.keys(progress()),'deaths','kills','cs','max','stock','cd','bot','sandbox','rescueNext','echoNext','tonicNext','fistNext','breakNext'])fresh[k]=a[k];
+   fresh.ammo=magSize(fresh);fresh.energy=cells(fresh)*CELL;fresh.hp=fresh.max;g.h[t]=fresh;g.fx.push(['spawn',t])
   }return
  }
- a.energy=min(CELL*cells(a),a.energy+1);
+ a.energy=min(CELL*cells(a),a.energy+(owns(a,29)?1.35:1));
  a.land*=.81;
  const keys=flame?[i.q,i.e,i.c,i.f]:[i.e,i.c,i.q,i.f];
  for(let j=0;j<4;j++){
@@ -1130,13 +1613,20 @@ function act(g,a,i){
   }
   a.gate[j]=max(0,a.gate[j]-dt)
  }
- for(let k of ['safe','dash','shield','boost','powerTime','mineNext','punch','plant','spray','run','cloak','dance'])if(a[k]>0)a[k]=max(0,a[k]-dt);
+ for(let k of ['silverCD','surgeCD','surge','safe','dash','shield','boost','powerTime','mineNext','punch','plant','spray','run','cloak','dance'])if(a[k]>0)a[k]=max(0,a[k]-dt);
  if(a.type===2&&a.cloak>0&&a.cloak<=dt*1.01)reveal(g,a);
  a.fire=max(0,a.fire-dt*(a.suppressed>0?.73:1));
- if(a.reload>0&&(a.reload=max(0,a.reload-dt))===0){a.ammo=data.mag;g.fx.push(['magazine',pos(a,1),a.t])}
- if(!a.safe)heal(a,dt*(dist(a,g.b[t])<10?56:13));
+ if(a.reload>0&&(a.reload=max(0,a.reload-dt))===0){a.spool=0;a.ammo=magSize(a);g.fx.push(['magazine',pos(a,1),a.t])}
+ if(owns(a,24))heal(a,5*dt);
+ if(a.warmth>0){heal(a,12*min(dt,a.warmth));a.warmth=max(0,a.warmth-dt)}
+ if(!a.safe)heal(a,dt*((dist(a,g.b[t])<10?56:13)+(owns(a,28)?a.max*.024:0)));
  a.yaw=i.yaw;a.pitch=i.pitch;
- if(a.sleep>0||a.stun>0||a.launch||a.pull||dizzy(a,g.tick)){a.dance=0;a.run=0;a.beam=null;a.wind=0;if(a.sleep>0)steer(a,0,0,dt);a.swing=null;endMotion(a);a.crouch*=.7;return}
+ if(a.silence>0)keys.fill(false);
+ if(a.chargeAt&&g.tick-a.chargeAt>300)a.chargeAt=0;
+ if(a.glide>0)a.glide=max(0,a.glide-dt);
+ if(a.boltEnd&&a.boltEnd<=g.tick&&a.bolts){a.bolts=0;if(!a.ammo)a.reload=data.reload}
+ if(a.kite||a.bowAt||a.diveAt)i={...i,melee:false,jump:false,dash:false,duck:false,duckTap:false};
+ if(a.sleep>0||a.stun>0||a.launch||a.pull||dizzy(a,g.tick)){a.kite=null;a.glide=a.bowAt=a.diveAt=0;a.dance=0;a.run=0;a.beam=null;a.wind=0;if(a.sleep>0)steer(a,0,0,dt);a.swing=null;endMotion(a);a.crouch*=.7;return}
  if(a.root>0){endMotion(a);a.run=0;keys[1]=a.type===1?false:keys[1];a.runX=a.runZ=0;i={...i,x:0,z:0,jump:false,dash:false,hold:false};a.swing=null}
  if(!a.dance&&!a.roll&&!a.air&&!a.climb&&!a.root)startMelee(g,a,i);
  if(a.swing)reveal(g,a);
@@ -1149,18 +1639,18 @@ function act(g,a,i){
  }
  if(!a.roll&&!a.climb&&flame===1&&keys[1]){
   if(a.run>0){if(a.run<2.1)a.run=0}
-  else if(ready(a,1)){spend(a,1);a.run=2.55;a.soot=0;g.fx.push(['dash',pos(a,1),t])}
+  else if(ready(a,1)){spend(a,1);a.castAt=g.tick;a.casting=1;a.run=2.55;a.soot=0;g.fx.push(['dash',pos(a,1),t])}
  }
  if(!a.roll&&!a.climb&&flame<2&&keys[3]){
   if(a.beam&&a.beam.d<5.4)a.beam=null;
   else if(!a.beam&&!a.fuse&&ready(a,3)){
-   spend(a,3);
+   spend(a,3);a.castAt=g.tick;a.casting=3;
    if(flame){a.fuse=3.25;g.fx.push(['mark',pos(a),t])}
    else{a.beam={d:5.82,p:pos(a,1.56),next:0,hover:!a.ground};g.fx.push(['charge',pos(a,1),t])}
   }
  }
  let x=i.x,z=i.z,L=max(1,hypot(x,z)),dx=(cos(a.yaw)*x+sin(a.yaw)*z)/L,dz=(-sin(a.yaw)*x+cos(a.yaw)*z)/L;
- let speed=(data.speed+(a.cloak>0?(a.ranks[1]>=1?5:3):0)+(a.burstEnd>g.tick?2:0)+(owns(a,22)?1:0)+(a.boost>0?5:0))*(i.zoom?.71:1)*(a.slow>0?.68:1);
+ let speed=(data.speed+(a.chargeAt?1:0)+(liveBolts(g,a)&&a.ranks[3]>=1?1.5:0)+(a.surge>0?1.5:0)+(frenzy(a)?1.2:0)-(owns(a,31)?.45:0)+(a.cloak>0?(a.ranks[1]>=1?5:3):0)+(a.burstEnd>g.tick?2:0)+(owns(a,22)?1:0)+(a.boost>0?5:0))*(i.zoom?.71:1)*(a.slow>0?.68:1);
  if(a.run>0){
   speed=(z>0?17:10)*(a.slow>0?.84:1);
   let y=a.yaw+x*.48;dx=sin(y);dz=cos(y);
@@ -1168,9 +1658,12 @@ function act(g,a,i){
   if(a.soot<=0){a.soot=.1;g.zones.push({p:pos(a,.1),t:a.t,d:a.ranks[1]>=2?5:4})}
  }
  if(a.beam)speed*=.32;if(a.dance>0)speed*=.68;
+ if(a.bowAt)speed*=.54;
+ if(a.glide&&a.ground&&a.vy<=0)a.glide=0;
  if(moveHero(g,a,i,dx,dz,speed)){a.wind=0;return}
  if(a.beam){a.beam.zoom=i.zoom?1:0;beamTick(g,a);return}
- if(flame>=2){if(otherCast(g,a,i,keys))return}
+ if(flame>=4){if(crewCast(g,a,i,keys))return}
+  else if(flame>=2){if(otherCast(g,a,i,keys))return}
  else if(flame){
   if(keys[0]&&ready(a,0))napalm(g,a);
  }else{
@@ -1184,10 +1677,10 @@ function act(g,a,i){
   }
  }
  if(a.run>0)return;
- if(i.reload&&a.ammo<data.mag&&!a.reload)a.reload=data.reload;
+ if(i.reload&&a.ammo<magSize(a)&&!a.reload)a.reload=data.reload;
  a.wind=(!flame&&(i.fire||i.zoom)&&!a.reload)?min(.24,a.wind+dt):max(0,a.wind-dt*3);
  if(i.fire&&!a.fire&&!a.reload&&a.ammo&&(flame||a.wind>=(a.powerTime>0?.035:.18))){
-  let r=flame===3?(owns(a,10)?21:17):flame?34:(a.powerTime>0?64:32)+a.level*.48;
+  let r=gunRange(g,a);
   let {hit,p,head}=flame===3?heroTarget(g,a,i,r):trace(g,a,i.yaw,i.pitch,.07,r,i.zoom?1:0);
   reveal(g,a);
   if(flame===3){
@@ -1196,22 +1689,32 @@ function act(g,a,i){
    if(!hit&&stay){hit=stay;p=pos(hit,1)}
   }
   let orb=airTarget(g,a,i.yaw,i.pitch,i.zoom?1:0,min(r+3,hypot(...sub(p,cameraFor(a,a.yaw,a.pitch,i.zoom?1:0).o))+.12));
+  const blocked=blockShot(g,a,pos(a,1.43-low(a)),orb?pos(orb):p);
+  if(blocked){p=blocked;hit=orb=null}
+  const powerShot=!!a.chargeAt,energy=powerShot?skillCharge(g,a):0;
+  if(powerShot)a.chargeAt=0;
   g.book[a.t].shots++;if(hit&&!orb||orb)g.book[a.t].hits++;
-  a.fire=data.rate/(1+(owns(a,9)?.14:0)+(a.burstEnd>g.tick?.42:0));if(!a.slide)a.ammo--;a.shield=0;
-  fireLine(g,a,orb?pos(orb):p,['gun','fire','silk','ghast'][flame]);
+  a.fire=data.rate/(1+(frenzy(a)?.32:0)+(owns(a,9)?.14:0)+(a.burstEnd>g.tick?.42:0));if(!a.slide)a.ammo--;a.shield=0;
+  fireLine(g,a,orb?pos(orb):p,['gun','fire','silk','ghast','gun','gun','gold','silk'][flame],powerShot?'carbine':flame===3?'drain':'');
   if(!orb&&!hit&&hypot(...sub(p,pos(a,1)))<r-.1)g.fx.push(['chip',p,a.t,a.yaw]);
-  if(!orb&&hit&&head)g.fx.push(['critical',p,a.t]);
+
   if(orb)claim(g,orb,t);
   else if(hit){
-   let dealt=hurt(g,hit,data.power*falloff(a,hypot(hit.x-a.x,hit.z-a.z,hit.y-a.y))*(head?1.45:1)*(a.powerTime>0?1.3:1),a);
+   let dealt=hurt(g,hit,data.power*falloff(a,hypot(hit.x-a.x,hit.z-a.z,hit.y-a.y))*(a.powerTime>0?1.3:1),a,'shot',head?p:null);
+   if(dealt&&powerShot&&hit.hp&&!hit.tower){
+    hurt(g,hit,35+68*energy+(a.ranks[2]>=2?30:0),a,'carbine');debuff(hit,'stun',.2+.55*energy)
+   }
+   if(dealt&&a.glide>0&&a.ranks[1]>=1)debuff(hit,'slow',.6);
    if(flame===1)heat(g,a,hit,head);
    if(dealt&&flame===2)focus(g,a,hit,head?3:1);
    if(dealt&&flame===3){a.link=hit.id;a.linkEnd=g.tick+17;drain(g,a,hit)}
   }
+  if(a.glide>0)sideArrows(g,a,i);
   if(!a.ammo)a.reload=data.reload
  }
 }
 function updateWorld(g){
+ updateFields(g);
  witchcraft(g);
  for(let a of g.h)if(a.hp>0){
   hookStep(g,a);
@@ -1223,8 +1726,9 @@ function updateWorld(g){
  let units=allUnits(g);
  for(let m of units){
   if(m.hp<=0)continue;
+  if(m.shove64)pushStep(g,m);
   if(m.sleep>0&&m.sleep<=TICK&&m.nightmare)debuff(m,'slow',1.8);
-  for(let k of ['sleep','root','stun','mark','slow','suppressed','coat','keep','trailTime','ember'])if(m[k]>0)m[k]=max(0,m[k]-TICK);
+  for(let k of ['silence','scorch','sleep','root','stun','mark','slow','suppressed','coat','keep','trailTime','ember'])if(m[k]>0)m[k]=max(0,m[k]-TICK);
   if(!m.keep&&m.heat>0)m.heat=max(0,m.heat-TICK*.25);
   if(!forced(g,m)&&(m.stun>0||dizzy(m,g.tick))&&m.hero)steer(m,0,0,TICK);
   if(m.burn>0){
@@ -1255,24 +1759,52 @@ function blank(t=0){return {yaw:PI*t+.106,pitch:-.09,x:0,z:0}}
 function ai(g,t){
  let a=g.h[t],enemy=g.h[1-t],base=g.b[1-t],i=blank(t),s=sign(t),time=g.tick*TICK;
  if(!a.hp)return i;
- if(!a.sandbox&&wallet(a)>=1800&&a.bag.length<8&&a.hp>a.max*.25&&!(a.nextTrip>g.tick)&&dist(a,g.b[t])<32)a.returning=true;
+ if(!a.sandbox&&a.bag.length<8&&wallet(a)>=max(1800,goods[nextPurchase(a)]?.price??Infinity)&&a.hp>a.max*.25&&!(a.nextTrip>g.tick)&&dist(a,g.b[t])<BASE-1)a.returning=true;
  if(a.returning&&inStore(a)){a.returning=false;a.nextTrip=g.tick+1800}
  let candidates=[...g.c,enemy,base].filter(b=>b.summon!=='grave'&&b.t!==t&&b.hp>0&&!b.shield&&dist(a,b)<32&&enemyVisible(a,b));
  let rating=b=>dist(a,b)+(b.hero?-5:b.tower?(protectedBase(g,b)?38:2):0);
  candidates.sort((v,w)=>rating(v)-rating(w));
  let b=candidates[0],near=dist(a,base),retreat=a.hp<a.max*.24&&dist(a,g.b[t])>4;
  let safe=protectedBase(g,base),siege=!enemy.hp||g.wave>=7&&dist(a,enemy)>23;
- let tx=s*(1.15+sin(time*1.64)*1.43),tz=s*(safe?15:23);
+ let tx=s*(1.15+sin(time*1.64)*1.43),tz=s*(safe?BASE-18:BASE-10);
  if(b){
   let d=dist(a,b);
   tz=b.z-s*(b.hero?8.3+2.6*sin(time*1.21):a.type?11:9);
-  if(safe)tz=s*min(15.85,tz*s);
+  if(safe)tz=s*min(BASE-TOWER_RANGE-2.15,tz*s);
   if(b.hero&&d<17)tx=clamp(b.x-bend(b.z)+sin(time*1.9)*2.9,-3.2,3.2);
   let dy=(b.hero?1.06-low(b)*.6:b.tower?3.35:.83)+b.y-a.y-(a.type?2:2.18)+low(a);
   i.yaw=atan2(b.x-a.x,b.z-a.z)-Math.asin(min(.94,1.23/max(.1,d)))+.071*sin(time*4.2)+.018*cos(time*10);
   i.pitch=atan2(dy,max(.4,d))+.023*sin(time*3.1);
+  if(a.type>=4)i.yaw-=.022*sin(time*4.2);
   i.fire=(!b.tower||!safe||siege&&near<24)&&(!b.hero||time%2.1<1.6);
-  if(a.type===2){
+  if(a.type>=4){
+   const hero=b.hero&&b.hp>0,avail=j=>ready(a,j)&&!a.silence;
+   if(a.type===4){
+    i.e=avail(1)&&hero&&d<19&&d>5&&a.ground;
+    i.q=avail(0)&&((!a.ground&&a.y>2&&a.vy<1&&d<8)||(a.ground&&d<4&&!i.e));
+    i.c=avail(2)&&d<9.3&&(hero||a.hp<a.max*.6);
+    i.f=avail(3)&&hero&&d<17;
+    if(hero&&d<21&&!retreat)tz=b.z-s*3.25
+   }else if(a.type===5){
+    i.q=avail(0)&&d<21&&(hero||g.c.length>=6&&d<14);
+    i.e=avail(1)&&hero&&d<8.5;
+    i.c=avail(2)&&hero&&d<15;
+    i.f=avail(3)&&hero&&d<19&&!a.bolts
+   }else if(a.type===6){
+    i.q=avail(0)&&!a.bowAt&&!a.kite&&!b.tower&&d<32&&(hero||d>14);
+    i.drawBow=!!a.bowAt&&skillCharge(g,a)<.94;
+    i.e=avail(1)&&hero&&d<17&&!a.glide&&a.ground;
+    i.c=avail(2)&&hero&&d<19;
+    i.f=avail(3)&&hero&&d>6&&d<29&&!a.kite;
+    if(hero&&!retreat)tz=b.z-s*13.8
+   }else{
+    i.q=avail(0)&&d<23&&!b.tower;
+    i.e=avail(1)&&hero&&d>5&&d<19;
+    i.c=avail(2)&&hero&&d<26&&!a.chargeAt&&a.ammo>=4;
+    i.f=avail(3)&&hero&&d>5&&d<20&&near>28&&(i.e||g.fields.some(q=>q.t===t&&q.kind==='screen'));
+    if(i.c||a.chargeAt&&skillCharge(g,a)<.58)i.fire=false
+   }
+  }else if(a.type===2){
    i.q=b.hero&&d<21&&!b.sleep&&!a.dance&&a.ranks[0]>=0;
    i.e=b.hero&&d>8&&d<22&&!a.cloak&&!a.dance&&a.ranks[1]>=0&&(!ready(a,0)||a.hp<a.max*.5);
    i.f=b.hero&&d<13&&!a.dance&&a.ranks[3]>=0;
@@ -1301,15 +1833,15 @@ function ai(g,t){
   let l=dist(a,orb);i.yaw=atan2(orb.x-a.x,orb.z-a.z)-Math.asin(1.23/l);
   i.pitch=atan2(orb.y-a.y-(a.type?2:2.18),l);i.fire=true;
  }
- if(retreat){tz=-s*30;tx=s*2.7}
- if(b?.tower&&safe&&siege&&!retreat)tz=16.95*s;
- if(near<16&&safe){tz=14*s;tx=2*s}
+ if(retreat){tz=-s*(BASE-3);tx=s*2.7}
+ if(b?.tower&&safe&&siege&&!retreat)tz=(BASE-TOWER_RANGE-1.05)*s;
+ if(near<16&&safe){tz=(BASE-19)*s;tx=2*s}
  let local=a.x-bend(a.z);
  if(abs(local)>3.55){tx=1.45*s;if(a.walk<.3&&a.ground)i.jump=true}
  const ahead=clamp(tz-a.z,-3.42,3.42);
  tx=clamp(tx,-3.36,3.36)+bend(a.z+ahead);
- if(abs(a.z)>30.5&&abs(a.x)<2.33){tx=2.94*s;if(abs(a.z)>32.3)tz=a.z}
- if(a.returning){tz=-s*30.7;tx=-s*4.52}
+ if(abs(a.z)>BASE-2.5&&abs(a.x)<2.33){tx=2.94*s;if(abs(a.z)>BASE-.7)tz=a.z}
+ if(a.returning){tz=-s*(BASE-2.3);tx=-s*5.34}
  let mx=clamp((tx-a.x)*1.05,-1,1),mz=clamp((tz-a.z)*1.05,-1,1);
  i.x=mx*cos(i.yaw)-mz*sin(i.yaw);i.z=mx*sin(i.yaw)+mz*cos(i.yaw);
  if(!b&&a.ammo<11)i.reload=true;
@@ -1319,6 +1851,10 @@ function ai(g,t){
  }
  if(a.roll>0&&a.roll<14&&dist(a,enemy)>6||a.slide&&a.slide<21||!a.roll&&b?.hero&&rhythm>148&&rhythm<177&&a.walk<8)i.duck=true;
  botCombat(g,a,enemy,i,retreat);
+ if(a.kite){
+  const delta=sub(pos(enemy,1.1),a.kite.p);
+  i.yaw=atan2(delta[0],delta[2]);i.pitch=atan2(delta[1],hypot(delta[0],delta[2]));i.f=false
+ }
  return i;
 }
 function timeStep(g,inputs){
@@ -1361,13 +1897,13 @@ function timeStep(g,inputs){
     queued.push([m,target]);m.fire=m.tank?.91:1.06;
    }
   }else if(!tower&&!m.root){
-   let dz=sign(m.t)*4.5*TICK*(m.slow>0?.67:1)/hypot(1,slope(m.z));
+   let dz=sign(m.t)*5.4*TICK*(m.slow>0?.67:1)/hypot(1,slope(m.z));
    const lane=bend(m.z+dz)+m.lane;
    let dx=clamp(lane-m.x,-.083,.083);
    m.yaw=atan2(dx,dz);
    if(!m.y&&!m.vy){
-    m.vy=0;steer(m,dx/TICK,clamp(dz,-30.5-m.z,30.5-m.z)/TICK,TICK);
-    if(m.walk<.35&&abs(m.z)<30)m.vy=8.77
+    m.vy=0;steer(m,dx/TICK,clamp(dz,-BASE+2.5-m.z,BASE-2.5-m.z)/TICK,TICK);
+    if(m.walk<.35&&abs(m.z)<BASE-3)m.vy=8.77
    }
   }
  }
@@ -1419,7 +1955,7 @@ function room(type,send,other=type^1){
   if(!active()){
    if(m.op==='rematch'){inside[t]=true;hello();return}
    if(!inside[t])return;
-   if(m.op==='pick'&&!ready[t]&&Number.isInteger(m.type)&&m.type>=0&&m.type<4){
+   if(m.op==='pick'&&!ready[t]&&Number.isInteger(m.type)&&m.type>=0&&m.type<HEROES.length){
     heroes[t]=m.type;hello();return
    }
    if(m.op==='cancel'){ready[t]=false;hello();return}
@@ -1440,7 +1976,7 @@ function room(type,send,other=type^1){
   let a=inputs[t];
   a.yaw=clamp(m.yaw,-1e5,1e5);a.pitch=clamp(m.pitch,-1.05,1.05);
   a.x=Number.isFinite(m.x)?Math.sign(m.x):0;a.z=Number.isFinite(m.z)?Math.sign(m.z):0;
-  a.fire=!!m.fire;a.zoom=!!m.zoom;a.hold=!!m.hold;a.duck=!!m.duck;
+  a.drawBow=!!m.drawBow;a.fire=!!m.fire;a.zoom=!!m.zoom;a.hold=!!m.hold;a.duck=!!m.duck;
   for(let k of pulses)a[k]=a[k]||!!m[k];
   last[t]=g.tick
  }
@@ -1463,4 +1999,4 @@ function wireJSON(m){
  // Health, timing and all simulation calculations stay full precision in the authority.
  return JSON.stringify(m,(key,v)=>key==='recentHits'?undefined:typeof v==='number'&&!Number.isInteger(v)?Math.round(v*10000)/10000:v)
 }
-export {PI,sin,cos,hypot,abs,min,max,sqrt,clamp,mix,add,sub,mul,dot,cross,unit,up,dist,pos,aimDir,right,sign,TICK,WAVE,TOWER_RANGE,COST,SKILLS,HEROES,stores,categories,tints,goods,owns,wallet,cells,inStore,trade,MILESTONES,readyToBuy,charges,cooldown,upgrade,gain,airTarget,train,bend,span,blocks,scenery,bulletGain,spellGain,reviveDelay,low,solid,cameraFor,trace,spawn,SIDES,FLAG,startGame,wave,protectedBase,allUnits,hiddenFrom,focus,heat,ready,shock,mine,BLOCK,RIPOSTE,CHARGE,blocking,dizzy,falloff,counter,LOCK,BOLT,CELL,ROLL,motionStart,blank,timeStep,room,wireJSON};
+export {PI,sin,cos,hypot,abs,min,max,sqrt,clamp,mix,add,sub,mul,dot,cross,unit,up,dist,pos,aimDir,right,sign,MAP_SCALE,BASE,MAP_END,TICK,WAVE,TOWER_RANGE,COST,SKILLS,HEROES,crewCD,stores,categories,tints,goods,owns,wallet,cells,magSize,frenzy,inStore,trade,MILESTONES,readyToBuy,charges,cooldown,upgrade,gain,airTarget,train,bend,span,blocks,scenery,spiritInvestment,bulletGain,spellGain,arrowPower,damageSchool,skillParts,reviveDelay,low,solid,cameraFor,trace,spawn,SIDES,FLAG,startGame,wave,protectedBase,allUnits,hiddenFrom,focus,drain,heat,ready,shock,upper,mine,BLOCK,RIPOSTE,CHARGE,blocking,dizzy,falloff,counter,LOCK,BOLT,CELL,ROLL,motionStart,liveBolts,gunRange,skillCharge,plunge,blank,timeStep,room,wireJSON};

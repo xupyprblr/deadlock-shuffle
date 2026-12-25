@@ -30,11 +30,21 @@
 <symbol id="screen" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></symbol>
 </defs></svg>
 <canvas id="view"></canvas><canvas id="hud"></canvas>
+<div id="preview70" hidden>
+<header><div><small id="previewActor"></small><h2 id="previewSkill"></h2><div id="previewTypes"></div></div>
+<button id="previewExit"><span>Esc　/　</span>К героям</button></header>
+<footer>
+<div class="dragHint">Вращай камеру мышью　 ·　 Колесо для приближения　 ·　 Пробел для паузы</div>
+<nav id="previewTabs"></nav>
+<section><button id="previewPlay">Ⅱ　Пауза</button><button id="previewAgain" title="С начала" aria-label="С начала">↻</button>
+<input id="previewSeek" type="range" min="0" max="200" value="0" step="1" aria-label="Момент анимации">
+<output id="previewTime"></output><button id="previewSpeed">1×</button></section>
+</footer></div>
 <main id="menu" class="face0">
  <div id="wordmark"><h1 data-title="Вайблок">Вайблок</h1><div>ДУЭЛЬ　1 НА 1</div></div>
  <section id="deck">
   <div class="index6"><i></i><span id="pickLabel">Выбери героя</span><i></i></div>
-  <div id="roster" role="group" aria-labelledby="pickLabel"><button class="portrait face0" type="button" id="pick0" aria-keyshortcuts="1" aria-pressed="true"><kbd aria-hidden="true">1</kbd><span>Буксир</span></button><button class="portrait face1" type="button" id="pick1" aria-keyshortcuts="2" aria-pressed="false"><kbd aria-hidden="true">2</kbd><span>Искра</span></button><button class="portrait face2" type="button" id="pick2" aria-keyshortcuts="3" aria-pressed="false"><kbd aria-hidden="true">3</kbd><span>Вуаль</span></button><button class="portrait face3" type="button" id="pick3" aria-keyshortcuts="4" aria-pressed="false"><kbd aria-hidden="true">4</kbd><span>Звонарь</span></button></div>
+  <div id="roster" role="group" aria-labelledby="pickLabel"></div>
  </section>
  <section id="dossier" aria-labelledby="headline">
   <div class="folioRow"><i></i><strong id="folio"></strong><i></i></div>
@@ -51,7 +61,7 @@
  </section>
 </main>
 <div id="netpause" hidden><span id="netnote"></span></div>
-<div id="toolbar"><div class="tag" style="margin-right:auto"><svg><use href="#bolt"/></svg>ДОК 07 <b>V.6.2</b></div>
+<div id="toolbar"><div class="tag" style="margin-right:auto"><svg><use href="#bolt"/></svg>ДОК 07 <b>V.7.0</b></div>
 <button id="exit" title="На главную RANDOMLOCK">←<span>&nbsp;Randomlock</span></button>
 <button id="how" title="Управление"><svg><use href="#help"/></svg><span>Управление</span></button>
 <button id="audio" aria-label="Звук" title="Звук"><svg><use href="#volume"/></svg></button>

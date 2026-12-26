@@ -1,18 +1,18 @@
 {
-  "updatedAt": "2026-12-25T15:12:48.480Z",
+  "updatedAt": "2026-12-26T00:36:18.756Z",
   "langs": {
     "ru": {
-      "hash": "daadc40b5dc9",
-      "clientVersion": 6962,
-      "fetchedAt": "2026-12-25T15:13:01.888Z"
+      "hash": "d242936cb441",
+      "clientVersion": 6965,
+      "fetchedAt": "2026-12-26T00:36:22.146Z"
     },
     "en": {
-      "hash": "1a49346ef19b",
-      "clientVersion": 6962,
-      "fetchedAt": "2026-12-25T15:12:48.679Z"
+      "hash": "41fb3a87b644",
+      "clientVersion": 6965,
+      "fetchedAt": "2026-12-26T00:36:19.059Z"
     }
   },
-  "clientVersion": 6962,
+  "clientVersion": 6965,
   "heroIds": [
     1,
     2,

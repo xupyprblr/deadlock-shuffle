@@ -135,9 +135,11 @@ function mapBlock(v) {
 }
 const peek = () => !srv || !srv.user; // гость листает все этапы, игрок — только открытые
 
+// портреты в API стоят на разной высоте: сдвиг кадра по вертикали, чтобы голова была по центру
+const FOCUS = { 18: 8, 58: 52, 15: 20, 31: 34, 7: 22, 87: 4, 13: 14, 76: 24, 4: 14, 35: 40, 12: 34 };
 function heroPics(o) {
   const list = o.heroes.map((id) => heroes.get(id)).filter(Boolean);
-  if (list.length === 1) return `<img class="ev-opt-card" src="../${esc(list[0].card)}" alt="" loading="lazy">`;
+  if (list.length === 1) return `<img class="ev-opt-card" src="../${esc(list[0].card)}" alt="" loading="lazy" style="object-position:50% ${FOCUS[o.heroes[0]] ?? 15}%">`;
   return `<span class="ev-opt-fam${list.length > 9 ? ' many' : ''}">${list.map((h) => `<img src="../${esc(h.small)}" alt="${esc(h.name)}" title="${esc(h.name)}" loading="lazy">`).join('')}</span>`;
 }
 // на ком играть: карточка выбора и шаги; у сторон финала герой любой

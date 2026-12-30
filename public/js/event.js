@@ -1,4 +1,4 @@
-// Страница ивента (/event/): карта этапов, выбор спутника, сборка, проверка матчей, дары, мини-новелла.
+// Страница ивента (/event/): карта этапов, выбор героя, сборка, проверка матчей, дары, мини-новелла.
 // Правила и тексты — events/ (общие с сервером), прогресс — api/. Арт — events/under-the-apple.art.js, пока его нет — заглушки.
 // ?demo — посмотреть ивент без сервера и Steam: матчи засчитываются кнопками, прогресс живёт в браузере (только dev и localhost).
 import { NS, markDev } from './env.js';
@@ -79,7 +79,7 @@ function demoAct(path, b) {
 }
 function demoMatch(stars) {
   const v = view(), cur = v.current, p = cur && srv.state && srv.state.stages[cur.id];
-  if (!p) { say(L('Сначала выбери спутника', 'Pick a companion first')); return; }
+  if (!p) { say(L('Сначала выбери героя', 'Pick a hero first')); return; }
   const opt = E.optionOf(cur, p.option), t = p.chosenAt + 1000;
   const r = E.applyMatches(ev, srv.state, [{ id: 'demo' + srv.demo.n, hero: opt.heroes ? opt.heroes[0] : 1, team: opt.team ?? 0, start: t, takenAt: t, counted: true, win: stars > 1, full: stars > 2 }]);
   if (!r.credited.length) { say(L('В финале нужна победа', 'The finale needs a win')); return; }
@@ -138,21 +138,26 @@ const peek = () => !srv || !srv.user; // гость листает все эта
 function heroPics(o) {
   const list = o.heroes.map((id) => heroes.get(id)).filter(Boolean);
   if (list.length === 1) return `<img class="ev-opt-card" src="../${esc(list[0].card)}" alt="" loading="lazy">`;
-  return `<span class="ev-opt-fam">${art('family-' + o.family) ? `<img class="ev-crest" src="${esc(art('family-' + o.family))}" alt="">` : ''}${list.map((h) => `<img src="../${esc(h.small)}" alt="${esc(h.name)}" title="${esc(h.name)}" loading="lazy">`).join('')}</span>`;
+  return `<span class="ev-opt-fam${list.length > 9 ? ' many' : ''}">${list.map((h) => `<img src="../${esc(h.small)}" alt="${esc(h.name)}" title="${esc(h.name)}" loading="lazy">`).join('')}</span>`;
 }
+// на ком играть: карточка выбора и шаги; у сторон финала герой любой
+const heroNames = (o) => o.heroes.map((id) => (heroes.get(id) || {}).name).filter(Boolean).join(', ');
+const heroNeed = (o) => (!o.heroes ? L('Любой герой', 'Any hero') : o.heroes.length > 1 ? L(`Любой из этих ${o.heroes.length} героев`, `Any of these ${o.heroes.length} heroes`) : L('Играешь на этом герое', 'You play this hero'));
+const pickedLine = (o) => (o.team !== undefined ? L('Ты присягнул: ', 'Sworn to: ') : o.heroes.length > 1 ? L('Играешь за любого из группы: ', 'You play anyone from: ') : L('Играешь на герое: ', 'You play: '));
 const optTitle = (o) => (o.title ? T(o.title) : (heroes.get(o.heroes[0]) || {}).name || o.key);
 
 function options(s, prog) {
   const can = srv && srv.user && srv.open && !(prog && prog.doneAt);
   return `<div class="ev-opts n${s.options.length}">${s.options.map((o) => `<article class="ev-opt ${prog && prog.option === o.key ? 'on' : ''} ${o.key}">
     <div class="ev-opt-pic">${o.heroes ? heroPics(o) : art(o.art) ? `<img class="ev-opt-card" src="${esc(art(o.art))}" alt="">` : `<span class="ev-side-ph ${o.key}"></span>`}</div>
-    <h3>${esc(optTitle(o))}</h3><p>${esc(T(o.why))}</p>
-    ${can ? `<button class="btn" data-ev="choose" data-k="${esc(o.key)}"><span>${o.team !== undefined ? L('Присягнуть', 'Swear allegiance') : L('Взять в спутники', 'Take along')}</span></button>` : ''}
+    <span class="ev-need">${esc(heroNeed(o))}</span>
+    <h3>${o.family && art('family-' + o.family) ? `<img class="ev-crest" src="${esc(art('family-' + o.family))}" alt="">` : ''}${esc(optTitle(o))}</h3><p>${esc(T(o.why))}</p>
+    ${can ? `<button class="btn" data-ev="choose" data-k="${esc(o.key)}"><span>${o.team !== undefined ? L('Присягнуть', 'Swear allegiance') : o.heroes.length > 1 ? L('Выбрать группу', 'Pick this group') : L('Выбрать героя', 'Pick this hero')}</span></button>` : ''}
   </article>`).join('')}</div>`;
 }
 
 const WHY = {
-  hero: L('не тот герой', 'wrong hero'), early: L('без сборки, забранной после выбора спутника', 'no build taken after picking the companion'), build: L('мало предметов из сборки', 'too few items from the build'),
+  hero: L('не тот герой', 'wrong hero'), early: L('без сборки, забранной после выбора героя', 'no build taken after picking the hero'), build: L('мало предметов из сборки', 'too few items from the build'),
   side: L('другая сторона', 'the other side'), loss: L('в финале нужна победа', 'the finale needs a win'),
 };
 const isBool = (m) => ({ ...m, win: !!m.win, counted: !!m.counted });
@@ -170,12 +175,12 @@ function playBlock(s, prog) {
   const meet = meetKey(s, o);
   return `<div class="ev-play">
     ${art(meet) ? scene(meet, optTitle(o), 'comic') : ''}
-    <p class="ev-mate">${o.team !== undefined ? L('Ты присягнул: ', 'Sworn to: ') : L('Спутник: ', 'Companion: ')}<b>${esc(optTitle(o))}</b> <button class="ev-link" data-ev="change">${L('Сменить', 'Change')}</button></p>
+    <p class="ev-mate">${pickedLine(o)}<b>${esc(optTitle(o))}</b> <button class="ev-link" data-ev="change">${L('Сменить', 'Change')}</button></p>
     <ol class="ev-steps">
       <li><b>${L('Возьми сборку на сайте', 'Take a build on the site')}</b><span>${L('Крути, пока не понравится, и нажми «Скопировать в игру».', 'Spin until you like it and press “Copy to game”.')}</span>
         <div class="ev-btns"><a class="btn btn-game" data-mark="event_to_random" href="../${pool}"><span>${L('Рандом', 'Randomizer')}</span></a><a class="btn" data-mark="event_to_casino" href="../slots.html${pool}"><span>${L('Казино билдов', 'Build Casino')}</span></a></div>
         ${takes.length ? `<small>${L('Забрал: ', 'Taken: ')}${takes.map((t) => `${esc((heroes.get(t.hero) || {}).name || t.hero)} (${when(t.at)})`).join(', ')}</small>` : ''}</li>
-      <li><b>${L('Сыграй её в Deadlock', 'Play it in Deadlock')}</b><span>${s.final ? L('Нужна победа за выбранную сторону. Сторону матча выбирает игра, так что может понадобиться не один матч.', 'You need a win on the side you chose. The game picks your side, so it may take more than one match.') : L('Купи хотя бы 6 предметов из сборки. ★ за матч, ещё ★ за победу и ещё ★ за весь затар.', 'Buy at least 6 items of the build. ★ for the match, one more ★ for a win and one more ★ for the full build.')}</span></li>
+      <li><b>${s.final ? L('Сыграй её в Deadlock', 'Play it in Deadlock') : o.heroes.length > 1 ? L('Сыграй матч на герое из группы', 'Play a match as a hero from the group') : L('Сыграй матч на ', 'Play a match as ') + esc(optTitle(o))}</b>${o.heroes && o.heroes.length > 1 ? `<span>${L('Подойдёт любой: ', 'Anyone counts: ')}${esc(heroNames(o))}.</span>` : ''}<span>${s.final ? L('Нужна победа за выбранную сторону. Сторону матча выбирает игра, так что может понадобиться не один матч.', 'You need a win on the side you chose. The game picks your side, so it may take more than one match.') : L('Купи хотя бы 6 предметов из сборки. ★ за матч, ещё ★ за победу и ещё ★ за весь затар.', 'Buy at least 6 items of the build. ★ for the match, one more ★ for a win and one more ★ for the full build.')}</span></li>
       <li><b>${L('Проверь матчи', 'Check your matches')}</b><span>${L('Матч появляется через несколько часов. Сайт проверяет сам, кнопка нужна, если не терпится.', 'A match shows up in a few hours. The site checks on its own; the button is for the impatient.')}</span>
         <div class="ev-btns"><button class="btn" data-ev="sync" ${busy || wait || DEMO ? 'disabled' : ''}><span>${busy ? L('Проверяю…', 'Checking…') : wait ? L(`Можно через ${Math.ceil(wait / 60e3)} мин`, `In ${Math.ceil(wait / 60e3)} min`) : L('Проверить матчи', 'Check matches')}</span></button></div>
         <small role="status">${esc(status || (srv.user.synced ? L('Последняя проверка: ', 'Last check: ') + when(srv.user.synced) : ''))}</small>
@@ -204,10 +209,10 @@ function stageBlock(v) {
     <header><span class="eyebrow">${s.final ? L('Финал', 'Finale') : L(`Этап ${s.id} из ${ev.stages.length}`, `Stage ${s.id} of ${ev.stages.length}`)}</span><h2>${esc(T(s.title))}</h2>${done ? starRow(prog.stars) : ''}</header>
     <p class="ev-text">${esc(T(s.intro))}</p>
     ${urnSays(T(s.urn), s.mood)}
-    ${done ? `<div class="ev-done"><p>${o.team !== undefined ? L('Ты присягнул: ', 'Sworn to: ') : L('Спутник: ', 'Companion: ')}<b>${esc(optTitle(o))}</b> · ${esc(T(ev.currency))}: +${ev.starPoints[prog.stars]}</p>${art('outro-' + s.id) ? scene('outro-' + s.id, T(s.title), 'comic') : ''}<p class="ev-text">${esc(T(s.outro))}</p>${feedbackBlock(s.id)}
+    ${done ? `<div class="ev-done"><p>${pickedLine(o)}<b>${esc(optTitle(o))}</b> · ${esc(T(ev.currency))}: +${ev.starPoints[prog.stars]}</p>${art('outro-' + s.id) ? scene('outro-' + s.id, T(s.title), 'comic') : ''}<p class="ev-text">${esc(T(s.outro))}</p>${feedbackBlock(s.id)}
         ${v.current ? `<button class="btn btn-game" data-ev="stage" data-id="${v.current.id}"><span>${L('Дальше: ', 'Next: ')}${esc(T(v.current.title))}</span></button>` : ''}</div>`
       : prog && !changing ? playBlock(s, prog)
-      : `<h3 class="ev-ask">${s.final ? L('Кому присягнёшь?', 'Whom will you swear to?') : L('Кого возьмёшь с собой?', 'Who goes with you?')}</h3>${changing ? `<p class="ev-note">${L('После смены нужна новая сборка: прошлая уже не засчитается.', 'After a change you need a new build: the previous one will no longer count.')} <button class="ev-link" data-ev="keep">${L('Оставить как есть', 'Keep it as is')}</button></p>` : ''}${options(s, prog)}`}
+      : `<h3 class="ev-ask">${s.final ? L('Кому присягнёшь?', 'Whom will you swear to?') : L('На ком сыграешь?', 'Who will you play?')}</h3><p class="ev-text">${s.final ? L('Герой любой, важна сторона: нужна победа за неё.', 'Any hero will do, the side matters: you need a win on it.') : L('Чтобы пройти этап, <b>сыграй в Deadlock матч на выбранном герое</b> со сборкой с сайта. Матчи на других героях не засчитаются.', 'To clear the stage, <b>play a Deadlock match as the hero you pick</b> with a build from the site. Matches on other heroes will not count.')}</p>${changing ? `<p class="ev-note">${L('После смены нужна новая сборка: прошлая уже не засчитается.', 'After a change you need a new build: the previous one will no longer count.')} <button class="ev-link" data-ev="keep">${L('Оставить как есть', 'Keep it as is')}</button></p>` : ''}${options(s, prog)}`}
   </section>`;
 }
 

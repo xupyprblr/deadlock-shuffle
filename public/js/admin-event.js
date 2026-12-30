@@ -7,7 +7,7 @@ const ev = EVENTS[CURRENT_EVENT];
 const SOURCE = { random: 'Рандом', team: 'Команда', casino: 'Казино' };
 const MODE = { pseudo: 'псевдо', curve: 'баланс', chaos: 'полный', slot: 'автомат', box: 'лутбокс' };
 const STEP = {
-  signed: 'Вошли через Steam', joined: 'Выбрали спутника', took: 'Забрали сборку', played: 'Сыграли матч со сборкой',
+  signed: 'Вошли через Steam', joined: 'Выбрали героя', took: 'Забрали сборку', played: 'Сыграли матч со сборкой',
   stage1: 'Прошли 1 этап', half: 'Прошли половину', finished: 'Прошли весь ивент',
 };
 const st = { data: null, err: '', heroes: new Map() };
@@ -56,7 +56,7 @@ export function eventSection({ esc, num, pct, bars, tiles, tot }) {
       <tbody>${d.stages.map((s) => `<tr><th>${s.id}. ${esc(ev.stages.find((x) => x.id === s.id).title.ru)}</th><td>${num(s.chosen)}</td><td>${num(s.took)}</td><td>${num(s.done)} · ${pct(s.done, s.chosen)}</td><td>${num(s.wins)}</td><td>${num(s.full)}</td><td>${s.hours == null ? '—' : esc(String(s.hours).replace('.', ','))}</td><td>${num(s.stuck)}</td><td>${rate(s.id)}</td></tr>`).join('')}
         <tr><th>Ивент целиком</th><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>${rate(0)}</td></tr></tbody>
     </table></div>
-    <p class="muted">«Часов до матча» — медиана от выбора спутника до зачётного матча. «Застряли» — больше двух дней на этапе без зачёта.</p>
+    <p class="muted">«Часов до матча» — медиана от выбора героя до зачётного матча. «Застряли» — больше двух дней на этапе без зачёта.</p>
     <div class="ad-grid2">
       <div><h3>Кого выбирают</h3>${d.stages.map((s) => { const cfg = ev.stages.find((x) => x.id === s.id); return `<h3><small>${s.id}. ${esc(cfg.title.ru)}</small></h3>${bars(Object.entries(s.options).map(([k, n]) => ({ label: opt(cfg, k), n })))}`; }).join('')}</div>
       <div><h3>Откуда берут сборки</h3>${bars(d.sources.map((x) => ({ label: [SOURCE[x.source] || x.source, MODE[x.mode] || x.mode].filter(Boolean).join(' · '), n: x.takes })))}

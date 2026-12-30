@@ -17,7 +17,7 @@ import { toSteam64, FULL, RANDOM_MIN } from '../public/js/match.js';
 import { EVENTS, CURRENT_EVENT } from '../public/js/events/index.js';
 import { choose, claim, bonusPoints, stagePoints, isOpen, stageOf, EventError } from '../public/js/events/engine.js';
 import { steamLoginUrl, verifySteam, STEAM_OPENID } from './steam.js';
-import { steamProfile } from './deadlock.js';
+import { steamProfile, UpstreamError } from './deadlock.js';
 import { stageSummary, funnel, claims, sides } from './summary.js';
 import { ROOM_CODE, VibelockRoom } from './vibelock.js';
 import { loadProgress, updateProgress, syncPlayer, syncDue, nets, MANUAL_GAP } from './sync.js';
@@ -181,7 +181,10 @@ async function take(req, env, now) {
 async function sync(req, env, now) {
   const u = await player(req, env, now);
   let r;
-  try { r = await syncPlayer(env, u.account_id, now); } catch (e) { console.log('sync', e.message); throw new HttpError(502, 'upstream', { nextSync: now + MANUAL_GAP }); }
+  try { r = await syncPlayer(env, u.account_id, now); } catch (e) {
+    console.log('sync', e.message);
+    throw new HttpError(502, e instanceof UpstreamError ? e.code : 'sync', { nextSync: now + MANUAL_GAP });
+  }
   if (!r) throw new HttpError(429, 'wait', { nextSync: u.try_at + MANUAL_GAP });
   return json(req, { ...r, nextSync: now + MANUAL_GAP });
 }

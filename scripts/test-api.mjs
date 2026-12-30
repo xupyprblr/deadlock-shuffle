@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import worker, { safeBack, cleanTake } from '../api/worker.js';
 import { memDB } from '../api/memdb.mjs';
-import { parsePartial } from '../api/deadlock.js';
+import { parsePartial, reference } from '../api/deadlock.js';
 import statsWorker from '../stats/worker.js';
 import { stageSummary, claims, median } from '../api/summary.js';
 import { verifySteam, steamLoginUrl, STEAM_OPENID } from '../api/steam.js';
@@ -118,11 +118,12 @@ const API = 'https://api.test', SITE = 'https://randomlock.com', PAGE = SITE + '
 const DAY = 86400e3;
 let now = Date.parse('2026-12-23T12:00:00Z');
 const realNow = Date.now; Date.now = () => now;
-let history = [], metas = [], upstream = 200;
+let history = [], metas = [], upstream = 200, refusal = '', siteDown = false;
 const HTTP = async (url, o) => {
   if (url === STEAM_OPENID) return steamSays('true')(url, o);
-  if (url.endsWith('/data/en.json')) return Response.json(data);
-  if (upstream !== 200) return new Response('', { status: upstream });
+  if (url.endsWith('/data/en.json')) return siteDown ? new Response('', { status: 403 }) : Response.json(data);
+  assert.match(o.headers['User-Agent'], /randomlock/, 'представляемся Deadlock API');
+  if (upstream !== 200) return new Response(refusal, { status: upstream });
   if (url.endsWith('/match-history')) return Response.json(history);
   if (url.includes('/matches/metadata?')) { const ids = new URL(url).searchParams.get('match_ids').split(',').map(Number); return Response.json(metas.filter((m) => ids.includes(m.match_id))); }
   if (url.includes('/players/steam?')) return Response.json([{ personaname: 'Бегун <b>', avatarmedium: 'https://avatars.steamstatic.com/ab_medium.jpg' }]);
@@ -247,7 +248,20 @@ assert.equal(r.user.nick, 'Бегун <b>');
 now += 6 * 60e3; upstream = 503;
 r = await call('POST', '/sync', { token });
 assert.deepEqual([r.status, r.data.error], [502, 'upstream']);
-upstream = 200;
+// отказ 403: игрок скрыл матчи или API не пускает наш сервер — это разные причины, причина API видна в логах
+upstream = 403;
+for (const [body, code] of [['{"error":"The requested user is protected."}', 'protected'], ['{"error":"Requests like this one are blocked"}', 'blocked'], ['', 'blocked']]) {
+  now += 6 * 60e3; refusal = body;
+  const log = console.log, lines = []; console.log = (...a) => lines.push(a.join(' '));
+  r = await call('POST', '/sync', { token });
+  console.log = log;
+  assert.deepEqual([r.status, r.data.error], [502, code]);
+  assert.ok(lines.some((l) => l.includes('403') && l.includes(body)), 'причина в логах');
+}
+upstream = 200; refusal = '';
+siteDown = true;
+await assert.rejects(reference(HTTP, 'https://other.test/data/en.json'), { code: 'site' });
+siteDown = false;
 
 // Cron: проверяет сам, без кнопки
 await call('POST', path + '/choose', { token, body: { stage: 2, option: 'lash' } });

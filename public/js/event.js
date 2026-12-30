@@ -58,6 +58,8 @@ async function act(path, body) {
 const ERR = {
   offline: L('Сервер не отвечает. Попробуй позже', 'The server is not responding. Try later'),
   upstream: L('Deadlock API сейчас не отвечает. Попробуй через 5 минут', 'Deadlock API is not responding. Try again in 5 minutes'),
+  protected: L('Ты скрыл свои матчи в Deadlock API, поэтому сайт их не видит. Открыть их можно на deadlock-api.com', 'You have hidden your matches in Deadlock API, so the site cannot see them. You can unhide them at deadlock-api.com'),
+  blocked: L('Deadlock API временно не пускает наш сервер. Матчи не пропадут, проверим позже', 'Deadlock API is temporarily refusing our server. Your matches are safe, we will check later'),
   wait: L('Проверять можно раз в 5 минут', 'You can check once every 5 minutes'),
   closed: L('Ивент сейчас закрыт', 'The event is closed right now'),
 };

@@ -65,7 +65,7 @@ async function sync() {
     const r = await api('POST', '/sync');
     note = L(`Новых матчей: ${r.found}, сверено со сборками: ${r.checked}${r.waiting ? `, ждут данных: ${r.waiting}` : ''}`, `New matches: ${r.found}, compared with builds: ${r.checked}${r.waiting ? `, waiting for data: ${r.waiting}` : ''}`);
   } catch (e) {
-    note = e.code === 'upstream' ? L('Deadlock API сейчас не отвечает. Попробуй через 5 минут', 'Deadlock API is not responding. Try again in 5 minutes') : e.code === 'wait' ? '' : L('Не получилось проверить матчи', 'Could not check matches');
+    note = e.code === 'upstream' ? L('Deadlock API сейчас не отвечает. Попробуй через 5 минут', 'Deadlock API is not responding. Try again in 5 minutes') : e.code === 'protected' ? L('Ты скрыл свои матчи в Deadlock API, поэтому сайт их не видит. Открыть их можно на deadlock-api.com', 'You have hidden your matches in Deadlock API, so the site cannot see them. You can unhide them at deadlock-api.com') : e.code === 'blocked' ? L('Deadlock API временно не пускает наш сервер. Матчи не пропадут, проверим позже', 'Deadlock API is temporarily refusing our server. Your matches are safe, we will check later') : e.code === 'wait' ? '' : L('Не получилось проверить матчи', 'Could not check matches');
   }
   busy = false;
   await load().catch(render);

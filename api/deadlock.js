@@ -4,9 +4,24 @@ export const DEADLOCK_API = 'https://api.deadlock-api.com/v1';
 export const DATA_URL = 'https://randomlock.com/data/en.json';
 const HISTORY_MAX = 300_000; // символов истории, ~500 последних матчей
 
-const get = async (http, url) => {
-  const r = await http(url, { headers: { Accept: 'application/json' } });
-  if (!r.ok) throw new Error(`deadlock-api ${r.status}`);
+// Чужой отказ с причиной: code уходит на страницу, message — в логи Worker.
+// protected — игрок сам скрыл свои матчи в Deadlock API; blocked — API не пускает наш сервер; upstream — API лежит или занят;
+// site — не открылся справочник нашего сайта.
+export class UpstreamError extends Error {
+  constructor(where, status, reason = '') {
+    super(`${where} ${status} ${reason}`.trim());
+    this.code = where === 'site' ? 'site' : status === 403 ? (/protected/i.test(reason) ? 'protected' : 'blocked') : 'upstream';
+  }
+}
+
+const get = async (http, url, where = 'deadlock-api') => {
+  let r;
+  try { r = await http(url, { headers: { Accept: 'application/json', 'User-Agent': 'randomlock-api/1.0 (+https://randomlock.com)' } }); } catch (e) { throw new UpstreamError(where, 'network', e.message); }
+  if (!r.ok) {
+    const text = await r.text().catch(() => '');
+    const retry = r.headers.get('Retry-After');
+    throw new UpstreamError(where, r.status, `${text.replace(/\s+/g, ' ').slice(0, 300)}${retry ? ` (retry-after ${retry})` : ''}`);
+  }
   return r;
 };
 
@@ -59,7 +74,7 @@ export async function steamProfile(http, base, account) {
 let ref = null;
 export async function reference(http, url) {
   if (ref && ref.url === url && Date.now() - ref.at < 3600e3) return ref;
-  const d = await (await get(http, url)).json();
+  const d = await (await get(http, url, 'site')).json();
   ref = {
     url, at: Date.now(),
     itemsById: new Map(d.items.map((i) => [i.id >>> 0, i])),
